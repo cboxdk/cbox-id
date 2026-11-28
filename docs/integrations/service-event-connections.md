@@ -97,15 +97,13 @@ Sites stores the connection id, never its backing credentials. Matching ordinary
 grants are retained and leased; new-site creation and explicit backfill use the same
 operation. An old-scope grant is a conflict, not an implicit upgrade.
 
-### Live pilot overlap
+### Retired consumer scopes
 
-Connection `01m8edwdd7qdyvqatq86jp7wpf` serves three live Sites sites. The catalog
-retains its exact `assets:consumer:read` / `assets:consumer:write` grant for lease
-and inspection only. Its backing client, stored scopes and existing tokens are
-not rewritten. This exception grants no ordinary API scopes, does not apply to
-other connections, and cannot bypass revocation, removed consumer trust, an inactive
-organization or a changed audience. Remove it only after verified replacement data
-and coordinated Sites/Assets cutover.
+`assets:consumer:read` and `assets:consumer:write` are retired. The pilot connection
+`01m8edwdd7qdyvqatq86jp7wpf` moved to the four ordinary scopes through the
+transition below (2026-11-28). A grant that still has the consumer scopes no longer
+leases or inspects as active, and provisioning answers 409 for it rather than
+upgrading it.
 
 ID permits one connection per organization, consumer client and service. Calling
 automatic provisioning for this pilot returns 409 without mutation. The agreed
