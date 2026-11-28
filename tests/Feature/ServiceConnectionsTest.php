@@ -535,26 +535,6 @@ it('limits live grant inspection to its provider and consumer and reports centra
     $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/status')->assertOk()->assertJsonPath('active', false);
 });
 
-it('keeps a grant approved under an earlier scope set leasing only those scopes, and no other narrower set', function (): void {
-    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_billing')->assertOk()->json('id');
-    $connection = ServiceConnection::query()->findOrFail($id);
-    $backing = Client::query()->where('client_id', $connection->service_client_id)->sole();
-    $connection->update(['scopes' => ['billing:engage:sync']]);
-    $backing->forceFill(['scopes' => ['billing:engage:sync']])->save();
-    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
-    expect($token->scopes)->toBe(['billing:engage:sync']);
-    $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', true)->assertJsonPath('scopes', ['billing:engage:sync']);
-
-    // Only the listed earlier set survives: any other subset, or no tolerance at all, stops the grant.
-    $connection->update(['scopes' => ['billing:usage:read']]);
-    $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertForbidden();
-    $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', false);
-    $connection->update(['scopes' => ['billing:engage:sync']]);
-    config(['service-connections.services.cbox_billing.earlier_scopes' => []]);
-    $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertForbidden();
-    $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', false);
-});
-
 it('widens live cbox_billing grants approved under the earlier scopes, client and grant together', function (): void {
     $earlier = ['billing:engage:sync'];
     $grant = function (array $grantScopes, array $clientScopes, bool $revoked = false) {

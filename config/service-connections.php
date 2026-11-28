@@ -22,9 +22,6 @@ return [
             'client_id' => env('CBOX_BILLING_SERVICE_CLIENT_ID'),
             'audience' => env('CBOX_BILLING_CONNECTION_RESOURCE', 'https://app.cboxbilling.com/api/v1/service-connections'),
             'scopes' => ['billing:engage:sync', 'billing:usage:read'],
-            // Grants approved before usage reads keep leasing what they were approved for until
-            // the grant migration widens them; remove once it has run in every environment.
-            'earlier_scopes' => [['billing:engage:sync']],
         ],
         // A merchant's own Cbox Verify, connected from Cbox Commerce's checkout (cbox-commerce ADR-0012).
         'cbox_verify' => ['client_id' => env('CBOX_VERIFY_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_VERIFY_CONNECTION_RESOURCE', 'https://api.cboxverify.com'), 'scopes' => ['verify:organization:read', 'verify:policies:read', 'verify:sessions:write']],
