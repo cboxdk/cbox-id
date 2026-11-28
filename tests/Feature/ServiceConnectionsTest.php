@@ -555,6 +555,35 @@ it('keeps a grant approved under an earlier scope set leasing only those scopes,
     $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', false);
 });
 
+it('widens live cbox_billing grants approved under the earlier scopes, client and grant together', function (): void {
+    $earlier = ['billing:engage:sync'];
+    $grant = function (array $grantScopes, array $clientScopes, bool $revoked = false) {
+        $connection = ServiceConnection::query()->findOrFail($this->withToken('admin')->postJson('/api/v1/service-connections/cbox_billing')->assertOk()->json('id'));
+        $connection->update(['scopes' => $grantScopes, 'revoked_at' => $revoked ? now() : null]);
+        Client::query()->where('client_id', $connection->service_client_id)->sole()->forceFill(['scopes' => $clientScopes])->save();
+        ServiceConnection::query()->whereKey($connection->id)->update(['consumer_client_id' => $connection->id]); // one grant per consumer and organization
+
+        return $connection->id;
+    };
+    $live = $grant($earlier, $earlier);
+    $revoked = $grant($earlier, $earlier, revoked: true);
+    $odd = $grant($earlier, ['billing:usage:read']);
+    $scopes = fn (string $id): array => [ServiceConnection::query()->findOrFail($id)->scopes,
+        Client::query()->where('client_id', ServiceConnection::query()->findOrFail($id)->service_client_id)->sole()->scopes];
+
+    $migration = require database_path('migrations/2026_11_28_210000_widen_cbox_billing_service_connections_to_usage_reads.php');
+    $migration->up();
+    expect($scopes($live))->toBe([['billing:engage:sync', 'billing:usage:read'], ['billing:engage:sync', 'billing:usage:read']])
+        ->and($scopes($revoked))->toBe([$earlier, $earlier])
+        ->and($scopes($odd))->toBe([$earlier, ['billing:usage:read']]);
+    ServiceConnection::query()->whereKey($live)->update(['consumer_client_id' => $this->consumer]);
+    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$live.'/token')->assertOk()->json('access_token'));
+    expect($token->scopes)->toBe(['billing:engage:sync', 'billing:usage:read']);
+
+    $migration->down();
+    expect($scopes($live))->toBe([$earlier, $earlier]);
+});
+
 it('never returns a leased token with a different audience or scopes than the approved connection', function (): void {
     $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_billing')->assertOk()->json('id');
     $issuer = Mockery::mock(TokenIssuer::class);
