@@ -187,9 +187,11 @@ class OrganizationConnections implements Connections
             return false;
         }
         $legacy = $definition['legacy_connections'] ?? [];
+        $earlier = $definition['earlier_scopes'] ?? [];
 
         return ($definition['scopes'] ?? null) === $connection->scopes
-            || (is_array($legacy) && ($legacy[$connection->id] ?? null) === $connection->scopes);
+            || (is_array($legacy) && ($legacy[$connection->id] ?? null) === $connection->scopes)
+            || (is_array($earlier) && in_array($connection->scopes, $earlier, true));
     }
 
     private function consumer(Introspection $caller): void

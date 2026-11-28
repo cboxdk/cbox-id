@@ -291,7 +291,7 @@ it('leases to the consumer after logout and refuses a centrally revoked grant', 
     $response = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_billing')->assertOk();
     $id = $response->json('id');
     $issuer = Mockery::mock(TokenIssuer::class);
-    $issuer->shouldReceive('issueClientCredentials')->once()->withArgs(fn (Client $client, array $scopes, string $audience): bool => $client->organization_id === $this->organization->id && $scopes === ['billing:engage:sync'] && $audience === 'https://app.cboxbilling.com/api/v1/service-connections')->andReturn(new IssuedToken('test-access-token', 'jti-test', 300, scopes: ['billing:engage:sync'], audience: 'https://app.cboxbilling.com/api/v1/service-connections'));
+    $issuer->shouldReceive('issueClientCredentials')->once()->withArgs(fn (Client $client, array $scopes, string $audience): bool => $client->organization_id === $this->organization->id && $scopes === ['billing:engage:sync', 'billing:usage:read'] && $audience === 'https://app.cboxbilling.com/api/v1/service-connections')->andReturn(new IssuedToken('test-access-token', 'jti-test', 300, scopes: ['billing:engage:sync', 'billing:usage:read'], audience: 'https://app.cboxbilling.com/api/v1/service-connections'));
     app()->instance(TokenIssuer::class, $issuer);
     $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->assertJsonPath('access_token', 'test-access-token')->assertHeader('Cache-Control', 'no-store, private');
     $this->withToken('admin')->deleteJson('/api/v1/service-connections/'.$id)->assertOk();
@@ -414,7 +414,7 @@ it('issues real organization-bound tokens and invalidates them on central revoca
     expect($token->active)->toBeTrue();
     expect($token->claims['org'])->toBe($this->organization->id);
     expect($token->claims['aud'])->toBe('https://app.cboxbilling.com/api/v1/service-connections');
-    expect($token->scopes)->toBe(['billing:engage:sync']);
+    expect($token->scopes)->toBe(['billing:engage:sync', 'billing:usage:read']);
     $this->withToken('admin')->deleteJson('/api/v1/service-connections/'.$id)->assertOk();
     expect($this->realIntrospector->introspect($response->json('access_token'))->active)->toBeFalse();
 });
@@ -533,6 +533,26 @@ it('limits live grant inspection to its provider and consumer and reports centra
     $this->withToken('admin')->deleteJson('/api/v1/service-connections/'.$id)->assertOk();
     $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', false);
     $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/status')->assertOk()->assertJsonPath('active', false);
+});
+
+it('keeps a grant approved under an earlier scope set leasing only those scopes, and no other narrower set', function (): void {
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_billing')->assertOk()->json('id');
+    $connection = ServiceConnection::query()->findOrFail($id);
+    $backing = Client::query()->where('client_id', $connection->service_client_id)->sole();
+    $connection->update(['scopes' => ['billing:engage:sync']]);
+    $backing->forceFill(['scopes' => ['billing:engage:sync']])->save();
+    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
+    expect($token->scopes)->toBe(['billing:engage:sync']);
+    $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', true)->assertJsonPath('scopes', ['billing:engage:sync']);
+
+    // Only the listed earlier set survives: any other subset, or no tolerance at all, stops the grant.
+    $connection->update(['scopes' => ['billing:usage:read']]);
+    $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertForbidden();
+    $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', false);
+    $connection->update(['scopes' => ['billing:engage:sync']]);
+    config(['service-connections.services.cbox_billing.earlier_scopes' => []]);
+    $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertForbidden();
+    $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', false);
 });
 
 it('never returns a leased token with a different audience or scopes than the approved connection', function (): void {
