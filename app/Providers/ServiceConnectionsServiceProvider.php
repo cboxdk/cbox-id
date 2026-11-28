@@ -20,13 +20,11 @@ class ServiceConnectionsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Assets uses one audience for MCP and service leases. Keep legacy lease scopes
-        // available during migration, but reserved against self-registration. Ordinary
-        // API scopes are not globally reserved: webhooks:write also belongs to ID.
-        $legacyAssetsScopes = ['assets:consumer:read', 'assets:consumer:write'];
-        $assetsScopes = [...array_filter(config()->array('service-connections.services.cbox_assets.scopes'), is_string(...)), ...$legacyAssetsScopes];
+        // Assets uses one audience for MCP and service leases. Its ordinary API scopes are
+        // not globally reserved: webhooks:write also belongs to ID.
+        $assetsScopes = array_filter(config()->array('service-connections.services.cbox_assets.scopes'), is_string(...));
         config(['cbox-id.oauth.reserved_scopes' => array_values(array_unique([
-            ...array_filter(config()->array('cbox-id.oauth.reserved_scopes', []), is_string(...)), ...$legacyAssetsScopes,
+            ...array_filter(config()->array('cbox-id.oauth.reserved_scopes', []), is_string(...)),
             'id:service-connections:write', 'service_connections.manage',
             'id:service-connection-provisions:write',
         ]))]);
