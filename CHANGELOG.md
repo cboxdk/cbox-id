@@ -281,6 +281,7 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ### Removed
 
+- **Assets consumer scopes.** The pilot's `assets:consumer:read` / `assets:consumer:write` exception and their reservation are gone; a grant with them no longer leases. `ServiceConnectionsTest`.
 - **Resend.** `resend/resend-php`, the `resend` mailer and `services.resend` (`RESEND_API_KEY`) are gone; Cbox services do not send through Resend. A deployment with `MAIL_MAILER=resend` must switch to `relay` before upgrading.
 
 - **Resend.** `resend/resend-php`, the `resend` mailer and `services.resend` (`RESEND_API_KEY`) are gone; Cbox services do not send through Resend. A deployment with `MAIL_MAILER=resend` must switch to `relay` before upgrading.

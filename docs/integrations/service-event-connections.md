@@ -53,10 +53,9 @@ those operations. `service_connections.manage` still authorizes person managemen
 never machine provisioning.
 
 If `CBOX_ID_PROTECTED_RESOURCES` declares the Assets audience for MCP, the host
-adds the ordinary scopes and the two legacy consumer scopes to that declaration.
-Only the legacy consumer scopes are globally reserved against dynamic registration;
-ordinary scope names must not be reserved globally (`webhooks:write` also belongs
-to ID). Existing MCP scopes, resource settings and operator reservations remain
+adds the ordinary scopes to that declaration. They are not reserved globally against
+dynamic registration (`webhooks:write` also belongs to ID). Do not declare the
+retired `assets:consumer:*` scopes there. Existing MCP scopes, resource settings and operator reservations remain
 unchanged. Do not register a second API row at this audience or register the
 Assets scopes under another API: registered APIs take precedence and would
 change the existing MCP or lease grants. This needs no engine upgrade or data
@@ -97,15 +96,13 @@ Sites stores the connection id, never its backing credentials. Matching ordinary
 grants are retained and leased; new-site creation and explicit backfill use the same
 operation. An old-scope grant is a conflict, not an implicit upgrade.
 
-### Live pilot overlap
+### Retired consumer scopes
 
-Connection `01m8edwdd7qdyvqatq86jp7wpf` serves three live Sites sites. The catalog
-retains its exact `assets:consumer:read` / `assets:consumer:write` grant for lease
-and inspection only. Its backing client, stored scopes and existing tokens are
-not rewritten. This exception grants no ordinary API scopes, does not apply to
-other connections, and cannot bypass revocation, removed consumer trust, an inactive
-organization or a changed audience. Remove it only after verified replacement data
-and coordinated Sites/Assets cutover.
+`assets:consumer:read` and `assets:consumer:write` are retired. The pilot connection
+`01m8edwdd7qdyvqatq86jp7wpf` moved to the four ordinary scopes through the
+transition below (2026-11-28). A grant that still has the consumer scopes no longer
+leases or inspects as active, and provisioning answers 409 for it rather than
+upgrading it.
 
 ID permits one connection per organization, consumer client and service. Calling
 automatic provisioning for this pilot returns 409 without mutation. The agreed

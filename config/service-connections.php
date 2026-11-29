@@ -29,8 +29,6 @@ return [
             'client_id' => env('CBOX_ASSETS_SERVICE_CLIENT_ID'),
             'audience' => env('CBOX_ASSETS_CONNECTION_RESOURCE', 'https://api.cboxassets.com'),
             'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
-            // Lease/inspect only; remove after Sites verifies and cuts over its three live sites.
-            'legacy_connections' => ['01m8edwdd7qdyvqatq86jp7wpf' => ['assets:consumer:read', 'assets:consumer:write']],
         ],
         'cbox_telemetry' => ['client_id' => env('CBOX_TELEMETRY_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_TELEMETRY_CONNECTION_RESOURCE', 'https://app.cboxtelemetry.com/api/v1/service-connections'), 'scopes' => ['telemetry:engage:sync']],
     ],

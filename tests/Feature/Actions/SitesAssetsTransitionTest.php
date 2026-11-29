@@ -56,7 +56,6 @@ beforeEach(function (): void {
             'service-connections.consumers' => [$consumer->client_id],
             'service-connections.sites_consumer_client_id' => $consumer->client_id,
             'service-connections.services.cbox_assets.client_id' => $provider->client_id,
-            'service-connections.services.cbox_assets.legacy_connections' => [$this->connection->id => $oldScopes],
             'service-connections.sites_assets_transition' => [
                 'environment_id' => $this->root->model()->id, 'organization_id' => $org->id,
                 'connection_id' => $this->connection->id, 'consumer_client_id' => $consumer->client_id,
@@ -77,7 +76,13 @@ beforeEach(function (): void {
 });
 
 it('atomically replaces only the backing client and recovers the receipt without another rotation', function (): void {
-    $oldToken = $this->root->run(fn () => app(Connections::class)->lease($this->caller, $this->connection->id));
+    // A bearer the old client still holds; leases stopped once the catalog dropped these scopes.
+    config(['cbox-id.oauth.protected_resources' => array_map(fn (array $resource): array => $resource['identifier'] === 'https://api.cboxassets.com'
+        ? [...$resource, 'scopes' => [...$resource['scopes'], 'assets:consumer:read', 'assets:consumer:write']] : $resource,
+        config()->array('cbox-id.oauth.protected_resources'))]);
+    $oldToken = $this->root->run(fn () => app(JwtTokenIssuer::class)->issueClientCredentials(
+        Client::query()->where('client_id', $this->oldClient)->sole(), ['assets:consumer:read', 'assets:consumer:write'], 'https://api.cboxassets.com',
+    ));
     expect($this->root->run(fn () => app(TokenIntrospector::class)->introspect($oldToken->token)->active))->toBeTrue();
     $plan = $this->getJson($this->base.'/plan')->assertOk()->json('plan');
     expect($plan['old_scopes'])->toBe(['assets:consumer:read', 'assets:consumer:write'])

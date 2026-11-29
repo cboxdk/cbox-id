@@ -14,6 +14,14 @@ package's own breaking changes are in
 this file covers what an **operator of this deployment** has to do, and repeats the
 package changes that need action here rather than in a client.
 
+## Retired Assets consumer scopes (2026-11-28)
+
+The pilot connection `01m8edwdd7qdyvqatq86jp7wpf` has transitioned, so the catalog no
+longer keeps its `assets:consumer:read` / `assets:consumer:write` exception, and those
+scopes are no longer reserved or offered on the Assets audience. Before deploying,
+check that no active `cbox_assets` connection still has them; such a grant stops
+leasing. Nothing to migrate; `CBOX_SITES_ASSETS_TRANSITION` stays unset.
+
 ## Sites ordinary Assets grants (2026-11-28)
 
 New `cbox_assets` grants use exactly `organization:read`, `assets:read`,

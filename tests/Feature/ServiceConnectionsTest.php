@@ -140,8 +140,8 @@ describe('automatic Sites connections', function (): void {
         Http::assertSent(fn ($request) => str_contains($request->url(), '/cbox-assets/check') && $request->hasHeader('Authorization', 'Bearer assets-check'));
     });
 
-    it('keeps the live pilot lease unchanged and refuses an implicit scope upgrade', function (): void {
-        // Seed the previous production grant, including its original backing scope ceiling.
+    it('stops a grant with the retired consumer scopes and refuses to upgrade it implicitly', function (): void {
+        // The pilot's shape before its transition: the retired lease scopes on their own backing client.
         $connection = app(PlatformRoot::class)->run(function (): ServiceConnection {
             $backing = PlatformRealmClients::forServiceConnection(
                 fn () => app(ServiceAccounts::class)->create($this->autoOrg->id, 'Existing pilot', ['assets:consumer:read', 'assets:consumer:write']),
@@ -155,42 +155,14 @@ describe('automatic Sites connections', function (): void {
             ]);
         });
         $snapshot = app(PlatformRoot::class)->run(fn () => $connection->fresh()->getRawOriginal());
-        config(['cbox-id.oauth.protected_resources' => [[
-            'identifier' => 'https://api.cboxassets.com', 'scopes' => ['mcp:read', 'mcp:write'], 'dynamic_clients' => true,
-        ]]]);
-        (new ServiceConnectionsServiceProvider(app()))->boot();
         $base = 'http://'.ApiHost::name().'/v1/service-connections/'.$connection->id;
         $leaseCaller = app(PlatformRoot::class)->run(fn () => app(TokenIssuer::class)->issueClientCredentials($this->sites, ['service_connections.lease'])->token);
         $provider = app(PlatformRoot::class)->run(fn () => app(TokenIssuer::class)->issueClientCredentials($this->assets, ['service_connections.inspect'])->token);
-        $lease = $this->withToken($leaseCaller)->postJson($base.'/lease')->assertOk()->json('access_token');
-        $claims = app(PlatformRoot::class)->run(fn () => $this->realIntrospector->introspect($lease));
-        expect($claims->active)->toBeTrue()->and($claims->clientId)->toBe($connection->service_client_id)
-            ->and($claims->claims['org'])->toBe($this->autoOrg->id)
-            ->and($claims->claims['aud'])->toBe('https://api.cboxassets.com')
-            ->and($claims->scopes)->toBe(['assets:consumer:read', 'assets:consumer:write']);
-        $this->withToken($provider)->postJson($base.'/inspect')->assertOk()->assertJsonPath('active', true)
-            ->assertJsonPath('scopes', ['assets:consumer:read', 'assets:consumer:write'])
-            ->assertJsonPath('service_client_id', $connection->service_client_id);
+
+        $this->withToken($leaseCaller)->postJson($base.'/lease')->assertForbidden();
+        $this->withToken($provider)->postJson($base.'/inspect')->assertOk()->assertJsonPath('active', false);
         $this->withToken($this->autoToken)->postJson($this->autoUrl, ['organization_id' => $this->autoOrg->id])->assertConflict();
         expect(app(PlatformRoot::class)->run(fn () => $connection->fresh()->getRawOriginal()))->toBe($snapshot);
-
-        // The exception neither follows a changed audience nor survives removal or revocation.
-        config(['service-connections.services.cbox_assets.audience' => 'https://other.example']);
-        $this->withToken($leaseCaller)->postJson($base.'/lease')->assertForbidden();
-        $this->withToken($provider)->postJson($base.'/inspect')->assertOk()->assertJsonPath('active', false);
-        config(['service-connections.services.cbox_assets.audience' => 'https://api.cboxassets.com',
-            'service-connections.services.cbox_assets.legacy_connections' => ['01m8edwdd7qdyvqatq86jp7wpz' => ['assets:consumer:read', 'assets:consumer:write']]]);
-        $this->withToken($leaseCaller)->postJson($base.'/lease')->assertForbidden();
-        $this->withToken($provider)->postJson($base.'/inspect')->assertOk()->assertJsonPath('active', false);
-        config(['service-connections.services.cbox_assets.legacy_connections' => [$connection->id => ['assets:consumer:read', 'assets:consumer:write']]]);
-        app(PlatformRoot::class)->run(fn () => $connection->update(['scopes' => ['assets:consumer:read', 'assets:consumer:write', 'organization:admin']]));
-        $this->withToken($leaseCaller)->postJson($base.'/lease')->assertForbidden();
-        $this->withToken($provider)->postJson($base.'/inspect')->assertOk()->assertJsonPath('active', false);
-        app(PlatformRoot::class)->run(fn () => $connection->update(['scopes' => ['assets:consumer:read', 'assets:consumer:write']]));
-        app(PlatformRoot::class)->run(fn () => $connection->update(['revoked_at' => now()]));
-        $this->withToken($leaseCaller)->postJson($base.'/lease')->assertNotFound();
-        $this->withToken($provider)->postJson($base.'/inspect')->assertOk()->assertJsonPath('active', false);
-        $this->withToken($this->autoToken)->postJson($this->autoUrl, ['organization_id' => $this->autoOrg->id])->assertConflict();
     });
 
     it('does not revive revoked connections or replace conflicting grants', function (string $conflict): void {
