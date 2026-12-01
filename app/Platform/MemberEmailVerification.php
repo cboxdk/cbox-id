@@ -7,6 +7,7 @@ namespace App\Platform;
 use App\Mail\EmailVerificationMail;
 use App\Platform\Enums\VerificationResendOutcome;
 use App\Platform\Locale\MailLocale;
+use App\Platform\OAuth\AppSignIns;
 use Cbox\Id\Identity\Contracts\EmailVerification;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Identity\Models\EmailVerificationToken;
@@ -111,8 +112,12 @@ final class MemberEmailVerification
      * its environment (an owner who signed up before confirmation was enforced, or one the
      * installer created), and resend() would answer them "already provisioned" and send
      * nothing.
+     *
+     * @param  string|null  $appClientId  an app the caller already looked up among this
+     *                                    environment's own ({@see AppSignIns::named()}): the link
+     *                                    names it, and confirming goes on to that app
      */
-    public function sendConfirmation(Subject $subject): bool
+    public function sendConfirmation(Subject $subject, ?string $appClientId = null): bool
     {
         $subjectId = $subject->id;
         $email = $subject->email;
@@ -124,7 +129,7 @@ final class MemberEmailVerification
         // A customer's people are subjects in the PLATFORM ROOT, and both the subject lookup
         // and the token table are environment-owned — a query run under a tenant's scope
         // would silently see nothing and issue a token into the wrong environment.
-        $url = $this->platformRoot->run(function () use ($subjectId, $email): ?string {
+        $url = $this->platformRoot->run(function () use ($subjectId, $email, $appClientId): ?string {
             // Already confirmed: send nothing. The caller still says "sent" — see
             // VerificationResendOutcome.
             if ($this->subjects->find($subjectId)?->emailVerified === true) {
@@ -144,7 +149,9 @@ final class MemberEmailVerification
 
             // MailLinks, not route(): this link is MAILED, and the confirmation token it
             // carries is a bearer credential — see that class.
-            return $this->links->route('verification.verify', $this->verification->issue($subjectId, $email));
+            $token = $this->verification->issue($subjectId, $email);
+
+            return $this->links->route('verification.verify', $appClientId === null ? ['token' => $token] : ['token' => $token, AppSignIns::PARAMETER => $appClientId]);
         });
 
         if (! is_string($url)) {

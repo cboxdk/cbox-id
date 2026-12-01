@@ -380,7 +380,10 @@ final readonly class AccountController extends PageController
         // The banner has no field to hang an error on: a refusal (too many links, or a mail
         // server this deployment cannot reach) comes back as the page's error toast.
         try {
-            $result = $this->runAction(SendEmailConfirmation::class, []);
+            // The app this browser last started signing in to — a person who signed up from
+            // it and was sent back unconfirmed — so confirming goes on to that app.
+            $app = app(AppSignIns::class)->last(request());
+            $result = $this->runAction(SendEmailConfirmation::class, $app === null ? [] : ['app' => $app->clientId]);
         } catch (ActionRefused $refused) {
             return back()->with('error', $refused->getMessage());
         }
