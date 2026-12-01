@@ -228,6 +228,8 @@ return [
         'heading' => 'Bekräfta din e-postadress',
         'lead' => 'Du har öppnat bekräftelselänken som vi skickade. Bekräfta för att slutföra verifieringen av den här adressen.',
         'action' => 'Bekräfta e-postadress',
+        'lead_for_app' => 'Bekräfta adressen så fortsätter du till :app.',
+        'action_for_app' => 'Bekräfta och fortsätt till :app',
         'invalid' => 'Verifieringslänken är ogiltig eller har gått ut.',
         'verified_sign_in' => 'E-postadressen är verifierad — logga in för att öppna din miljö.',
         'verified' => 'Din e-postadress är verifierad — du kan logga in.',

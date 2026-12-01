@@ -15,12 +15,18 @@ use App\Platform\Actions\Input\Field;
 use App\Platform\Actions\Input\InputSchema;
 use App\Platform\Locale\MailLocale;
 use App\Platform\MailLinks;
+use App\Platform\OAuth\AppSignIns;
 use Cbox\Id\Identity\Contracts\EmailVerification;
 use Illuminate\Support\Facades\Mail;
 
 /**
  * Mail a person the link that confirms their address. An address already verified is left
  * alone and nothing is sent — the answer is the same, so a retry is harmless.
+ *
+ * `app` names the app the person is on their way to, so confirming sends them on to it
+ * rather than to their account pages — the same as the link mailed at signup
+ * ({@see AppSignIns::carry()}). Only one of this environment's own apps is ever named in
+ * the link; any other id is left out, and the link confirms as it always did.
  */
 #[AsAction(
     name: 'users.verification.send',
@@ -44,6 +50,7 @@ final readonly class SendVerification implements Action
     {
         return InputSchema::of([
             Field::string('id')->inPath()->max(64)->describe('The user id.'),
+            Field::string('app')->nullable()->max(255)->describe("The client id of the app the user is signing up to. Confirming then sends them on to that app's sign-in instead of their account. Only an app registered for the whole environment is honoured; any other id is ignored."),
         ]);
     }
 
@@ -53,8 +60,10 @@ final readonly class SendVerification implements Action
 
         if ($user->email_verified_at === null) {
             $token = $this->verification->issue($user->id, $user->email);
+            $app = app(AppSignIns::class)->named($context->nullableString('app'), environmentWide: true);
+            $url = $this->links->route('verification.verify', $app === null ? ['token' => $token] : ['token' => $token, AppSignIns::PARAMETER => $app->clientId]);
 
-            Mail::to($user->email)->locale(app(MailLocale::class)->forRecipient(false))->send(new EmailVerificationMail($this->links->route('verification.verify', $token)));
+            Mail::to($user->email)->locale(app(MailLocale::class)->forRecipient(false))->send(new EmailVerificationMail($url));
         }
 
         return ActionResult::none($user);

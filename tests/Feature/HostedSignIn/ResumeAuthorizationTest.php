@@ -13,6 +13,7 @@ use App\Platform\Invitations\ValueObjects\NewInvitation;
 use App\Platform\PlatformAuth;
 use Cbox\Id\Identity\Contracts\AdminPasswords;
 use Cbox\Id\Identity\Contracts\AuthPolicies;
+use Cbox\Id\Identity\Contracts\EmailVerification;
 use Cbox\Id\Identity\Contracts\MagicLink;
 use Cbox\Id\Identity\Contracts\PasswordReset;
 use Cbox\Id\Identity\Contracts\SessionManager;
@@ -376,6 +377,21 @@ it('follows a mailed link that names no app the environment knows to the console
 
     $this->post(route('magic.redeem.store', ['token' => $token, 'app' => 'no-such-client']))->assertRedirect(route('dashboard'));
 });
+
+it('confirms an address from a link naming an app the environment did not register as before', function (string $named): void {
+    $subjectId = app(Subjects::class)->create('pat@acme.test', 'Pat Doe')->id;
+    // An organization's own app: somebody outside the environment's administrators chose its address.
+    $orgApp = resumeApp(firstParty: false, organizationId: resumeAcme()->id);
+    $clientId = $named === 'organization app' ? $orgApp : 'no-such-client';
+
+    $token = app(EmailVerification::class)->issue($subjectId, 'pat@acme.test');
+
+    $this->get(route('verification.verify', ['token' => $token, 'app' => $clientId]))->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('confirmation.actionUrl', route('verification.verify.store', $token)));
+
+    $this->post(route('verification.verify.store', ['token' => $token, 'app' => $clientId]))->assertRedirect(route('login'));
+})->with(['organization app', 'unknown app'])->group('security');
 
 it('sends a visit to the continue page with nothing waiting to the console', function (): void {
     resumeMember();

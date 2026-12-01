@@ -228,6 +228,8 @@ return [
         'heading' => 'Vahvista sähköpostiosoitteesi',
         'lead' => 'Avasit lähettämämme vahvistuslinkin. Viimeistele sähköpostiosoitteen vahvistus alla olevasta painikkeesta.',
         'action' => 'Vahvista sähköpostiosoite',
+        'lead_for_app' => 'Vahvista osoite, niin jatkat sovellukseen :app.',
+        'action_for_app' => 'Vahvista ja jatka: :app',
         'invalid' => 'Tämä vahvistuslinkki on virheellinen tai on vanhentunut.',
         'verified_sign_in' => 'Sähköpostiosoite on vahvistettu – kirjaudu sisään päästäksesi ympäristöösi.',
         'verified' => 'Sähköpostiosoitteesi on vahvistettu – voit kirjautua sisään.',

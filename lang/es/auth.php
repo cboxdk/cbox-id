@@ -228,6 +228,8 @@ return [
         'heading' => 'Confirma tu dirección de correo electrónico',
         'lead' => 'Has abierto el enlace de confirmación que te enviamos. Confirma para finalizar la verificación de esta dirección.',
         'action' => 'Confirmar dirección de correo electrónico',
+        'lead_for_app' => 'Confirma esta dirección y continuarás a :app.',
+        'action_for_app' => 'Confirmar y continuar a :app',
         'invalid' => 'El enlace de verificación es inválido o ha expirado.',
         'verified_sign_in' => 'Dirección de correo verificada. Inicia sesión para acceder a tu entorno.',
         'verified' => 'Tu dirección de correo está verificada. Ya puedes iniciar sesión.',

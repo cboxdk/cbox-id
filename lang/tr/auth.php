@@ -228,6 +228,8 @@ return [
         'heading' => 'E-posta adresinizi doğrulayın',
         'lead' => 'Gönderdiğimiz doğrulama bağlantısını açtınız. Bu adresin doğrulanmasını tamamlamak için onaylayın.',
         'action' => 'E-posta adresini doğrulayın',
+        'lead_for_app' => 'Bu adresi onaylayın, ardından :app ile devam edin.',
+        'action_for_app' => 'Onayla ve :app ile devam et',
         'invalid' => 'Bu doğrulama bağlantısı geçersiz veya süresi doldu.',
         'verified_sign_in' => 'E-posta adresiniz doğrulandı. Ortamınızı açmak için giriş yapın.',
         'verified' => 'E-posta adresiniz doğrulandı – giriş yapabilirsiniz.',
