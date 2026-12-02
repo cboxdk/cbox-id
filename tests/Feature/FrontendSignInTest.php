@@ -268,7 +268,27 @@ it('pins an organization on a ticket-created session, as the hosted form does', 
 
     // Without a pinned organization the console, the entitlement reads and the org scope
     // all resolve to nothing.
-    expect($session?->organization_id)->toBe($org->id);
+    expect($session?->organization_id)->toBe($org->id)
+        // And the request carrying on after the ticket (`/authorize`) sees it too, not a
+        // person in no organization.
+        ->and(app(CurrentUser::class)->organizationId())->toBe($org->id);
+});
+
+/**
+ * Somebody who just signed up on an app's own form, in exactly one organization, was asked
+ * by Cbox ID to choose it: the request that redeemed the ticket saw them in none, and with
+ * mandates per organization that is the branch that shows the organization picker.
+ */
+it('does not ask a ticket sign-in to pick the organization its session is already in', function (): void {
+    config(['cbox-id.sso.mandate_per_organization' => true]);
+    $org = app(Organizations::class)->create(new NewOrganization('Acme', 'acme-picker'));
+    app(Memberships::class)->add($org->id, $this->subject->id, MembershipRole::Owner);
+
+    $ticket = app(LoginTickets::class)->mint($this->key, $this->subject->id, ['pwd']);
+    $location = (string) $this->get(ticketAuthorizeQuery(ticketClient(), $ticket))->headers->get('Location');
+
+    expect($location)->not->toContain('/organization')
+        ->and($location)->not->toContain('/login');
 });
 
 /**
