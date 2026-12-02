@@ -6,9 +6,13 @@ namespace App\Platform\FrontendApi;
 
 use App\Platform\CurrentUser;
 use App\Platform\PlatformAuth;
+use App\Platform\SsoMandates;
 use Cbox\Id\Identity\Contracts\SessionManager;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Kernel\Tenancy\Contracts\EnvironmentContext;
+use Cbox\Id\Organization\Contracts\Memberships;
+use Cbox\Id\Organization\Contracts\Organizations;
+use Cbox\Id\Organization\Enums\MembershipStatus;
 use Illuminate\Http\Request;
 
 /**
@@ -40,6 +44,8 @@ final class SignInWithTicket
         private readonly EnvironmentContext $environments,
         private readonly CurrentUser $current,
         private readonly SessionManager $sessions,
+        private readonly Memberships $memberships,
+        private readonly Organizations $organizations,
     ) {}
 
     /**
@@ -123,8 +129,26 @@ final class SignInWithTicket
         // after establishing, and refreshing the resolved identity underneath every other
         // caller — impersonation, org switching, the operator handoff — changes what their
         // own later reads see, which is a much larger claim than this bug needs.
+        //
+        // WITH THE ORGANIZATION `establish()` pinned. Leaving it out made `/authorize` see a
+        // person in no organization on a session that is in one, and with mandates per
+        // organization that is the branch that shows the organization picker: somebody who
+        // had just signed up on an app's own form, with exactly one organization, was asked
+        // to choose it. Resolved the way the auth middleware resolves it on the next request:
+        // an active membership this session may enter, or none.
         if ($session !== null) {
-            $this->current->set($subject, $session, null, null);
+            $organizationId = session()->get(PlatformAuth::ORG_KEY) ?? $session->organization_id;
+            $membership = is_string($organizationId) ? $this->memberships->of($organizationId, $subject->id) : null;
+            $entered = is_string($organizationId) && $membership !== null
+                && $membership->status === MembershipStatus::Active
+                && app(SsoMandates::class)->admits($session, $organizationId);
+
+            $this->current->set(
+                $subject,
+                $session,
+                $entered ? $this->organizations->find($organizationId) : null,
+                $entered ? $membership->role : null,
+            );
         }
 
         return true;
