@@ -107,6 +107,7 @@ final class ParityAllowlist
             'frontend.sign-in.factor.sms',
             'frontend.sign-in.passkey',
             'frontend.sign-in.passkey.options',
+            'frontend.sign-up',
             // Accepting an invitation is the invitee's own act, proved by the link they hold.
             'invitation.accept.store',
             'organization.invite.accept.store',

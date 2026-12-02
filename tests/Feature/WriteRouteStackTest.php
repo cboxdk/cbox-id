@@ -255,6 +255,7 @@ it('guards every console write at least as tightly as the pages it sits beside',
         'frontend.sign-in.factor.sms',
         'frontend.sign-in.passkey',
         'frontend.sign-in.passkey.options',
+        'frontend.sign-up',
         // The hosted pages' language picker, posted from the footer of whichever page it is on.
         'locale.update',
         'logout',

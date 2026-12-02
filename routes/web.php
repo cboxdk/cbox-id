@@ -115,6 +115,7 @@ use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\EnvironmentConsoleRedirectController;
 use App\Http\Controllers\FirstRunController;
 use App\Http\Controllers\FrontendApi\PasskeySignInController;
+use App\Http\Controllers\FrontendApi\RegisterController;
 use App\Http\Controllers\FrontendApi\SecondFactorController;
 use App\Http\Controllers\FrontendApi\SignInController;
 use App\Http\Controllers\FrontendApi\SmsChallengeController;
@@ -196,6 +197,11 @@ if (config('cbox-id.frontend_api.enabled') === true) {
     ])->prefix('frontend/v1')->group(function (): void {
         Route::match(['post', 'options'], '/sign-in', SignInController::class)
             ->name('frontend.sign-in');
+
+        // Sign-up from the app's own page: what the hosted /signup creates, answered as a
+        // login ticket. Nothing that needs a challenge or SSO is created here.
+        Route::match(['post', 'options'], '/sign-up', RegisterController::class)
+            ->name('frontend.sign-up');
 
         // The factor the password did not satisfy. Same door, same key, same origin list —
         // the pending state travels as a token because a cross-origin page carries no
