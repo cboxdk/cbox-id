@@ -360,6 +360,19 @@ paths:
           $ref: '#/components/parameters/IdempotencyKey'
         -
           $ref: '#/components/parameters/CboxApproval'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                app:
+                  type:
+                    - string
+                    - 'null'
+                  description: "The client id of the app you are signing in to. Confirming then sends you on to that app's sign-in instead of your account. Only an app registered for the whole environment is honoured; any other id is ignored."
+                  maxLength: 255
       responses:
         200:
           description: OK

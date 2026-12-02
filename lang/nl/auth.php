@@ -228,6 +228,8 @@ return [
         'heading' => 'Bevestig je e-mailadres',
         'lead' => 'Je hebt de bevestigingslink geopend die we je hebben gestuurd. Bevestig je e-mailadres om de verificatie te voltooien.',
         'action' => 'E-mailadres bevestigen',
+        'lead_for_app' => 'Bevestig dit adres en je gaat verder naar :app.',
+        'action_for_app' => 'Bevestigen en doorgaan naar :app',
         'invalid' => 'Deze verificatielink is ongeldig of is verlopen.',
         'verified_sign_in' => 'E-mailadres bevestigd. Log in om je omgeving te openen.',
         'verified' => 'Je e-mailadres is bevestigd. Je kunt nu inloggen.',

@@ -228,6 +228,8 @@ return [
         'heading' => 'Conferma il tuo indirizzo email',
         'lead' => 'Hai aperto il link di conferma che ti abbiamo inviato. Conferma per completare la verifica di questo indirizzo.',
         'action' => 'Conferma l\'indirizzo email',
+        'lead_for_app' => 'Conferma questo indirizzo e continuerai su :app.',
+        'action_for_app' => 'Conferma e continua su :app',
         'invalid' => 'Questo link di verifica non è valido o è scaduto.',
         'verified_sign_in' => 'Email verificata – accedi per aprire il tuo ambiente.',
         'verified' => 'Il tuo indirizzo email è stato verificato – puoi accedere.',

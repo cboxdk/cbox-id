@@ -4979,6 +4979,7 @@ Mail a user the link that verifies their email address. Does nothing for an addr
 | Input | Type | Required | Description |
 |---|---|---|---|
 | `id` | string (path) | yes | The user id. At most 64 characters. |
+| `app` | string, nullable | no | The client id of the app the user is signing up to. Confirming then sends them on to that app's sign-in instead of their account. Only an app registered for the whole environment is honoured; any other id is ignored. At most 255 characters. |
 
 ### <a id="users.verify"></a>users.verify
 

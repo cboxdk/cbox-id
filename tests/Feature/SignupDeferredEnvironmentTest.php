@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Mail\EmailVerificationMail;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Kernel\Tenancy\Contracts\EnvironmentContext;
+use Cbox\Id\OAuthServer\Contracts\ClientRegistry;
+use Cbox\Id\OAuthServer\Enums\ClientType;
+use Cbox\Id\OAuthServer\ValueObjects\NewClient;
 use Cbox\Id\Organization\Contracts\Memberships;
 use Cbox\Id\Organization\Models\Environment;
 use Cbox\Id\Platform\Models\Project;
@@ -97,5 +100,31 @@ it('lets a person without a team resend confirmation from their account page', f
         ->assertRedirect(route('account'))->assertSessionHasNoErrors()->assertSessionHas('status');
     Mail::assertQueued(EmailVerificationMail::class, 2);
     Mail::assertNotQueued(EmailVerificationMail::class, fn ($mail): bool => $mail->hasTo('someone-else@example.test'));
+    // No app was being signed in to, so the link names none and confirming lands here.
+    Mail::assertNotQueued(EmailVerificationMail::class, fn (EmailVerificationMail $mail): bool => str_contains($mail->url, '?'));
     expect(Project::query()->count())->toBe(0);
+});
+
+it('resends from the banner a link that returns to the app this browser signed up from', function (): void {
+    rootForDeferredSignup();
+    config(['cbox-id.tenancy.account_host' => 'localhost']);
+    $clientId = app(ClientRegistry::class)->register(new NewClient(
+        'Cbox Brain',
+        ClientType::Public,
+        redirectUris: ['https://brain.example/auth/callback'],
+        grantTypes: ['authorization_code'],
+        scopes: ['openid', 'email'],
+        firstParty: true,
+    ))->client->client_id;
+
+    authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://brain.example/auth/callback', 'scope' => 'openid email', 'prompt' => 'create'])
+        ->assertRedirect(route('signup'));
+    signUpForOrganization();
+    Mail::fake();
+
+    // Sent back to the app unconfirmed, the person asks for a new link from their own page.
+    $this->from(route('account'))->post(route('account.email.confirmation'))
+        ->assertRedirect(route('account'))->assertSessionHas('status');
+
+    Mail::assertQueued(EmailVerificationMail::class, fn (EmailVerificationMail $mail): bool => str_ends_with($mail->url, '?app='.$clientId));
 });

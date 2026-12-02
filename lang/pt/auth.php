@@ -228,6 +228,8 @@ return [
         'heading' => 'Confirme o seu endereço de e-mail',
         'lead' => 'Abriu a ligação de confirmação que enviámos. Confirme para concluir a verificação deste endereço.',
         'action' => 'Confirme o endereço de e-mail',
+        'lead_for_app' => 'Confirme este endereço e continuará para :app.',
+        'action_for_app' => 'Confirmar e continuar para :app',
         'invalid' => 'Esta ligação de verificação é inválida ou expirou.',
         'verified_sign_in' => 'Endereço de e-mail verificado. Inicie sessão para abrir o seu ambiente.',
         'verified' => 'O seu endereço de e-mail foi verificado. Já pode iniciar sessão.',

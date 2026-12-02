@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Mail\EmailVerificationMail;
 use App\Platform\Sudo;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Identity\Enums\UserStatus;
+use Cbox\Id\OAuthServer\Contracts\ClientRegistry;
+use Cbox\Id\OAuthServer\Enums\ClientType;
+use Cbox\Id\OAuthServer\ValueObjects\NewClient;
 use Cbox\Id\Organization\Contracts\Memberships;
 use Cbox\Id\Organization\Contracts\Organizations;
 use Cbox\Id\Organization\Enums\MembershipRole;
@@ -15,6 +19,7 @@ use Cbox\Id\Platform\TenantProvisioner;
 use Cbox\Id\Platform\ValueObjects\TenantBlueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Support\SessionKey;
 
 uses(RefreshDatabase::class);
@@ -98,6 +103,27 @@ it('creates, reads, and deactivates users', function (): void {
         ->assertOk()->assertJsonPath('data.status', UserStatus::Disabled->value);
 
     expect(app(Subjects::class)->isActive($id))->toBeFalse();
+});
+
+it('mails a confirmation link that names the app it was asked for, only when the environment registered it', function (): void {
+    Mail::fake();
+    $key = envKey([EnvironmentApiScope::UsersWrite]);
+    $id = app(Subjects::class)->create('ada@acme.com', 'Ada')->id;
+    $clientId = app(ClientRegistry::class)->register(new NewClient(
+        'Cbox Brain',
+        ClientType::Public,
+        redirectUris: ['https://brain.example/auth/callback'],
+        grantTypes: ['authorization_code'],
+        scopes: ['openid', 'email'],
+        firstParty: true,
+    ))->client->client_id;
+
+    $this->withToken($key)->postJson("/api/v1/users/{$id}/verification", ['app' => $clientId])->assertNoContent();
+    Mail::assertQueued(EmailVerificationMail::class, fn (EmailVerificationMail $mail): bool => str_ends_with($mail->url, '?app='.$clientId));
+
+    Mail::fake();
+    $this->withToken($key)->postJson("/api/v1/users/{$id}/verification", ['app' => 'no-such-client'])->assertNoContent();
+    Mail::assertQueued(EmailVerificationMail::class, fn (EmailVerificationMail $mail): bool => ! str_contains($mail->url, '?'));
 });
 
 it('gates user reads behind the read scope', function (): void {

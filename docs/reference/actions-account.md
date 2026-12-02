@@ -181,7 +181,9 @@ Mail yourself a link that confirms your email address.
 | MCP tool | `account_email_confirmation_send` |
 | CLI | `cbox id account email confirmation send` |
 
-Takes no input.
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `app` | string, nullable | no | The client id of the app you are signing in to. Confirming then sends you on to that app's sign-in instead of your account. Only an app registered for the whole environment is honoured; any other id is ignored. At most 255 characters. |
 
 ### <a id="account.profile.update"></a>account.profile.update
 

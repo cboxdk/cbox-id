@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Mail\EmailVerificationMail;
 use App\Platform\SelfServiceSignup;
 use Cbox\Id\Identity\Contracts\BreachedPasswordCheck;
 use Cbox\Id\Identity\Contracts\Subjects;
@@ -196,6 +197,56 @@ it('sends prompt=create to sign-up and back into the authorization, bound to the
     $bakery = Organization::query()->where('name', 'Anna\'s Bakery')->sole();
 
     expect(AuthorizationCode::query()->sole()->organization_id)->toBe($bakery->id);
+});
+
+/**
+ * Confirming the address finishes in the app, not on the person's Cbox ID account pages:
+ * the confirmation link mailed at sign-up names the app the authorization came from.
+ */
+it('sends a person who signed up from an app back to it when they confirm their address', function (): void {
+    Mail::fake();
+    selfServiceTenant(enabled: true);
+    $clientId = selfServiceApp();
+
+    authorizeRequest(selfServiceAuthorize($clientId, ['prompt' => 'create']))->assertRedirect(route('signup'));
+    selfServiceSignUp()->assertRedirect();
+
+    $url = '';
+    Mail::assertQueued(EmailVerificationMail::class, function (EmailVerificationMail $mail) use (&$url): bool {
+        $url = $mail->url;
+
+        return true;
+    });
+
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+    expect($query)->toBe(['app' => $clientId]);
+    $token = basename((string) parse_url($url, PHP_URL_PATH));
+
+    // The page says where confirming leads, and the button carries the app on.
+    test()->get(route('verification.verify', ['token' => $token, 'app' => $clientId]))->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('confirmation.lead', 'Confirm this address and you will continue to Cboxtax.')
+            ->where('confirmation.actionLabel', 'Confirm and continue to Cboxtax')
+            ->where('confirmation.actionUrl', route('verification.verify.store', ['token' => $token, 'app' => $clientId])));
+
+    // Confirming lands on the app's own address — its registered origin — not on /account.
+    test()->post(route('verification.verify.store', ['token' => $token, 'app' => $clientId]))
+        ->assertRedirect('https://cboxtax.test');
+
+    expect(app(Subjects::class)->findByEmail('anna@bakery.example')?->emailVerified)->toBeTrue();
+
+    // The app's sign-in that follows is answered at once by the session already here.
+    $callback = authorizeRequest(selfServiceAuthorize($clientId))->assertRedirect()->headers->get('Location');
+    expect($callback)->toStartWith('https://cboxtax.test/cb?')->and($callback)->toContain('code=');
+});
+
+it('mails a sign-up that no app is waiting for a confirmation link that names none', function (): void {
+    Mail::fake();
+    selfServiceTenant(enabled: true);
+
+    selfServiceSignUp()->assertRedirect();
+
+    Mail::assertQueued(EmailVerificationMail::class, fn (EmailVerificationMail $mail): bool => ! str_contains($mail->url, '?'));
 });
 
 it('refuses prompt=create and prompt=create_organization where sign-up is off', function (string $prompt, string $description): void {

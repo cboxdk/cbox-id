@@ -269,6 +269,8 @@ return [
         'heading' => 'Confirm your email address',
         'lead' => 'You opened the confirmation link we sent. Confirm to finish verifying this address.',
         'action' => 'Confirm email address',
+        'lead_for_app' => 'Confirm this address and you will continue to :app.',
+        'action_for_app' => 'Confirm and continue to :app',
         'invalid' => 'That verification link is invalid or has expired.',
         'verified_sign_in' => 'Email verified — sign in to open your environment.',
         'verified' => 'Your email is verified — you can sign in.',

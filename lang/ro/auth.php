@@ -228,6 +228,8 @@ return [
         'heading' => 'Confirmați adresa de e-mail',
         'lead' => 'Ați accesat link-ul de confirmare pe care l-am trimis. Confirmați pentru a finaliza verificarea acestei adrese de e-mail.',
         'action' => 'Confirmați adresa de e-mail',
+        'lead_for_app' => 'Confirmați această adresă și veți continua către :app.',
+        'action_for_app' => 'Confirmați și continuați către :app',
         'invalid' => 'Link-ul de verificare este invalid sau a expirat.',
         'verified_sign_in' => 'Adresa de email a fost verificată – autentificați-vă pentru a accesa mediul dumneavoastră.',
         'verified' => 'Adresa de e-mail a fost verificată. Vă puteți autentifica.',
