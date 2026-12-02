@@ -228,6 +228,8 @@ return [
         'heading' => 'Potwierdź swój adres e-mail',
         'lead' => 'Link potwierdzający, który wysłaliśmy, został otwarty. Potwierdź, aby dokończyć weryfikację adresu.',
         'action' => 'Potwierdź adres e-mail',
+        'lead_for_app' => 'Potwierdź ten adres, a przejdziesz do :app.',
+        'action_for_app' => 'Potwierdź i przejdź do :app',
         'invalid' => 'Ten link weryfikacyjny jest nieprawidłowy lub wygasł.',
         'verified_sign_in' => 'Adres e-mail zweryfikowany – zaloguj się, aby otworzyć swoje środowisko.',
         'verified' => 'Twój adres e-mail został zweryfikowany – możesz się zalogować.',

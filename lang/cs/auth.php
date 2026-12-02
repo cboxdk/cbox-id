@@ -228,6 +228,8 @@ return [
         'heading' => 'Potvrďte vaši e-mailovou adresu',
         'lead' => 'Otevřeli jste potvrzovací odkaz, který jsme vám poslali. Potvrďte adresu a dokončete tak její ověření.',
         'action' => 'Potvrďte e-mailovou adresu',
+        'lead_for_app' => 'Potvrďte tuto adresu a budete pokračovat do :app.',
+        'action_for_app' => 'Potvrdit a pokračovat do :app',
         'invalid' => 'Tento ověřovací odkaz je neplatný nebo vypršel.',
         'verified_sign_in' => 'Email ověřen – přihlaste se pro přístup k vašemu prostředí.',
         'verified' => 'Váš e-mail je ověřen – můžete se přihlásit.',

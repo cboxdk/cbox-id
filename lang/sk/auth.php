@@ -228,6 +228,8 @@ return [
         'heading' => 'Overte svoju e-mailovú adresu',
         'lead' => 'Otvorili ste overovací odkaz, ktorý sme poslali. Potvrďte adresu a dokončite jej overenie.',
         'action' => 'Overte e-mailovú adresu',
+        'lead_for_app' => 'Potvrďte túto adresu a budete pokračovať do :app.',
+        'action_for_app' => 'Potvrdiť a pokračovať do :app',
         'invalid' => 'Tento overovací odkaz je neplatný alebo jeho platnosť vypršala.',
         'verified_sign_in' => 'E-mail overený – prihláste sa, aby ste otvorili svoje prostredie.',
         'verified' => 'Váš e-mail je overený – môžete sa prihlásiť.',

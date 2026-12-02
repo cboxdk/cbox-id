@@ -228,6 +228,8 @@ return [
         'heading' => 'Potvrdite vašu adresu e-pošte',
         'lead' => 'Otvorili ste poveznicu za potvrdu koju smo poslali. Potvrdite adresu kako biste dovršili provjeru.',
         'action' => 'Potvrdite adresu e-pošte',
+        'lead_for_app' => 'Potvrdite ovu adresu i nastavit ćete na :app.',
+        'action_for_app' => 'Potvrdi i nastavi na :app',
         'invalid' => 'Ova poveznica za potvrdu nije valjana ili je istekla.',
         'verified_sign_in' => 'Adresa e-pošte je potvrđena — prijavite se kako biste otvorili svoje okruženje.',
         'verified' => 'Vaša je adresa e-pošte potvrđena — možete se prijaviti.',

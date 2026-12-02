@@ -228,6 +228,8 @@ return [
         'heading' => 'Bestätigen Sie Ihre E-Mail-Adresse',
         'lead' => 'Sie haben den Bestätigungslink geöffnet, den wir Ihnen gesendet haben. Bestätigen Sie, um die Verifizierung dieser Adresse abzuschließen.',
         'action' => 'E-Mail-Adresse bestätigen',
+        'lead_for_app' => 'Bestätigen Sie diese Adresse, dann geht es weiter zu :app.',
+        'action_for_app' => 'Bestätigen und weiter zu :app',
         'invalid' => 'Dieser Bestätigungslink ist ungültig oder abgelaufen.',
         'verified_sign_in' => 'E-Mail-Adresse bestätigt – melden Sie sich an, um Ihre Umgebung zu öffnen.',
         'verified' => 'Ihre E-Mail-Adresse ist bestätigt – Sie können sich jetzt anmelden.',

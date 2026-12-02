@@ -228,6 +228,8 @@ return [
         'heading' => 'Erősítsd meg az e-mail-címedet',
         'lead' => 'Megnyitottad az elküldött megerősítő hivatkozást. A cím ellenőrzésének befejezéséhez erősítsd meg az e-mail-címedet.',
         'action' => 'E-mail-cím megerősítése',
+        'lead_for_app' => 'Erősítsd meg a címet, és folytathatod itt: :app.',
+        'action_for_app' => 'Megerősítés és tovább: :app',
         'invalid' => 'Az ellenőrző link érvénytelen vagy lejárt.',
         'verified_sign_in' => 'Az e-mail-címedet megerősítettük. A környezet megnyitásához jelentkezz be.',
         'verified' => 'Az e-mail-címedet megerősítettük. Most már bejelentkezhetsz.',

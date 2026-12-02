@@ -13,8 +13,10 @@ use App\Platform\Actions\ActionResult;
 use App\Platform\Actions\AsAction;
 use App\Platform\Actions\ConsoleGate;
 use App\Platform\Actions\Danger;
+use App\Platform\Actions\Input\Field;
 use App\Platform\Actions\Input\InputSchema;
 use App\Platform\MemberEmailVerification;
+use App\Platform\OAuth\AppSignIns;
 use App\Platform\VerifiedEmailGate;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Platform\PlatformRoot;
@@ -32,6 +34,11 @@ use Throwable;
  * the API for a person's own token.
  *
  * Limited per person, like the signup resend: outbound mail is the abusable resource.
+ *
+ * `app` names the app the person is on their way to, so confirming sends them on to it
+ * rather than back to their account pages — the console passes the app this browser last
+ * signed in to ({@see AppSignIns::last()}). Only one of this environment's own apps is ever
+ * named in the link; any other id is left out.
  */
 #[AsAction(
     name: 'account.email.confirmation.send',
@@ -58,7 +65,9 @@ final readonly class SendEmailConfirmation implements Action
 
     public static function input(): InputSchema
     {
-        return InputSchema::of([]);
+        return InputSchema::of([
+            Field::string('app')->nullable()->max(255)->describe("The client id of the app you are signing in to. Confirming then sends you on to that app's sign-in instead of your account. Only an app registered for the whole environment is honoured; any other id is ignored."),
+        ]);
     }
 
     public function handle(ActionContext $context): ActionResult
@@ -83,7 +92,8 @@ final readonly class SendEmailConfirmation implements Action
         // say so in a sentence instead of a 500, and leave the detail in the log. The attempt
         // is not counted against them — they did nothing wrong by clicking.
         try {
-            $this->verification->sendConfirmation($subject);
+            $app = app(AppSignIns::class)->named($context->nullableString('app'), environmentWide: true);
+            $this->verification->sendConfirmation($subject, $app?->clientId);
         } catch (Throwable $e) {
             RateLimiter::clear($key);
             Log::error('Could not send an email confirmation link', ['subject' => $subjectId, 'error' => $e->getMessage()]);

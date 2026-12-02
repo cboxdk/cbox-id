@@ -228,6 +228,8 @@ return [
         'heading' => 'Bekræft din e-mailadresse',
         'lead' => 'Du har åbnet det bekræftelseslink, vi sendte dig. Bekræft e-mailadressen for at afslutte bekræftelsen.',
         'action' => 'Bekræft e-mailadresse',
+        'lead_for_app' => 'Bekræft adressen, så fortsætter du til :app.',
+        'action_for_app' => 'Bekræft og fortsæt til :app',
         'invalid' => 'Bekræftelseslinket er ugyldigt eller udløbet.',
         'verified_sign_in' => 'Din e-mail er bekræftet. Log ind for at åbne dit miljø.',
         'verified' => 'Din e-mail er bekræftet. Du kan nu logge ind.',

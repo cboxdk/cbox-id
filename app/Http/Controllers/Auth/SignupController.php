@@ -177,10 +177,12 @@ final readonly class SignupController extends PageController
         }
 
         // The account is usable immediately; verification confirms the address out of
-        // band rather than gating the way in.
+        // band rather than gating the way in. The link names the app an authorization is
+        // waiting to return to ({@see AppSignIns::carry()}), so confirming the address
+        // sends the person on to that app rather than to their Cbox ID account pages.
         $token = app(EmailVerification::class)->issue($subject->id, $request->email());
         Mail::to($request->email())->locale(app(MailLocale::class)->forRecipient())->queue(
-            new EmailVerificationMail($links->route('verification.verify', $token)),
+            new EmailVerificationMail(app(AppSignIns::class)->carry($request, $links->route('verification.verify', $token))),
         );
 
         if ($confirmByEmail) {

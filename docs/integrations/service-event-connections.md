@@ -53,10 +53,9 @@ those operations. `service_connections.manage` still authorizes person managemen
 never machine provisioning.
 
 If `CBOX_ID_PROTECTED_RESOURCES` declares the Assets audience for MCP, the host
-adds the ordinary scopes and the two legacy consumer scopes to that declaration.
-Only the legacy consumer scopes are globally reserved against dynamic registration;
-ordinary scope names must not be reserved globally (`webhooks:write` also belongs
-to ID). Existing MCP scopes, resource settings and operator reservations remain
+adds the ordinary scopes to that declaration. They are not reserved globally against
+dynamic registration (`webhooks:write` also belongs to ID). Do not declare the
+retired `assets:consumer:*` scopes there. Existing MCP scopes, resource settings and operator reservations remain
 unchanged. Do not register a second API row at this audience or register the
 Assets scopes under another API: registered APIs take precedence and would
 change the existing MCP or lease grants. This needs no engine upgrade or data
