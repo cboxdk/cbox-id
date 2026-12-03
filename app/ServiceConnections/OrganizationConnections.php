@@ -25,6 +25,7 @@ use Cbox\Id\Organization\Enums\OrganizationStatus;
 use Cbox\Id\Organization\Models\Membership;
 use Cbox\Id\Organization\Models\Organization;
 use Cbox\Id\Platform\PlatformRoot;
+use Cbox\Id\Webhooks\Contracts\WebhookDispatcher;
 use Illuminate\Support\Facades\DB;
 
 /** Organization grants, never a person's refresh token or a shared cross-tenant key. */
@@ -136,6 +137,14 @@ class OrganizationConnections implements Connections
             $this->accounts->retire($organization, $connection->service_client_id);
             $connection->update(['revoked_at' => now()]);
             $this->record('service_connection.revoked', $caller, $connection);
+            // Providers cache a confirmed inspection (Assets: 30 s). The outbox relay runs
+            // at most once a minute, so it would arrive after that cache expires; enqueue the
+            // webhook directly instead, once the revocation is durable. dispatch() only
+            // records deliveries and queues them, and the retry sweep covers a lost job.
+            $payload = ['id' => $connection->id, 'organization_id' => $connection->organization_id,
+                'consumer_client_id' => $connection->consumer_client_id, 'service' => $connection->service,
+                'audience' => $connection->audience, 'revoked_at' => $connection->revoked_at?->toIso8601ZuluString()];
+            DB::afterCommit(fn () => app(WebhookDispatcher::class)->dispatch('service_connection.revoked', $payload, $connection->organization_id));
         });
     }
 

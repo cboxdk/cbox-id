@@ -23880,6 +23880,7 @@ paths:
                       - role.unassigned_everywhere
                       - api_key.created
                       - api_key.revoked
+                      - service_connection.revoked
                       - support_session.started
                       - directory.user.provisioned
                       - directory.user.deprovisioned

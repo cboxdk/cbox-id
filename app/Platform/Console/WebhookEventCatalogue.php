@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platform\Console;
 
 use App\Platform\Sso\CertificateExpiryAlerts;
+use App\ServiceConnections\OrganizationConnections;
 use Cbox\Id\Webhooks\Enums\WebhookEventType;
 
 /**
@@ -33,12 +34,15 @@ final class WebhookEventCatalogue
      * the framework's enum is the picker's list and not a gate on what can be delivered.
      *
      * `connection.certificate_expiring` is the daily SAML certificate scan's
-     * ({@see CertificateExpiryAlerts}).
+     * ({@see CertificateExpiryAlerts}). `service_connection.revoked` is sent the moment a
+     * service connection is revoked, so a provider drops its cached inspection
+     * ({@see OrganizationConnections::revoke()}).
      *
      * @var array<string, string> event => the framework event it is listed after
      */
     public const array APP_EVENTS = [
         'connection.certificate_expiring' => 'connection.activated',
+        'service_connection.revoked' => 'api_key.revoked',
     ];
 
     /** The sentence a submission naming an event the picker does not list gets. */

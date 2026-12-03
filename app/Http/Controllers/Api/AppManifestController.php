@@ -41,7 +41,9 @@ final class AppManifestController
         }
 
         try {
-            $manifest = $parser->parse($request->json()->all());
+            /** @var array<string, mixed> $body A JSON object body; the parser rejects anything else. */
+            $body = $request->json()->all();
+            $manifest = $parser->parse($body);
         } catch (InvalidManifest $e) {
             // `message`, not `detail`: the API has ONE error envelope and this was the
             // only endpoint spelling the human half differently.
