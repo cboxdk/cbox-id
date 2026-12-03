@@ -41,10 +41,15 @@ use Cbox\Id\Organization\Contracts\Organizations;
 use Cbox\Id\Organization\Enums\MembershipRole;
 use Cbox\Id\Organization\Enums\OrganizationStatus;
 use Cbox\Id\Organization\ValueObjects\NewOrganization;
+use Cbox\Id\Platform\Contracts\EnvironmentApiKeys;
 use Cbox\Id\Platform\PlatformRoot;
+use Cbox\Id\Webhooks\Jobs\DeliverWebhook;
+use Cbox\Id\Webhooks\Models\WebhookDelivery;
+use Cbox\Id\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(InteractsWithOAuth::class);
@@ -628,3 +633,23 @@ it('never hands anybody the backing client of a service connection to rotate or 
     $ordinary = app(ClientRegistry::class)->register(new NewClient(name: 'Billing', type: ClientType::Confidential, grantTypes: ['client_credentials'], organizationId: $org->id))->client;
     $this->from(route('clients.show', $ordinary->id))->post(route('clients.rotate', $ordinary->id))->assertSessionHasNoErrors();
 })->group('security');
+
+it('enqueues service_connection.revoked to subscribed webhooks at revocation, without waiting for the relay', function (): void {
+    Queue::fake();
+    $key = app(EnvironmentApiKeys::class)->issue('env_test', 'Webhooks', ['webhooks:write'])->plaintext;
+    foreach (['service_connection.revoked', 'organization.updated'] as $event) {
+        $this->withToken($key)->postJson('/api/v1/webhooks', ['url' => 'https://hooks.assets.example/'.$event, 'event_types' => [$event], 'environment_wide' => true])->assertCreated();
+    }
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_billing')->assertOk()->json('id');
+    expect(WebhookDelivery::query()->count())->toBe(0);
+
+    $this->withToken('admin')->deleteJson('/api/v1/service-connections/'.$id)->assertOk();
+    $this->withToken('admin')->deleteJson('/api/v1/service-connections/'.$id)->assertOk();
+
+    $delivery = WebhookDelivery::query()->sole();
+    expect($delivery->event_type)->toBe('service_connection.revoked')
+        ->and(WebhookEndpoint::query()->findOrFail($delivery->endpoint_id)->url)->toBe('https://hooks.assets.example/service_connection.revoked')
+        ->and($delivery->payload)->toMatchArray(['id' => $id, 'organization_id' => $this->organization->id, 'consumer_client_id' => $this->consumer, 'service' => 'cbox_billing'])
+        ->and($delivery->payload['revoked_at'])->toBeString();
+    Queue::assertPushed(DeliverWebhook::class, 1);
+});

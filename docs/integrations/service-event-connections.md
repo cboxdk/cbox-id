@@ -271,6 +271,17 @@ retires the backing client and invalidates its existing tokens. Inspection then
 returns inactive and new leases fail. Removing consumer trust, disabling the
 organization or changing the catalog also stops live authorization.
 
+Revocation also sends the `service_connection.revoked` webhook to every endpoint
+subscribed to it, so a provider can drop a cached inspection at once. Register an
+environment-wide endpoint in the platform environment to receive every
+organization's revocations. The payload is `id`, `organization_id`,
+`consumer_client_id`, `service`, `audience` and `revoked_at`, signed like every
+other Cbox ID webhook. ID enqueues it in the revoking request rather than through
+the minute-cadence event relay; delivery then depends only on the webhook queue.
+Treat it as a hint to recheck: the webhook can arrive late, more than once or not
+at all, and the next inspection stays authoritative. Revoking an already revoked
+connection sends nothing.
+
 Reactivation uses the same PUT as activation. It retains the connection id but
 creates a **new service client**. Assets must revalidate and mirror the new tuple;
 an old JWT cannot match the new `service_client_id` even if its expiry is later.
