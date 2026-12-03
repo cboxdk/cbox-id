@@ -216,6 +216,38 @@ it('goes straight to the approval screen when the link carries the code', functi
         ->and(DeviceCode::query()->value('status'))->not->toBe(GrantPollStatus::Approved);
 });
 
+/*
+ * A device grant used to bind only the session's organization, so a person in several had
+ * no way to sign the `cbox` CLI in to the others. The link may name one of their own; one
+ * they are not an active member of is refused before anything is consented to.
+ */
+it('binds the organization the link names, and refuses one the person is not in', function () {
+    $userId = signedInFor();
+    $other = app(Organizations::class)->create(new NewOrganization('Beta Corp', 'beta-dev'));
+    app(Memberships::class)->add($other->id, $userId, MembershipRole::Admin);
+    $stranger = app(Organizations::class)->create(new NewOrganization('Elsewhere', 'elsewhere-dev'));
+    $client = deviceClient();
+
+    $refused = app(DeviceAuthorization::class)->request($client, ['openid']);
+    test()->get(route('device', ['user_code' => $refused->userCode, 'organization' => $stranger->id]))
+        ->assertRedirect(route('device'));
+    expect(flashed('deviceError'))->toBe('You are not an active member of that organization.')
+        ->and(deviceScreen()['client'])->toBeNull();
+
+    $result = app(DeviceAuthorization::class)->request($client, ['openid']);
+    test()->get(route('device', ['user_code' => $result->userCode, 'organization' => $other->id]));
+
+    // The session sits in Acme; the screen and the grant both say Beta Corp.
+    expect(deviceScreen()['organization'])->toBe('Beta Corp');
+    approveDevice()->assertRedirect(route('device'));
+
+    DeviceCode::query()->update(['last_polled_at' => now()->subMinute()]);
+    $grant = app(DeviceAuthorization::class)->redeem($client->client_id, $result->deviceCode);
+
+    expect($grant->organizationId)->toBe($other->id)
+        ->and(app(CurrentUser::class)->organizationId())->not->toBe($other->id);
+});
+
 /**
  * A dead link is not the same event as a mistyped code.
  *

@@ -19,6 +19,8 @@ type Props = PageProps<{
     client: { name: string; scopes: ScopeRow[] } | null;
     /** The code being approved — read back from the session, shown to compare with the TV. */
     userCode: string | null;
+    /** The organization the device is signed in to: the one its link named, or the session's. */
+    organization: string | null;
     /** Radar challenged the approval: an emailed code is wanted first. */
     stepUp: { sentTo: string } | null;
     me: { name: string; email: string | null; initial: string };
@@ -33,7 +35,7 @@ type Props = PageProps<{
  * visitor's language, one column, big targets, and three steps that each say exactly one
  * thing — the code, what is asking, and "you can go back to your TV now".
  */
-export default function Device({ client, userCode, stepUp, me, urls }: Props) {
+export default function Device({ client, userCode, organization, stepUp, me, urls }: Props) {
     const { deviceOutcome, deviceError } = usePage().flash;
     const { t } = useTranslator();
 
@@ -59,7 +61,16 @@ export default function Device({ client, userCode, stepUp, me, urls }: Props) {
     }
 
     if (client !== null) {
-        return <Consent client={client} userCode={userCode} stepUp={stepUp} me={me} urls={urls} />;
+        return (
+            <Consent
+                client={client}
+                userCode={userCode}
+                organization={organization}
+                stepUp={stepUp}
+                me={me}
+                urls={urls}
+            />
+        );
     }
 
     return <CodeForm href={urls.lookup} error={deviceError} />;
@@ -131,12 +142,14 @@ function Outcome({
 function Consent({
     client,
     userCode,
+    organization,
     stepUp,
     me,
     urls,
 }: {
     client: NonNullable<Props['client']>;
     userCode: string | null;
+    organization: string | null;
     stepUp: Props['stepUp'];
     me: Props['me'];
     urls: Props['urls'];
@@ -144,7 +157,7 @@ function Consent({
     const approve = useForm({});
     const deny = useForm({});
     const { errors } = usePage().props;
-    const { t } = useTranslator();
+    const { t, rich } = useTranslator();
     const error = typeof errors.userCode === 'string' ? errors.userCode : null;
     const actsAsYou = client.scopes.some((row) => row.management === true);
     const anyCritical = client.scopes.some((row) => row.critical === true);
@@ -215,6 +228,14 @@ function Consent({
                             style={{ color: 'var(--muted-foreground)' }}
                         >
                             {me.email}
+                        </p>
+                    )}
+                    {/* WHICH ORGANIZATION: the device acts with this organization's roles. */}
+                    {organization !== null && (
+                        <p className="text-xs truncate mt-0.5" style={{ color: 'var(--muted)' }}>
+                            {rich('oauth.consent.in_organization', {
+                                organization: <b>{organization}</b>,
+                            })}
                         </p>
                     )}
                 </div>
