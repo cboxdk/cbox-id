@@ -14,6 +14,12 @@ package's own breaking changes are in
 this file covers what an **operator of this deployment** has to do, and repeats the
 package changes that need action here rather than in a client.
 
+## Commerce service connections (2026-12-03)
+
+Set `CBOX_COMMERCE_SERVICE_CLIENT_ID` to Commerce's confidential client to enable the
+`cbox_commerce` catalog entry. Without it, connecting answers 404 as before. Nothing to
+migrate.
+
 ## Retired Assets consumer scopes (2026-11-28)
 
 The pilot connection `01m8edwdd7qdyvqatq86jp7wpf` has transitioned, so the catalog no

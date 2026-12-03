@@ -26,6 +26,18 @@ consumer. Central revocation or removing consumer trust stops existing leases
 at the read endpoint. Platform events and other organizations are not returned.
 The same contract is available to registered external consumers.
 
+## Commerce API connections
+
+`cbox_commerce` makes Cbox Commerce a provider like Assets (cbox-commerce ADR-0030).
+Set `CBOX_COMMERCE_SERVICE_CLIENT_ID` to Commerce's confidential client; it inspects
+with `id:service-connections:read`. The audience is `https://api.cboxcommerce.com`
+(`CBOX_COMMERCE_CONNECTION_RESOURCE` overrides it). A grant carries exactly
+`organization:read`, `business:read`/`write`, `catalog:read`/`write`,
+`inventory:read`/`write`, `checkout:read`/`write`, `orders:read`/`write`,
+`shipping:read`/`write` and `customers:read`/`write`, never `organization:admin`.
+An administrator connects it with `service_connections.manage`; there is no automatic
+provisioning for it. Commerce drops a cached inspection on `service_connection.revoked`.
+
 ## Assets API connections
 
 The `cbox_assets` service grants exactly `organization:read`, `assets:read`,
