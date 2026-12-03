@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Nincs szervezet',
-        'heading' => 'Már egyetlen szervezetnek sem tagja',
+        'heading' => 'Egyetlen szervezetnek sem tagja',
         'lead' => 'Fogadjon el egy meghívót, vagy folytassa saját szervezettel.',
         'signed_in_as' => 'Bejelentkezve mint :account',
         'invitations' => 'Önnek szóló meghívók',

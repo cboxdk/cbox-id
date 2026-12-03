@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Sin organización',
-        'heading' => 'Ya no eres miembro de ninguna organización',
+        'heading' => 'No eres miembro de ninguna organización',
         'lead' => 'Acepta una invitación o continúa con una organización propia.',
         'signed_in_as' => 'Sesión iniciada como :account',
         'invitations' => 'Invitaciones para ti',

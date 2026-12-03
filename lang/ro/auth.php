@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Nicio organizație',
-        'heading' => 'Nu mai sunteți membru al niciunei organizații',
+        'heading' => 'Nu sunteți membru al niciunei organizații',
         'lead' => 'Acceptați o invitație sau continuați cu o organizație proprie.',
         'signed_in_as' => 'Autentificat ca :account',
         'invitations' => 'Invitații pentru dumneavoastră',

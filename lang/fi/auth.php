@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Ei organisaatiota',
-        'heading' => 'Et ole enää minkään organisaation jäsen',
+        'heading' => 'Et ole minkään organisaation jäsen',
         'lead' => 'Hyväksy kutsu tai jatka omalla organisaatiolla.',
         'signed_in_as' => 'Kirjautuneena: :account',
         'invitations' => 'Kutsut sinulle',
