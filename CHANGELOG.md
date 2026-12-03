@@ -10,6 +10,8 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ### Added
 
+- **`cbox_commerce` service connections.** Cbox Commerce can be a provider like Assets: audience `https://api.cboxcommerce.com`, fifteen Commerce scopes, never `organization:admin`. Set `CBOX_COMMERCE_SERVICE_CLIENT_ID`. `ServiceConnectionsTest`.
+
 - **`service_connection.revoked` webhook.** Revoking a service connection now enqueues a signed webhook (`id`, `organization_id`, `consumer_client_id`, `service`, `audience`, `revoked_at`) to every endpoint subscribed to it, from the revoking request after commit, not through the minute-cadence event relay, so a provider such as Cbox Assets can drop its 30-second cached inspection at once. The console offers it beside `api_key.revoked`. Inspection stays authoritative; the webhook is a hint. A repeat revocation sends nothing. `ServiceConnectionsTest`.
 
 - Operator-approved Sites-to-Assets backing-client transition with an expiring, exact-state plan and durable recovery receipt. The connection and consumer ids stay stable; retiring the old client, replacing the grant, audit and receipt commit together. Ordinary grants use four Assets API scopes; the existing pilot retains its exact legacy lease/inspection scopes until coordinated cutover. Deploying this code does not rotate an existing grant.

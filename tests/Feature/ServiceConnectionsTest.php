@@ -634,6 +634,18 @@ it('never hands anybody the backing client of a service connection to rotate or 
     $this->from(route('clients.show', $ordinary->id))->post(route('clients.rotate', $ordinary->id))->assertSessionHasNoErrors();
 })->group('security');
 
+it('leases a Commerce grant with exactly its catalog scopes and audience, never organization:admin', function (): void {
+    config(['service-connections.services.cbox_commerce.client_id' => 'commerce-provider']);
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_commerce')->assertOk()->json('id');
+    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
+    expect($token->active)->toBeTrue()
+        ->and($token->claims['org'])->toBe($this->organization->id)
+        ->and($token->claims['aud'])->toBe('https://api.cboxcommerce.com')
+        ->and($token->scopes)->toBe(['organization:read', 'business:read', 'business:write', 'catalog:read', 'catalog:write', 'inventory:read', 'inventory:write',
+            'checkout:read', 'checkout:write', 'orders:read', 'orders:write', 'shipping:read', 'shipping:write', 'customers:read', 'customers:write'])
+        ->and($token->scopes)->not->toContain('organization:admin');
+});
+
 it('enqueues service_connection.revoked to subscribed webhooks at revocation, without waiting for the relay', function (): void {
     Queue::fake();
     $key = app(EnvironmentApiKeys::class)->issue('env_test', 'Webhooks', ['webhooks:write'])->plaintext;

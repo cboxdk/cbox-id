@@ -30,6 +30,13 @@ return [
             'audience' => env('CBOX_ASSETS_CONNECTION_RESOURCE', 'https://api.cboxassets.com'),
             'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
         ],
+        // Cbox Commerce as a provider, like Assets (cbox-commerce ADR-0030). Never organization:admin.
+        'cbox_commerce' => [
+            'client_id' => env('CBOX_COMMERCE_SERVICE_CLIENT_ID'),
+            'audience' => env('CBOX_COMMERCE_CONNECTION_RESOURCE', 'https://api.cboxcommerce.com'),
+            'scopes' => ['organization:read', 'business:read', 'business:write', 'catalog:read', 'catalog:write', 'inventory:read', 'inventory:write',
+                'checkout:read', 'checkout:write', 'orders:read', 'orders:write', 'shipping:read', 'shipping:write', 'customers:read', 'customers:write'],
+        ],
         'cbox_telemetry' => ['client_id' => env('CBOX_TELEMETRY_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_TELEMETRY_CONNECTION_RESOURCE', 'https://app.cboxtelemetry.com/api/v1/service-connections'), 'scopes' => ['telemetry:engage:sync']],
     ],
 ];
