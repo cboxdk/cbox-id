@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Ingen organisasjon',
-        'heading' => 'Du er ikke lenger medlem av noen organisasjon',
+        'heading' => 'Du er ikke medlem av noen organisasjon',
         'lead' => 'Godta en invitasjon, eller fortsett med din egen organisasjon.',
         'signed_in_as' => 'Logget inn som :account',
         'invitations' => 'Invitasjoner til deg',

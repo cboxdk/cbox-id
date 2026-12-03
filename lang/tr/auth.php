@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Kuruluş yok',
-        'heading' => 'Artık hiçbir kuruluşun üyesi değilsiniz',
+        'heading' => 'Hiçbir kuruluşun üyesi değilsiniz',
         'lead' => 'Bir daveti kabul edin veya kendi kuruluşunuzla devam edin.',
         'signed_in_as' => ':account olarak oturum açıldı',
         'invitations' => 'Size gelen davetler',

@@ -320,7 +320,7 @@ return [
     // Signed in, in no organization: accept an invitation or continue with a personal one.
     'no_organization' => [
         'title' => 'No organization',
-        'heading' => 'You are no longer a member of any organization',
+        'heading' => 'You are not a member of any organization',
         'lead' => 'Accept an invitation, or continue with an organization of your own.',
         'signed_in_as' => 'Signed in as :account',
         'invitations' => 'Invitations for you',

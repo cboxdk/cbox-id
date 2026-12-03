@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Nema organizacije',
-        'heading' => 'Više niste član nijedne organizacije',
+        'heading' => 'Niste član nijedne organizacije',
         'lead' => 'Prihvatite pozivnicu ili nastavite s vlastitom organizacijom.',
         'signed_in_as' => 'Prijavljeni ste kao :account',
         'invitations' => 'Pozivnice za vas',

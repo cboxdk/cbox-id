@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Geen organisatie',
-        'heading' => 'Je bent van geen enkele organisatie meer lid',
+        'heading' => 'Je bent van geen enkele organisatie lid',
         'lead' => 'Accepteer een uitnodiging of ga verder met een eigen organisatie.',
         'signed_in_as' => 'Ingelogd als :account',
         'invitations' => 'Uitnodigingen voor jou',

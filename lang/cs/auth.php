@@ -274,7 +274,7 @@ return [
     ],
     'no_organization' => [
         'title' => 'Žádná organizace',
-        'heading' => 'Už nejste členem žádné organizace',
+        'heading' => 'Nejste členem žádné organizace',
         'lead' => 'Přijměte pozvánku, nebo pokračujte s vlastní organizací.',
         'signed_in_as' => 'Přihlášen jako :account',
         'invitations' => 'Pozvánky pro vás',
