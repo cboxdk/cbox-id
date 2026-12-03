@@ -6,9 +6,12 @@ namespace App\Http\Controllers;
 
 use App\Platform\CurrentUser;
 use App\Platform\OAuth\ConsentScopes;
+use App\Platform\OAuth\Contracts\AuthorizationOrganizations;
 use App\Platform\OAuth\DeviceUserCode;
+use App\Platform\OAuth\ValueObjects\OrganizationChoice;
 use App\Platform\Radar\Enums\RadarMethod;
 use App\Platform\RiskGuard;
+use App\Platform\SsoMandates;
 use Cbox\Id\OAuthServer\Contracts\AuthenticationAwareDeviceAuthorization;
 use Cbox\Id\OAuthServer\Contracts\ClientRegistry;
 use Cbox\Id\OAuthServer\Contracts\DeviceAuthorization;
@@ -55,6 +58,18 @@ final readonly class DeviceApprovalController extends PageController
 
     private const STEP_UP_VERIFIED_KEY = 'device.step_up_verified';
 
+    /**
+     * The organization the device's link named, and the user code it was named for.
+     *
+     * A device grant binds the organization the approval is made in, and that used to be
+     * only the session's — so somebody in several organizations had no way to sign the
+     * `cbox` CLI in to any but the one their session happened to sit in. The link may now
+     * name one with `organization=<id>`, as an app's authorize request may: one of the
+     * person's own, checked when the link is followed and again when Approve is pressed,
+     * bound to that one request and never moving the session.
+     */
+    private const ORGANIZATION_KEY = 'device.organization';
+
     /** The one-time-code purpose, kept apart from the sign-in step-up's. */
     private const OTP_PURPOSE = 'device_step_up';
 
@@ -96,7 +111,21 @@ final readonly class DeviceApprovalController extends PageController
                 return redirect()->route('device');
             }
 
+            $request->session()->forget(self::ORGANIZATION_KEY);
             $request->session()->put(self::CODE_KEY, $resolved['code']);
+
+            $named = $request->query('organization');
+
+            if (is_string($named) && $named !== '') {
+                if ($this->usable($named) === null) {
+                    $this->forgetConsent($request);
+                    $this->inertia->flash('deviceError', __('oauth.organization.not_member'));
+
+                    return redirect()->route('device');
+                }
+
+                $request->session()->put(self::ORGANIZATION_KEY, ['code' => $resolved['code'], 'id' => $named]);
+            }
 
             // Redirected so the code leaves the address bar — and so a refresh re-reads the
             // session rather than resolving the code a second time.
@@ -120,6 +149,9 @@ final readonly class DeviceApprovalController extends PageController
             // The code being approved, for the person to hold against their TV's screen.
             // Read back from the session; nothing the browser sends can change it.
             'userCode' => $pending['code'] ?? null,
+            // The organization approving binds the device's tokens to — the one its link
+            // named, or the session's — since its roles are what the device will act with.
+            'organization' => $pending === null ? null : $this->boundName($request, $pending['code']),
             // Radar asked for a confirmation: where the emailed code went, masked.
             'stepUp' => $pending !== null && $request->session()->get(self::STEP_UP_KEY) === $pending['code']
                 ? ['sentTo' => self::mask((string) $me->email())]
@@ -168,6 +200,8 @@ final readonly class DeviceApprovalController extends PageController
 
         RateLimiter::clear($key);
 
+        // A typed code names no organization: it is approved in the session's.
+        $request->session()->forget(self::ORGANIZATION_KEY);
         $request->session()->put(self::CODE_KEY, $resolved['code']);
 
         return redirect()->route('device');
@@ -269,15 +303,30 @@ final readonly class DeviceApprovalController extends PageController
          * of every authenticated request, so a suspended or deleted organization never
          * reaches this line. DeletedOrganizationEnforcementTest asks the door that answers.
          */
+        $organizationId = $me->organizationId();
+        $named = $this->named($request, $code);
+
+        if ($named !== null) {
+            // Asked again: the membership may have ended since the link was followed.
+            if ($this->usable($named) === null) {
+                $this->forgetConsent($request);
+                $this->inertia->flash('deviceError', __('oauth.organization.not_member'));
+
+                return redirect()->route('device');
+            }
+
+            $organizationId = $named;
+        }
+
         $session = $me->session();
         // Neither clicking Approve nor passing a Radar email challenge establishes MFA.
         // Carry only the authentication recorded by the session's sign-in door.
         $approved = $devices instanceof AuthenticationAwareDeviceAuthorization
-            ? $devices->approveAuthenticated($code, $me->id(), $me->organizationId(), new AuthenticationEvent(
+            ? $devices->approveAuthenticated($code, $me->id(), $organizationId, new AuthenticationEvent(
                 $session?->created_at?->getTimestamp(),
                 $session !== null ? array_values($session->amr) : [],
             ))
-            : $devices->approve($code, $me->id(), $me->organizationId());
+            : $devices->approve($code, $me->id(), $organizationId);
 
         if (! $approved) {
             // Expired between the consent screen and the click — send them back to the form.
@@ -325,7 +374,36 @@ final readonly class DeviceApprovalController extends PageController
     /** Whatever this session consented to, and any confirmation that went with it. */
     private function forgetConsent(Request $request): void
     {
-        $request->session()->forget([self::CODE_KEY, self::STEP_UP_KEY, self::STEP_UP_VERIFIED_KEY]);
+        $request->session()->forget([self::CODE_KEY, self::STEP_UP_KEY, self::STEP_UP_VERIFIED_KEY, self::ORGANIZATION_KEY]);
+    }
+
+    /** The organization the link named for $code, if it named one. */
+    private function named(Request $request, string $code): ?string
+    {
+        $named = $request->session()->get(self::ORGANIZATION_KEY);
+
+        return is_array($named) && ($named['code'] ?? null) === $code && is_string($named['id'] ?? null) ? $named['id'] : null;
+    }
+
+    /**
+     * The organization, when this person may bind a grant to it from this session: an active
+     * member of an active organization ({@see AuthorizationOrganizations}), on a session its
+     * SSO mandate admits.
+     */
+    private function usable(string $organizationId): ?OrganizationChoice
+    {
+        $me = app(CurrentUser::class);
+        $choice = app(AuthorizationOrganizations::class)->usableBy($me->id(), $organizationId);
+
+        return $choice !== null && app(SsoMandates::class)->admits($me->session(), $choice->id) ? $choice : null;
+    }
+
+    /** The name of the organization approving $code binds: the one the link named, or the session's. */
+    private function boundName(Request $request, string $code): ?string
+    {
+        $named = $this->named($request, $code);
+
+        return $named !== null ? $this->usable($named)?->name : app(CurrentUser::class)->organization()?->name;
     }
 
     /** `d••••@acme.test` — enough to recognise the inbox, not enough to be one. */
