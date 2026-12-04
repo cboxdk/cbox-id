@@ -1,6 +1,7 @@
 import { DropdownMenu as Primitive } from 'radix-ui';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { useDialogLayer } from './Dialog';
 
 export const DropdownMenu = Primitive.Root;
 export const DropdownMenuTrigger = Primitive.Trigger;
@@ -12,8 +13,11 @@ export function DropdownMenuContent({
     children,
     ...props
 }: ComponentPropsWithoutRef<typeof Primitive.Content>) {
+    // Inside a dialog this opens in the dialog's layer, where the dialog leaves focus alone.
+    const layer = useDialogLayer();
+
     return (
-        <Primitive.Portal>
+        <Primitive.Portal container={layer}>
             <Primitive.Content
                 align={align}
                 sideOffset={sideOffset}

@@ -190,6 +190,38 @@ it('has no accessibility issues on the ported console pages', function (string $
     'dashboard' => ['/dashboard', 'Welcome back'],
 ])->group('a11y');
 
+it('picks from a list inside a sheet with the keyboard, and the sheet stays open', function (): void {
+    signedInForAudit();
+
+    /*
+     * A LIST INSIDE A SHEET IS OUTSIDE IT, unless it is opened in the sheet's own layer.
+     *
+     * The sheet keeps focus inside itself. A select portalled to <body> took focus for its
+     * options, the sheet took it straight back to its first control, the close button,
+     * and the Enter meant for an option closed the sheet. A mouse never noticed.
+     */
+    $page = visit('/keys/workspace')->assertSee('API keys');
+
+    $page->click('[data-page-api-equivalents]')
+        ->assertVisible('.cbx-dialog [role="combobox"]');
+
+    $before = $page->script('document.querySelector(".cbx-dialog [role=combobox]").textContent.trim()');
+
+    $page->keys('.cbx-dialog [role="combobox"]', 'Enter')
+        ->assertVisible('[role="option"]:focus')
+        ->keys('[role="option"]:focus', 'ArrowDown')
+        // Radix moves focus a tick after the key; Enter before that picks the line it left.
+        ->assertVisible('[role="option"][data-state="unchecked"]:focus')
+        ->keys('[role="option"][data-state="unchecked"]:focus', 'Enter')
+        ->assertNotPresent('[role="option"]')
+        ->assertVisible('.cbx-dialog[role="dialog"]')
+        ->assertScript('document.activeElement?.getAttribute("role")', 'combobox')
+        ->assertNoJavaScriptErrors();
+
+    expect($page->script('document.querySelector(".cbx-dialog [role=combobox]").textContent.trim()'))
+        ->not->toBe($before);
+})->group('a11y');
+
 /**
  * THE AUDIT IS ONLY WORTH ANYTHING IF THE PAGE DREW THE THING UNDER AUDIT.
  *

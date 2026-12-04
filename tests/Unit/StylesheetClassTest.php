@@ -312,11 +312,11 @@ it('defines no cbx- class that nothing uses', function (): void {
         }
 
         /*
-         * A MODIFIER MAY BE BUILT RATHER THAN WRITTEN. `Dialog` composes
-         * `cbx-dialog--${size}`, so `cbx-dialog--sm` appears in no source file and is
-         * worn on every dialog in the console. Its stem does appear, which is the
-         * signal — and requiring the stem keeps this from degrading into "any class
-         * sharing a prefix with a used one is fine".
+         * A MODIFIER MAY BE BUILT RATHER THAN WRITTEN. A component that composes
+         * `cbx-thing--${size}` writes `cbx-thing--sm` in no source file and wears it
+         * everywhere (the console's dialog did, until it became cbox-ui's sheet). Its
+         * stem does appear, which is the signal — and requiring the stem keeps this
+         * from degrading into "any class sharing a prefix with a used one is fine".
          */
         if (str_contains($class, '--') && str_contains($markup, strstr($class, '--', true).'--$')) {
             continue;
