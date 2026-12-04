@@ -1,4 +1,4 @@
-import { formatLocale, formatTimeZone } from './formats';
+import { formatLocale, formatTimeZone, hasRegionalFormat } from './formats';
 
 /**
  * "4 minutes ago", computed in the browser.
@@ -43,7 +43,20 @@ export function absoluteTime(iso: string, locale: string = 'en'): string {
         dateStyle: 'medium',
         timeStyle: 'short',
         timeZone: formatTimeZone(),
+        ...clock(),
     }).format(new Date(iso));
+}
+
+/**
+ * THE CLOCK IS 24-HOUR UNLESS THE PERSON CHOSE A FORMAT THAT IS NOT.
+ *
+ * "Automatic" formats in the interface language, and a language names no country: `en` is
+ * English, not the United States, but `Intl` fills in the United States and writes
+ * "8:35 PM" for every English reader in Europe. So without a chosen regional format the
+ * clock is 23-hour; a chosen one (English (United States) among them) keeps its own.
+ */
+export function clock(): { hourCycle?: 'h23' } {
+    return hasRegionalFormat() ? {} : { hourCycle: 'h23' };
 }
 
 /** A date without the time ("12 Nov 2026", "12. nov. 2026"), in the reader's regional format and time zone. */

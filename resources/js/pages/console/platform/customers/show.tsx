@@ -191,7 +191,7 @@ export default function Customer({
                         )}
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="min-w-0">
                         <Table
                             caption={consoleFinalText(
                                 'console.the_people_on_part1_and_what_each_may_reach_474ab0a4',
@@ -454,7 +454,7 @@ function EnvironmentTable({
 
     const { t: consoleT } = useConsoleTranslator();
     return (
-        <div className="overflow-x-auto">
+        <div className="min-w-0">
             <Table caption={caption}>
                 <thead>
                     <tr>

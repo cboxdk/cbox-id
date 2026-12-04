@@ -77,17 +77,32 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
             // button ends up submitting the form it sits in. Only a real <button> takes
             // the attribute — an anchor rendered through asChild must not.
             type={asChild ? undefined : (type ?? 'button')}
-            className={cn('btn', VARIANT[variant], SIZE[size], className)}
+            className={cn(
+                'btn',
+                VARIANT[variant],
+                SIZE[size],
+                loading && icon === undefined && 'btn-busy',
+                className,
+            )}
             disabled={asChild ? undefined : disabled || loading}
             aria-busy={loading || undefined}
             aria-disabled={asChild && (disabled || loading) ? true : undefined}
             {...props}
         >
-            {loading ? (
-                <Spinner className="shrink-0" />
-            ) : icon !== undefined ? (
-                <Icon name={icon} className="w-4 h-4 shrink-0" />
-            ) : null}
+            {/*
+                LOADING NEVER CHANGES THE BUTTON'S SIZE. A spinner put in front of the label
+                made every button a spinner-and-a-gap wider the moment it was pressed, so it
+                moved under the cursor and pushed whatever sat beside it. With an icon the
+                spinner takes the icon's box; without one it is drawn over the label, which
+                stays in the layout (and in the accessible name) but is not painted.
+            */}
+            {icon !== undefined &&
+                (loading ? (
+                    <Spinner className="w-4 h-4 shrink-0" />
+                ) : (
+                    <Icon name={icon} className="w-4 h-4 shrink-0" />
+                ))}
+            {loading && icon === undefined && <Spinner className="btn-busy-spinner" />}
             {/*
                 Slottable marks WHICH child is the element to merge onto, so the leading
                 glyph above can sit beside it and still end up inside the caller's anchor.

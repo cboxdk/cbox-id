@@ -564,6 +564,26 @@
             box-shadow var(--dur-hover) var(--ease),
             transform var(--dur-hover) var(--ease);
     }
+    /* Loading without an icon: the label keeps its place and is not painted; the spinner
+       is drawn over it in the label's colour ({@see Button}).
+
+       The text FILL goes, not `color`: `.btn` transitions `color`, so a label hidden with
+       `color: transparent` faded back in over 150ms when the work finished and was under
+       4.5:1 for most of it (3.99:1 measured on "Add domain"). The fill is not in that
+       transition, so the label is either there or not, and `color` stays what the
+       spinner inherits. */
+    .btn-busy {
+        position: relative;
+        -webkit-text-fill-color: transparent;
+    }
+    .btn-busy > svg {
+        opacity: 0;
+    }
+    .btn-busy-spinner {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+    }
     .btn:disabled {
         opacity: 0.5;
         cursor: not-allowed;
@@ -776,6 +796,9 @@
         font-size: 11px;
         line-height: 1;
         font-weight: 500;
+        /* One line, always: a status that wraps reads as two statuses, and the row it sits
+           in changes height with the length of a translation. */
+        white-space: nowrap;
         color: var(--secondary-foreground);
         background: var(--secondary);
     }
@@ -3162,6 +3185,108 @@
         }
     }
 
+    /* ── A row that scrolls sideways fades at the edge that hides more, and only then
+       ({@see useScrollEdges}): the cue that a table or a row of tabs goes on. */
+    .cbx-scroll-x[data-more-end] {
+        mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    }
+    .cbx-scroll-x[data-more-start] {
+        mask-image: linear-gradient(to right, transparent, #000 40px);
+    }
+    .cbx-scroll-x[data-more-start][data-more-end] {
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 40px,
+            #000 calc(100% - 40px),
+            transparent
+        );
+    }
+
+    /* ── A form's actions. A row on a wide screen. On a phone they stay in reach: sticky
+       above the navigation bar while the form is on screen, each button the full width
+       and 44px, so Save is never a screen of scrolling away from the field just changed.
+       With the keyboard up the shell hides its bar and the actions sit on the keyboard. */
+    .cbx-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .cbx-shell.is-mobile .cbx-form-actions {
+        position: sticky;
+        /* The shell's navigation bar is 69px and fixed; the shadow fills the few pixels
+           between the two, so no line of the form shows through under the button. */
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        z-index: 5;
+        flex-direction: column;
+        align-items: stretch;
+        margin-inline: -4px;
+        padding: 10px 4px;
+        border-top: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: 0 6px 0 var(--card);
+    }
+    :root[data-cbx-keyboard] .cbx-shell.is-mobile .cbx-form-actions {
+        bottom: 0;
+    }
+    .cbx-shell.is-mobile .cbx-form-actions > .btn {
+        min-height: 44px;
+    }
+
+    /* ── A short row of choices (roles, kinds). Side by side while they fit; at phone
+       width one per row, each a full-width 44px target. */
+    .cbx-choice-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 20px;
+    }
+    @media (max-width: 560px) {
+        .cbx-choice-row {
+            flex-direction: column;
+            gap: 0;
+        }
+        .cbx-choice-row > .cbx-check {
+            align-items: center;
+            min-height: 44px;
+        }
+        .cbx-choice-row > .cbx-check > .cbx-check-box {
+            margin-top: 0;
+        }
+    }
+
+    /* ── Scopes to tick for a key. As many columns as fit at 18rem each, so a tablet
+       beside the navigation gets one honest column instead of two crushed ones. */
+    .cbx-scope-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+        gap: 10px 20px;
+    }
+    .cbx-scope-choice {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 8px;
+        align-items: baseline;
+    }
+    .cbx-scope-choice > :first-child {
+        flex-basis: 100%;
+    }
+    .cbx-scope-choice > .mono {
+        overflow-wrap: anywhere;
+    }
+
+    /* ── A member's roles, edited in the row: a button that opens the choices under it. */
+    .cbx-role-editor > summary {
+        max-width: 100%;
+        list-style: none;
+    }
+    .cbx-role-editor > summary::-webkit-details-marker {
+        display: none;
+    }
+    .cbx-role-editor[open] > summary > svg {
+        transform: rotate(180deg);
+    }
+
     /* ── Save bar — a page's one Save, where the change was made. Sticky to the
        bottom of the scrolling page (`main`), so it rides along beside the control
        just changed and the preview; above the phone's navigation bar on a small
@@ -3429,23 +3554,54 @@
        dropdowns 16px text in a 32px box — tighter than before the font bump, not looser. */
     .input:not(.input-lg),
     .select {
-        height: 38px;
+        height: 44px;
     }
 
-    /* The same reasoning applied to the controls that arrived with the React layer.
-       SC 2.5.8's 24px is a MINIMUM, not a target: under a thumb, 40px is the size that
-       stops a person hitting the row behind the one they meant. */
+    /* EVERY TARGET IS 44PX UNDER A THUMB. SC 2.5.8's 24px is a minimum for a mouse-sized
+       world; 44px is what iOS and Android both draw, and what stops a person hitting the
+       row behind the one they meant. Two ways to get there, by what the control is:
+
+       A control that is a box of text (a button, a tab, a menu row) GROWS to 44px. A
+       control that is a small drawing (a tick, a radio, the "?" beside a title) KEEPS its
+       drawing and gets a 44px hit area from a pseudo-element, because a 44px checkbox is
+       a different design, not a bigger target. */
+    .btn,
+    .btn-sm,
+    .btn-lg {
+        height: auto;
+        min-height: 44px;
+        min-width: 44px;
+    }
     .cbx-iconbtn {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
     }
     .cbx-menuitem {
+        min-height: 44px;
         padding: 10px 10px;
+    }
+    .idc-tab {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
     }
     .cbx-check-box::before,
     .cbx-radio-box::before {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+    }
+    .cbx-help-btn {
+        position: relative;
+    }
+    .cbx-help-btn::before {
+        content: '';
+        position: absolute;
+        width: 44px;
+        height: 44px;
+    }
+    .cbx-disclosure > summary,
+    .acct-details summary {
+        min-height: 44px;
     }
 }
 

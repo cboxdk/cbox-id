@@ -50,6 +50,7 @@ export function Select<T extends string>({
     const { t: consoleFinalText } = useConsoleTranslator();
     const placeholder = suppliedPlaceholder ?? consoleFinalText('console.select_731fe041');
     const field = useFieldControl();
+    const chosen = options.find((option) => option.value === value)?.label;
 
     return (
         <Primitive.Root
@@ -58,7 +59,13 @@ export function Select<T extends string>({
             disabled={disabled}
             name={name}
         >
-            <Primitive.Trigger className={cn('select cbx-select', className)} {...field} {...props}>
+            <Primitive.Trigger
+                className={cn('select cbx-select', className)}
+                // A value longer than the control ends in "…"; hovering gives the rest.
+                title={typeof chosen === 'string' ? chosen : undefined}
+                {...field}
+                {...props}
+            >
                 <Primitive.Value placeholder={placeholder} />
             </Primitive.Trigger>
 

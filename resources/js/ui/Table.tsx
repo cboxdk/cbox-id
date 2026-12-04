@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
+import { useScrollEdges } from './useScrollEdges';
 
 /**
  * A data table, in its own horizontal scroller.
@@ -32,11 +33,19 @@ export function Table({
     children,
     ...props
 }: TableProps) {
+    const scroller = useScrollEdges<HTMLElement>();
+
     return (
         // A `<section>` rather than a div with role="region": same semantics, one fewer
         // attribute, and the linter is right that the element should carry its own role.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        <section className="overflow-x-auto" tabIndex={0} aria-label={caption}>
+        <section
+            ref={scroller}
+            className="cbx-scroll-x overflow-x-auto"
+            // Focusable so the keyboard can scroll a table wider than the screen.
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            tabIndex={0}
+            aria-label={caption}
+        >
             <table className={cn('table', className)} {...props}>
                 <caption className={cn(!captionVisible && 'sr-only')}>{caption}</caption>
                 {children}

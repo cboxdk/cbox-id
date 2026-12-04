@@ -193,7 +193,7 @@ export default function Organizations({
                 </div>
             ) : (
                 <div className="cbx-panel overflow-hidden mt-8">
-                    <div className="overflow-x-auto">
+                    <div className="min-w-0">
                         <Table
                             caption={consoleUiText(
                                 'console.organizations_in_the_targeted_environment_as_the_manage_2f2361fb',

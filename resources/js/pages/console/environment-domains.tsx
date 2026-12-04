@@ -337,9 +337,11 @@ function RequestDomain({ environment, href }: { environment: string; href: strin
                     />
                 </Field>
 
-                <Button type="submit" variant="primary" loading={form.processing}>
-                    {consoleT('console.add_domain_d86476ae')}
-                </Button>
+                <div className="cbx-form-actions">
+                    <Button type="submit" variant="primary" loading={form.processing}>
+                        {consoleT('console.add_domain_d86476ae')}
+                    </Button>
+                </div>
             </form>
         </Panel>
     );

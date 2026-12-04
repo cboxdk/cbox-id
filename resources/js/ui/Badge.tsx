@@ -20,11 +20,18 @@ const TONE: Record<BadgeTone, string> = {
 export function Badge({
     tone = 'neutral',
     className,
+    title,
     children,
 }: {
     tone?: BadgeTone;
     className?: string;
+    /** The longer wording of what the badge abbreviates, as a tooltip. */
+    title?: string;
     children: ReactNode;
 }) {
-    return <span className={cn('badge', TONE[tone], className)}>{children}</span>;
+    return (
+        <span className={cn('badge', TONE[tone], className)} title={title}>
+            {children}
+        </span>
+    );
 }

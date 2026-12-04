@@ -23,7 +23,7 @@ it('edits multiple native roles and invites with app roles on desktop and mobile
 
     $page = visit('/members?organization='.$account['organization']->id);
     $page->assertSee('Colleague')->assertSee('Owner')->click('details > summary')
-        ->check('details label:has-text("Billing") input')->click('details button:has-text("Save")')
+        ->click('details label:has-text("Billing")')->click('details button:has-text("Save")')
         ->assertSee('Reader, Billing')->assertNoJavaScriptErrors()
         ->screenshot(filename: 'native-members-desktop');
     expect(app(NativeProductMembers::class)->access($member)['roles'])->toEqualCanonicalizing(['viewer', 'billing']);
@@ -35,7 +35,7 @@ it('edits multiple native roles and invites with app roles on desktop and mobile
 
     // Crossing to the phone layout remounts the page (cbox-ui 0.11 draws its own phone tree): wait for it.
     $page->resize(390, 844)->wait(0.5)->fill('form:has(button:has-text("Send invitation")) input[type="email"]', 'native-new@example.test')
-        ->check('form label:has-text("Billing") input')->click('button:has-text("Send invitation")')
+        ->click('form label:has-text("Billing")')->click('button:has-text("Send invitation")')
         ->assertSee('native-new@example.test')->assertSee('Billing, Reader')
         ->assertNoJavaScriptErrors()->screenshot(filename: 'native-members-phone');
     Mail::assertQueued(InvitationMail::class, 1);
@@ -71,12 +71,12 @@ it('refuses an outdated role form without overwriting a newer assignment', funct
     signInAsMember($account['subjectId']);
     confirmStepUp();
     $page = visit('/members?organization='.$account['organization']->id);
-    $page->click('details > summary')->check('details label:has-text("Billing") input');
+    $page->click('details > summary')->click('details label:has-text("Billing")');
     // Another administrator changes this member after the form was opened.
     grantNativeProductRoles($member, ['developer']);
     $page->click('details button:has-text("Save")')
         ->assertSee("This member's roles changed. Reload their access before saving.")
-        ->assertScript('Array.from(document.querySelectorAll("details label")).find(label => label.textContent.trim() === "Editor").querySelector("input").checked', true)
+        ->assertScript('document.getElementById(Array.from(document.querySelectorAll("details label")).find(label => label.textContent.trim() === "Editor").htmlFor).getAttribute("aria-checked")', 'true')
         ->assertNoJavaScriptErrors();
     expect(app(NativeProductMembers::class)->access($member)['roles'])->toBe(['developer']);
 });

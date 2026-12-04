@@ -180,7 +180,7 @@ export default function PlatformQueues({
                         )}
                     />
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="min-w-0">
                         <Table
                             caption={consoleUiText(
                                 'console.every_queue_this_install_sends_background_work_through_562c4113',

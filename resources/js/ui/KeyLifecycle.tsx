@@ -3,8 +3,8 @@ import { useTranslator as useConsoleTranslator } from '@/i18n';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { absoluteTime, relativeTime } from '@/lib/time';
 import { CopyButton } from './CopyButton';
+import { DatePicker } from './DatePicker';
 import { Field } from './Field';
-import { Input } from './Input';
 import { Pill, type PillTone } from './Pill';
 import { Select } from './Select';
 
@@ -163,12 +163,11 @@ export function ExpiryField({
                         'console.the_key_stops_working_at_the_end_of_this_day_utc_98c61674',
                     )}
                 >
-                    <Input
-                        type="date"
-                        name="expiresOn"
+                    <DatePicker
                         min={tomorrow()}
-                        value={date}
-                        onChange={(event) => onDateChange(event.target.value)}
+                        value={date === '' ? null : date}
+                        onChange={(day) => onDateChange(day ?? '')}
+                        clearable={false}
                     />
                 </Field>
             )}

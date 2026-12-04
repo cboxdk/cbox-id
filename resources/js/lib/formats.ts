@@ -53,6 +53,11 @@ export function formatLocale(language: string): string {
     return current.regionalFormat ?? language;
 }
 
+/** Whether the person chose a regional format, or left it on "Automatic". */
+export function hasRegionalFormat(): boolean {
+    return current.regionalFormat !== undefined;
+}
+
 /** The chosen time zone, or undefined for the device's own. */
 export function formatTimeZone(): string | undefined {
     return current.timeZone;

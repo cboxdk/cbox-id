@@ -95,7 +95,7 @@ export default function PlatformUsage({ totals, breakdown, topOrganizations, hel
                             )}
                         />
                     ) : (
-                        <div className="overflow-x-auto">
+                        <div className="min-w-0">
                             <Table
                                 caption={consoleUiText(
                                     'console.every_environment_on_this_install_and_how_much_of_the_e_1d09cf29',
@@ -162,7 +162,7 @@ export default function PlatformUsage({ totals, breakdown, topOrganizations, hel
                         )}
                     />
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="min-w-0">
                         <Table
                             caption={consoleUiText(
                                 'console.the_ten_organizations_with_the_most_members_and_the_env_1c7ea5a5',

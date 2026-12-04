@@ -268,7 +268,7 @@ export default function Organization({
                         )}
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="min-w-0">
                         <Table
                             caption={consoleFinalText('console.the_people_in_part1_cf74b32e', {
                                 part1: organization.name,
@@ -405,7 +405,7 @@ export default function Organization({
                         )}
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="min-w-0">
                         <Table
                             caption={consoleFinalText(
                                 'console.entitlements_in_force_for_part1_f0957f7c',
@@ -453,7 +453,7 @@ export default function Organization({
                         )}
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="min-w-0">
                         <Table
                             caption={consoleFinalText(
                                 'console.the_newest_entries_on_part1_s_trail_dac97d7d',

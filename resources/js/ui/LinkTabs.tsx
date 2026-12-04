@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useScrollEdges } from './useScrollEdges';
 
 /** `App\Http\Props\Shared\LinkTabProps` */
 export interface LinkTab {
@@ -36,9 +37,16 @@ export function LinkTabs({ tabs, label, variant = 'main' }: LinkTabsProps) {
         return null;
     }
 
+    return <TabRow tabs={tabs} label={label} variant={variant} />;
+}
+
+function TabRow({ tabs, label, variant }: Required<LinkTabsProps>) {
+    const scroller = useScrollEdges<HTMLElement>();
+
     return (
         <nav
-            className={variant === 'sub' ? 'cbx-tabs cbx-tabs--sub' : 'cbx-tabs'}
+            ref={scroller}
+            className={variant === 'sub' ? 'cbx-tabs cbx-tabs--sub' : 'cbx-tabs cbx-scroll-x'}
             aria-label={label}
         >
             {tabs.map((tab) => (
