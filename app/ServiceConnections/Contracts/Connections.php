@@ -12,7 +12,8 @@ interface Connections
 {
     public function inspect(Introspection $caller, string $id): ?ServiceConnection;
 
-    public function connect(Introspection $caller, string $service): ServiceConnection;
+    /** @param array<mixed>|null $scopes A list of catalog scopes; null grants them all. Anything else is refused. */
+    public function connect(Introspection $caller, string $service, ?array $scopes = null): ServiceConnection;
 
     public function provision(Introspection $caller, string $organization, string $service): ServiceConnection;
 

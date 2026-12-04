@@ -90,12 +90,31 @@ paths:
     post:
       operationId: connectService
       summary: Approve an organization service connection
-      description: The service audience and scopes come only from the server catalog.
+      description: The service audience and the offered scopes come only from the server
+        catalog. Without `scopes` the connection grants every catalog scope; with `scopes`
+        it grants exactly that non-empty subset. Repeating the request while a connection
+        is active returns it when `scopes` is omitted or names the same set, and answers
+        409 for a different set; revoke the connection first to change its scopes.
         Requires a registered consumer and a non-delegated person token with current
         organization owner/admin membership.
       security:
       - AppAccessToken: []
       x-required-scope: service_connections.manage
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scopes:
+                  type: array
+                  minItems: 1
+                  uniqueItems: true
+                  items:
+                    type: string
+                  description: A subset of the service's catalog scopes. Anything outside the
+                    catalog is refused with 422.
       responses:
         '200':
           description: Success. Responses must not be cached.
@@ -109,8 +128,10 @@ paths:
           description: Missing scope or insufficient current authority.
         '404':
           description: The requested resource is unavailable in this scope.
+        '409':
+          description: An active connection with different scopes exists.
         '422':
-          description: The request is invalid.
+          description: The request is invalid, or a requested scope is not offered by the service.
         '429':
           description: Rate limit exceeded.
     delete:

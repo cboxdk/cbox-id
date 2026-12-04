@@ -36,7 +36,21 @@ with `id:service-connections:read`. The audience is `https://api.cboxcommerce.co
 `inventory:read`/`write`, `checkout:read`/`write`, `orders:read`/`write`,
 `shipping:read`/`write` and `customers:read`/`write`, never `organization:admin`.
 An administrator connects it with `service_connections.manage`; there is no automatic
-provisioning for it. Commerce drops a cached inspection on `service_connection.revoked`.
+provisioning for it.
+
+### Least-privilege grants
+
+Any person-managed connection can grant fewer scopes than its catalog entry. Send a
+JSON body `{"scopes": ["catalog:read", "organization:read"]}` with the connect request:
+a non-empty subset of the catalog scopes, anything else is 422. The connection and its
+backing client store exactly that set (in catalog order); leases issue exactly it and
+inspection returns it as `scopes`, so a provider that enforces the inspected grant needs
+no change. Without `scopes` the grant has every catalog scope, as before.
+
+While a connection is active, a repeat connect without `scopes`, or with the same set,
+returns it; a different set answers 409. Revoke the connection, then connect again with
+the new set: the connection id stays and a new backing client is created. The grant keeps
+working while the catalog still offers every scope it holds under the same audience. Commerce drops a cached inspection on `service_connection.revoked`.
 
 ## Assets API connections
 

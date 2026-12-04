@@ -24,8 +24,7 @@ class ConnectionEvents implements ReadsConnectionEvents
         $connection = ServiceConnection::query()->whereKey($grant)->where('service', 'cbox_id_events')
             ->where('service_client_id', $caller->clientId)->whereNull('revoked_at')->firstOrFail();
         $definition = config('service-connections.services.cbox_id_events');
-        abort_unless(is_array($definition) && ($definition['audience'] ?? null) === $connection->audience
-            && ($definition['scopes'] ?? null) === $connection->scopes && $caller->isAudience($connection->audience)
+        abort_unless($connection->coveredBy($definition) && $caller->isAudience($connection->audience)
             && ($caller->claims['org'] ?? null) === $connection->organization_id
             && in_array($connection->consumer_client_id, config()->array('service-connections.consumers'), true)
             && Client::query()->where('client_id', $connection->consumer_client_id)->exists()
