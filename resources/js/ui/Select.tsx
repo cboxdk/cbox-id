@@ -2,6 +2,7 @@ import { useTranslator as useConsoleTranslator } from '@/i18n';
 import { Select as Primitive } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { useDialogLayer } from './Dialog';
 import { useFieldControl } from './Field';
 import { Icon } from './Icon';
 
@@ -50,6 +51,8 @@ export function Select<T extends string>({
     const { t: consoleFinalText } = useConsoleTranslator();
     const placeholder = suppliedPlaceholder ?? consoleFinalText('console.select_731fe041');
     const field = useFieldControl();
+    // Inside a dialog the list opens in the dialog's layer, where the dialog leaves focus alone.
+    const layer = useDialogLayer();
     const chosen = options.find((option) => option.value === value)?.label;
 
     return (
@@ -69,7 +72,7 @@ export function Select<T extends string>({
                 <Primitive.Value placeholder={placeholder} />
             </Primitive.Trigger>
 
-            <Primitive.Portal>
+            <Primitive.Portal container={layer}>
                 <Primitive.Content position="popper" sideOffset={6} className="idc-menu">
                     <Primitive.Viewport>
                         {options.map((option) => (

@@ -1,90 +1,83 @@
 import { useTranslator as useConsoleTranslator } from '@/i18n';
-import { Dialog as Primitive } from 'radix-ui';
-import { type ReactNode, type RefObject, useRef } from 'react';
-import { cn } from '@/lib/cn';
-import { Icon } from './Icon';
+import {
+    CboxLocalizationProvider,
+    Sheet,
+    useCboxLocalization,
+    useSheetClose,
+} from '@cboxdk/cbox-ui';
+import { Slot } from 'radix-ui';
+import {
+    createContext,
+    type ReactNode,
+    type RefObject,
+    useCallback,
+    useContext,
+    useLayoutEffect,
+    useState,
+} from 'react';
 
 export interface DialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     title: ReactNode;
     /**
-     * One sentence on what confirming will do. Radix warns when it is missing, and
-     * rightly: a dialog announced as nothing but its title tells a screen-reader user
-     * that something opened and not what it wants.
+     * One sentence on what confirming will do. A dialog announced as nothing but its title
+     * tells a screen-reader user that something opened and not what it wants.
      */
     description?: ReactNode;
-    /** The buttons, right-aligned in a footer. Destructive last, cancel first. */
+    /** The buttons, right-aligned in a footer that stays in view. Cancel first, the action last. */
     footer?: ReactNode;
+    /** The panel's width on a wide screen: 26, 30 or 44rem. A phone's sheet is full width. */
     size?: 'sm' | 'md' | 'lg';
-    /** Details enter from the right; short tasks rise from the bottom on a phone. */
+    /**
+     * `panel` is a record opened beside its list, and gets the widest panel whatever `size`
+     * says. `dialog` and `sheet` are the same thing and remain only so callers read as before.
+     */
     presentation?: 'dialog' | 'panel' | 'sheet';
     /**
-     * The control focus moves to when the dialog opens — the password field of a "Confirm
-     * it's you", the name field of a rename. Without it Radix focuses the first tabbable
-     * element, which in this layout is the header's close button: correct for a
-     * confirmation, wrong for a dialog whose whole job is one field.
+     * The control focus moves to when the dialog opens: the button of a "Confirm it's
+     * you", the heading of a step. Without it the sheet focuses the first field in its
+     * body, else its close button (never a destructive footer action).
      *
-     * A ref rather than `autoFocus` on the field, because `autoFocus` moves focus before
-     * Radix looks — so Radix never fires its open event, the opener is never recorded, and
-     * focus has nowhere to return to on close.
+     * On a touch screen a text field is NOT focused, as the sheet itself would not: the
+     * keyboard would rise over the sheet before the person has read what it asks.
      */
     initialFocus?: RefObject<HTMLElement | null>;
     children?: ReactNode;
 }
 
+// The sheet's own two tests, so this agrees with it about what a touch screen and a text field are.
+const TOUCH = '(pointer: coarse)';
+const TEXT_ENTRY =
+    'textarea, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="color"]):not([type="file"])';
+
+const Layer = createContext<HTMLElement | null>(null);
+
 /**
- * WHERE FOCUS GOES WHEN THE DIALOG CLOSES.
+ * WHERE A MENU INSIDE A DIALOG IS PORTALLED: into the dialog's own layer, not `<body>`.
  *
- * Radix returns focus to its own `<Trigger>`, and this dialog deliberately has none: it
- * is opened by whatever the caller likes — a button, a menu item that has since
- * unmounted, a keyboard shortcut, a redirect. With no trigger, Radix's default is to
- * focus nothing, which drops the keyboard user at the top of the document with the page
- * they were working on scrolled somewhere below.
- *
- * `onOpenAutoFocus` is the event that MOVES focus into the dialog, so it fires while
- * `document.activeElement` is still whatever opened it. Catching it there is the only
- * point at which that element is still knowable.
+ * The sheet keeps focus inside itself, and "itself" is its layer. A select, a menu or a
+ * popover portalled to `<body>` is outside it, so the moment its list took focus the
+ * sheet took focus back to its first control, the close button, and the Enter meant
+ * for an option closed the dialog instead. Undefined on a page, where `<body>` is right.
  */
-function useReturnFocus(initialFocus?: RefObject<HTMLElement | null>): {
-    onOpenAutoFocus: (event: Event) => void;
-    onCloseAutoFocus: (event: Event) => void;
-} {
-    const returnTo = useRef<HTMLElement | null>(null);
-
-    return {
-        onOpenAutoFocus: (event) => {
-            const active = document.activeElement;
-            returnTo.current = active instanceof HTMLElement ? active : null;
-
-            const target = initialFocus?.current;
-
-            if (target !== null && target !== undefined) {
-                event.preventDefault();
-                target.focus();
-            }
-        },
-        onCloseAutoFocus: (event) => {
-            if (returnTo.current === null || !returnTo.current.isConnected) {
-                return;
-            }
-
-            event.preventDefault();
-            returnTo.current.focus();
-        },
-    };
+export function useDialogLayer(): HTMLElement | undefined {
+    return useContext(Layer) ?? undefined;
 }
 
 /**
- * A modal.
+ * A modal, and never a centred one.
  *
- * Radix owns the parts that are easy to get wrong and invisible when you do: focus moves
- * in on open and back to the trigger on close, Tab is trapped inside, Escape closes,
- * everything behind it is inert to assistive technology, and the scroll position of the
- * page underneath is held.
+ * Cbox does not centre a modal over the page: a confirmation or a short form opens in the
+ * shared `Sheet` of cbox-ui, a panel from the right on a wide screen and a bottom sheet on
+ * a phone, where the actions are under the thumb and the sheet drags down to close. This
+ * component is that sheet under the console's own name for it, so the confirmations
+ * written against `Dialog` did not each have to change.
  *
- * The Volt console did this with Alpine: `x-show`, a hand-written keydown listener and no
- * focus trap at all. Tab walked straight out of the dialog and into the page behind it.
+ * The sheet owns the parts that are easy to get wrong and invisible when you do: focus
+ * moves in on open and back to whatever opened it on close (no trigger needed, so a menu
+ * item or a shortcut can open one), Tab is trapped inside, Escape closes, everything
+ * behind it is inert, and the page underneath does not scroll.
  */
 export function Dialog({
     open,
@@ -98,54 +91,80 @@ export function Dialog({
     children,
 }: DialogProps) {
     const { t: consoleT } = useConsoleTranslator();
-    const returnFocus = useReturnFocus(initialFocus);
+    const shell = useCboxLocalization();
+
+    // The sheet makes its layer and does not hand it out, so a hidden mark in the title
+    // finds it. In the title because that is the one part every sheet draws.
+    const [layer, setLayer] = useState<HTMLElement | null>(null);
+    const findLayer = useCallback((mark: HTMLElement | null): void => {
+        setLayer(mark?.closest<HTMLElement>('[data-cbx-dialog-layer]') ?? null);
+    }, []);
+
+    /*
+     * AFTER THE SHEET HAS PLACED FOCUS, not instead of it. A child's layout effect runs
+     * before its parent's, so by the time this one runs the sheet has already recorded
+     * what opened it and focused its own default; moving focus here changes where the
+     * person starts and leaves where they return to alone.
+     */
+    useLayoutEffect(() => {
+        const target = open ? initialFocus?.current : null;
+
+        if (target === null || target === undefined) {
+            return;
+        }
+
+        const touch = typeof window.matchMedia === 'function' && window.matchMedia(TOUCH).matches;
+
+        if (!touch || !target.matches(TEXT_ENTRY)) {
+            target.focus({ preventScroll: true });
+        }
+    }, [open, initialFocus]);
 
     return (
-        <Primitive.Root open={open} onOpenChange={onOpenChange}>
-            <Primitive.Portal>
-                <Primitive.Overlay className="idc-overlay" />
-                <Primitive.Content
-                    className={cn(
-                        'cbx-dialog',
-                        `cbx-dialog--${size}`,
-                        presentation !== 'dialog' && `cbx-dialog--${presentation}`,
-                    )}
-                    {...(description === undefined ? { 'aria-describedby': undefined } : {})}
-                    {...returnFocus}
+        /*
+         * THE CLOSE BUTTON'S NAME, on every page. The sheet asks the host's translator for
+         * "Close", and only the console's layout provides one: the account pages, the
+         * hosted sign-in and the setup portal would have announced it in English whatever
+         * language the page was in.
+         */
+        <CboxLocalizationProvider
+            locale={shell.locale}
+            formatDate={shell.formatDate}
+            translate={(message, values) =>
+                message === 'Close' ? consoleT('console.close_7d9eb7ac') : shell.t(message, values)
+            }
+        >
+            <Layer.Provider value={layer}>
+                <Sheet
+                    open={open}
+                    onOpenChange={onOpenChange}
+                    title={
+                        <>
+                            {title}
+                            <span ref={findLayer} hidden />
+                        </>
+                    }
+                    description={description}
+                    footer={footer}
+                    size={presentation === 'panel' ? 'lg' : size}
+                    className="cbx-dialog"
                 >
-                    <div className="cbx-dialog-hd">
-                        <div style={{ minWidth: 0 }}>
-                            <Primitive.Title className="cbx-dialog-title">{title}</Primitive.Title>
-                            {description !== undefined && (
-                                <Primitive.Description className="cbx-dialog-desc">
-                                    {description}
-                                </Primitive.Description>
-                            )}
-                        </div>
-                        <Primitive.Close
-                            className="cbx-iconbtn"
-                            aria-label={consoleT('console.close_7d9eb7ac')}
-                        >
-                            <Icon name="close" className="w-4 h-4" />
-                        </Primitive.Close>
-                    </div>
-
-                    {children !== undefined && <div className="cbx-dialog-body">{children}</div>}
-
-                    {footer !== undefined && <div className="cbx-dialog-ft">{footer}</div>}
-                </Primitive.Content>
-            </Primitive.Portal>
-        </Primitive.Root>
+                    {children}
+                </Sheet>
+            </Layer.Provider>
+        </CboxLocalizationProvider>
     );
 }
 
 /**
  * Closes the dialog it is inside. Useful for a "Cancel" in the footer that should not
- * also have to be wired to the caller's state.
+ * also have to be wired to the caller's state: `<DialogClose asChild><Button>…`.
  *
- * There is no exported Trigger, and that is not an omission: `Primitive.Root` lives
- * inside this component, so a trigger placed outside it would have no context to open.
- * Callers set `open` themselves, and focus still returns to whatever they clicked —
- * see {@see useReturnFocus}.
+ * There is no exported Trigger, and that is not an omission: callers set `open`
+ * themselves, and focus still returns to whatever they clicked.
  */
-export const DialogClose = Primitive.Close;
+export function DialogClose({ children }: { asChild?: boolean; children: ReactNode }) {
+    const close = useSheetClose();
+
+    return <Slot.Root onClick={close}>{children}</Slot.Root>;
+}

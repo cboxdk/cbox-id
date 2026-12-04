@@ -2228,69 +2228,13 @@
         animation: cbx-fade-in var(--dur-menu) var(--ease);
     }
 
-    .cbx-dialog {
-        position: fixed;
-        z-index: 91;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        width: calc(100vw - 32px);
-        max-height: calc(100vh - 64px);
-        display: flex;
-        flex-direction: column;
-        background: var(--popover);
-        color: var(--card-foreground);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow-lg);
-        animation: cbx-dialog-in var(--dur-menu) var(--ease);
-    }
-    .cbx-dialog--sm {
-        max-width: 24rem;
-    }
-    .cbx-dialog--md {
-        max-width: 32rem;
-    }
-    .cbx-dialog--lg {
-        max-width: 48rem;
-    }
-
-    .cbx-dialog-hd {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 18px 20px 0;
-    }
-    .cbx-dialog-title {
-        font-family: var(--font-display);
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.3;
-        color: var(--foreground);
-        margin: 0;
-    }
-    .cbx-dialog-desc {
-        font-size: 13.5px;
-        line-height: 1.5;
-        color: var(--muted-foreground);
-        margin: 6px 0 0;
-    }
-    .cbx-dialog-body {
-        padding: 16px 20px;
-        overflow-y: auto;
-        /* The body is the only scrolling part, so a long form scrolls under a header and
-           footer that stay put — rather than the whole dialog scrolling its own actions
-           out of reach, which is what a max-height on the container alone does. */
-        flex: 1;
-    }
-    .cbx-dialog-ft {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 8px;
-        padding: 0 20px 18px;
-        flex-wrap: wrap;
+    /* A confirmation is cbox-ui's Sheet (`ui/Dialog.tsx`): a panel from the right, a
+       bottom sheet on a phone, never a box centred over the page. What is left here is
+       the console's own content in it: a name or an address that is longer than the
+       panel breaks rather than running under the close button. */
+    .cbx-dialog .cbx-ui-sheet-title,
+    .cbx-dialog .cbx-ui-sheet-desc {
+        overflow-wrap: anywhere;
     }
 
     /* An icon-only button — the dialog close, a row action. 28px clears WCAG 2.2
@@ -3479,16 +3423,6 @@
             transform: none;
         }
     }
-    @keyframes cbx-dialog-in {
-        from {
-            opacity: 0;
-            transform: translate(-50%, -48%) scale(0.97);
-        }
-        to {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
-        }
-    }
 }
 
 /* ── Toaster (sonner) ───────────────────────────────────────────────────────
@@ -3679,6 +3613,17 @@
     .cbx-ui-combo-option {
         min-height: 44px;
     }
+    /* The "×" of a sheet (every confirmation has one): cbox-ui draws it 40px on every
+       pointer. It keeps that drawing and takes a tap across 44px. */
+    .cbx-ui-sheet .cbx-ui-iconbtn {
+        position: relative;
+    }
+    /* -3px, not -2px: the inset counts from inside the button's 1px border. */
+    .cbx-ui-sheet .cbx-ui-iconbtn::before {
+        content: '';
+        position: absolute;
+        inset: -3px;
+    }
     /* "Back to …" in an identity platform's note: a line of text, 44px to tap. */
     .cbx-environment-frame > a {
         position: relative;
@@ -3724,38 +3669,8 @@
     }
 }
 
-/* Detail panels preserve the list; short task sheets stay within thumb reach. */
+/* What a detail panel shows beside its list: disclosures, entity rows, the list's toolbar. */
 @layer components {
-    .cbx-dialog--panel {
-        inset: 8px 8px 8px auto;
-        transform: none;
-        width: min(40rem, calc(100vw - 16px));
-        max-width: none;
-        max-height: none;
-        height: calc(100dvh - 16px);
-        animation: cbx-panel-in var(--dur-layout) var(--ease);
-    }
-    .cbx-dialog--panel .cbx-dialog-hd {
-        padding: 20px;
-        border-bottom: 1px solid var(--border);
-        flex-shrink: 0;
-    }
-    .cbx-dialog--panel .cbx-dialog-title {
-        font-size: 20px;
-        overflow-wrap: anywhere;
-    }
-    .cbx-dialog--panel .cbx-dialog-desc {
-        overflow-wrap: anywhere;
-    }
-    .cbx-dialog--panel .cbx-dialog-body {
-        min-height: 0;
-        padding: 20px;
-    }
-    .cbx-dialog--panel .cbx-dialog-ft {
-        border-top: 1px solid var(--border);
-        padding: 16px 20px max(16px, env(safe-area-inset-bottom));
-        flex-shrink: 0;
-    }
     .cbx-disclosure {
         border: 1px solid var(--border);
         border-radius: var(--radius);
@@ -3859,36 +3774,7 @@
     .cbx-tabs--sub {
         flex-wrap: wrap;
     }
-    @keyframes cbx-panel-in {
-        from {
-            opacity: 0;
-            transform: translateX(24px);
-        }
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
     @media (max-width: 640px) {
-        .cbx-dialog--panel {
-            inset: 0;
-            width: 100%;
-            height: 100dvh;
-            border-radius: 0;
-            border: 0;
-        }
-        .cbx-dialog--sheet {
-            inset: auto 0 0;
-            transform: none;
-            width: 100%;
-            max-width: none;
-            max-height: calc(100dvh - 24px);
-            border-radius: 16px 16px 0 0;
-            animation: cbx-sheet-in var(--dur-layout) var(--ease);
-        }
-        .cbx-dialog--sheet .cbx-dialog-ft {
-            padding-bottom: max(18px, env(safe-area-inset-bottom));
-        }
         .cbx-list-toolbar > input {
             max-width: none;
         }
@@ -3924,12 +3810,6 @@
             place-items: center;
         }
     }
-    @media (prefers-reduced-motion: reduce) {
-        .cbx-dialog--panel,
-        .cbx-dialog--sheet {
-            animation: none;
-        }
-    }
 }
 
 @layer components {
@@ -3949,7 +3829,7 @@
 }
 
 /* Feedback stays above the actions in a panel or sheet. */
-body:has(.cbx-dialog-ft) {
+body:has(.cbx-ui-sheet-foot) {
     --toast-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 

@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
@@ -78,7 +78,7 @@ describe.each(['dialog', 'panel', 'sheet'] as const)('Dialog (%s)', (presentatio
         await userEvent.keyboard('{Escape}');
 
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-        // Radix restores focus after the unmount commit, not during it.
+        // Focus goes back after the unmount commit, not during it.
         await waitFor(() => expect(trigger).toHaveFocus());
     });
 
@@ -86,7 +86,10 @@ describe.each(['dialog', 'panel', 'sheet'] as const)('Dialog (%s)', (presentatio
         render(<Harness presentation={presentation} />);
         await userEvent.click(screen.getByRole('button', { name: 'Delete endpoint' }));
 
-        expect(screen.queryByRole('button', { name: 'Behind the dialog' })).not.toBeInTheDocument();
+        // `inert`, which takes the page out of the accessibility tree AND out of reach of
+        // a click or a Tab. jsdom's role queries do not know the attribute, so ask for it.
+        expect(screen.getByText('Behind the dialog').closest('[inert]')).not.toBeNull();
+        expect(screen.getByRole('dialog').closest('[inert]')).toBeNull();
     });
 
     it('has no accessibility violations', async () => {
@@ -94,5 +97,48 @@ describe.each(['dialog', 'panel', 'sheet'] as const)('Dialog (%s)', (presentatio
         await userEvent.click(screen.getByRole('button', { name: 'Delete endpoint' }));
 
         await expect(baseElement).toHaveNoAxeViolations();
+    });
+});
+
+function Rename() {
+    const [open, setOpen] = useState(false);
+    const confirm = useRef<HTMLButtonElement>(null);
+
+    return (
+        <>
+            <button type="button" onClick={() => setOpen(true)}>
+                Disconnect
+            </button>
+
+            <Dialog
+                open={open}
+                onOpenChange={setOpen}
+                title="Confirm it's you"
+                initialFocus={confirm}
+                footer={
+                    <button type="button" ref={confirm}>
+                        Use a passkey
+                    </button>
+                }
+            >
+                <label htmlFor="name">Name</label>
+                <input id="name" />
+            </Dialog>
+        </>
+    );
+}
+
+describe('Dialog initialFocus', () => {
+    it('starts on the control the caller names, and still returns to what opened it', async () => {
+        render(<Rename />);
+
+        const trigger = screen.getByRole('button', { name: 'Disconnect' });
+        await userEvent.click(trigger);
+
+        // Not the first field in the body, which is where the sheet starts on its own.
+        expect(screen.getByRole('button', { name: 'Use a passkey' })).toHaveFocus();
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(trigger).toHaveFocus());
     });
 });
