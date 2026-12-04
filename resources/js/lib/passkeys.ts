@@ -450,3 +450,16 @@ export function isCancellation(error: unknown): boolean {
             (error.name === 'NotAllowedError' || error.name === 'AbortError'))
     );
 }
+
+/**
+ * What to tell the person about a passkey that failed: the server's own sentence when it
+ * refused (an unknown passkey, an expired challenge), else the page's.
+ *
+ * NOT `error.message` for whatever was thrown. A browser's refusal is a DOMException in
+ * the browser's words about our configuration ("The relying party ID is not a registrable
+ * domain suffix of, nor equal to the current domain…"), in English whatever the page is
+ * in, and nothing somebody signing in can act on.
+ */
+export function passkeyFailure(error: unknown, fallback: string): string {
+    return error instanceof PasskeyError ? error.message : fallback;
+}

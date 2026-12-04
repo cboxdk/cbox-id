@@ -4,6 +4,8 @@ import {
     isCancellation,
     LeavingPage,
     navigation,
+    PasskeyError,
+    passkeyFailure,
     signInWithPasskey,
 } from './passkeys';
 
@@ -136,5 +138,28 @@ describe('signInWithPasskey when the page is out of date', () => {
         await expect(signInWithPasskey()).rejects.toThrow('Passkeys are off here.');
         expect(navigation.assign).not.toHaveBeenCalled();
         expect(navigation.reload).not.toHaveBeenCalled();
+    });
+});
+
+describe('passkeyFailure', () => {
+    it("says the server's own sentence when the server refused", () => {
+        expect(
+            passkeyFailure(
+                new PasskeyError('That passkey is not known here.'),
+                'Passkey sign-in failed.',
+            ),
+        ).toBe('That passkey is not known here.');
+    });
+
+    it("never shows the browser's own words about our configuration", () => {
+        const refusal = new DOMException(
+            'The relying party ID is not a registrable domain suffix of, nor equal to the current domain.',
+            'SecurityError',
+        );
+
+        expect(passkeyFailure(refusal, 'Passkey sign-in failed.')).toBe('Passkey sign-in failed.');
+        expect(passkeyFailure(new TypeError('Failed to fetch'), 'Passkey sign-in failed.')).toBe(
+            'Passkey sign-in failed.',
+        );
     });
 });

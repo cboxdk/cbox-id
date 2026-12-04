@@ -458,6 +458,12 @@
  * than on a row of its own above it. */
 .cbx-page-body {
     position: relative;
+    /* THE PAGE'S OWN WIDTH, NOT THE WINDOW'S. "Stack what does not fit side by side" was
+       asked of the window (max-width: 640px), and a tablet answers no: 820px. With both
+       rails open the page in it is 340px, a phone's width, and a row's text was squeezed
+       to a word a line beside a button that kept its size. The rules that stack a row
+       for a phone are repeated below for a page this narrow (`@container page`). */
+    container: page / inline-size;
 }
 .cbx-page-tools {
     position: absolute;
@@ -3624,6 +3630,43 @@
         position: absolute;
         inset: -3px;
     }
+    /* THE DOORS (sign in, sign up, reset a password): the pages most people only ever see
+       on a phone. The field and the "Magic link" / "Passkey" buttons were 42px. */
+    .input-lg,
+    .auth-method {
+        min-height: 44px;
+    }
+    .input-lg {
+        height: 44px;
+    }
+    /* The logo above the card and the language under it keep their drawing and take a tap
+       across 44px. -9px, not -8px: the language's inset counts from inside its 1px border. */
+    .auth-brand,
+    .auth-footer-control,
+    .auth-theme button {
+        position: relative;
+    }
+    .auth-brand::before,
+    .auth-footer-control::before,
+    .auth-theme button::before {
+        content: '';
+        position: absolute;
+    }
+    .auth-brand::before {
+        inset: -6px 0;
+    }
+    .auth-footer-control::before {
+        inset: -9px 0;
+    }
+    /* System / Light / Dark were 26px wide each, three targets inside 88px. Each segment is
+       44px wide here (the footer goes to two lines on a phone to make room) and as tall
+       as before, with the rest of the 44px above and below it. */
+    .auth-theme button {
+        width: 44px;
+    }
+    .auth-theme button::before {
+        inset: -11px -1px;
+    }
     /* "Back to …" in an identity platform's note: a line of text, 44px to tap. */
     .cbx-environment-frame > a {
         position: relative;
@@ -3651,6 +3694,25 @@
    is a question of how much room the text has, and a narrow desktop window has the
    same problem a phone does. */
 @media (max-width: 640px) {
+    .cbx-panel-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* A 140px label column out of 375 leaves the value 57px wide once the panel has any
+       padding — an email address rendered four characters to the line. Stack instead. */
+    .cbx-kv {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+    }
+
+    .cbx-panel-header > .btn,
+    .cbx-panel-header > form > .btn {
+        justify-content: center;
+    }
+}
+/* The same, for a page this narrow in a wider window (see `.cbx-page-body`). */
+@container page (max-width: 639px) {
     .cbx-panel-header {
         flex-direction: column;
         align-items: stretch;
@@ -4697,6 +4759,48 @@ body:has(.cbx-ui-sheet-foot) {
             grid-template-columns: minmax(0, 1fr);
         }
     }
+    /* The same, for a page this narrow in a wider window (see `.cbx-page-body`). */
+    @container page (max-width: 639px) {
+        .acct-row {
+            flex-wrap: wrap;
+            padding-inline: 16px;
+        }
+        .acct-row--nested {
+            padding-left: 16px;
+        }
+        /* A labelled action drops under the text; a "⋯" stays at the row's end. */
+        .acct-row-actions:not(:has(.acct-menu-button)) {
+            flex-basis: 100%;
+            padding-left: 44px;
+        }
+        .acct-row--nested .acct-row-actions:not(:has(.acct-menu-button)) {
+            padding-left: 0;
+        }
+        .acct-section-pad,
+        .acct-footer {
+            padding-inline: 16px;
+        }
+        .acct-details {
+            padding-inline: 16px;
+        }
+        .acct-profile {
+            flex-direction: column;
+            gap: 16px;
+        }
+        .acct-inline-field {
+            flex-direction: column;
+        }
+        .acct-inline-field > :first-child {
+            flex: none;
+        }
+        /* A state pill in a panel header keeps its own width when the header stacks. */
+        .cbx-panel-header > .cbx-pill {
+            align-self: flex-start;
+        }
+        .acct-codes {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -4948,6 +5052,12 @@ body:has(.cbx-ui-sheet-foot) {
         box-shadow: 0 0 0 2px var(--ring);
     }
     @media (max-width: 639px) {
+        .pref-row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    /* The same, for a page this narrow in a wider window (see `.cbx-page-body`). */
+    @container page (max-width: 639px) {
         .pref-row {
             grid-template-columns: minmax(0, 1fr);
         }

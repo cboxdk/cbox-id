@@ -169,6 +169,24 @@ it('rings the bell for an approval waiting for this person, and not for one wait
  *
  * @return array{subjectId: string, a: string, b: string, aId: string, bId: string}
  */
+it('keeps a person\'s own page in Account when the rail does not list it today', function (string $path, string $title): void {
+    $orgs = shellTwoOrganizations();
+    signInAsMember($orgs['subjectId']);
+
+    // "Your apps" with no app published, "My API keys" where no app offers keys: off the
+    // rail, and still answered. The rail lit its first area, and the page read
+    // "Organization" above its title with the organization's pages beside it.
+    $shell = (array) $this->get(onAppHost($path))->assertOk()->inertiaProps('shell');
+    $areas = array_column($shell['nav']['areas'], null, 'key');
+
+    expect(array_column($areas['account']['pages'], 'label'))->not->toContain($title);
+
+    expect($shell['nav']['activeArea'])->toBe('account');
+})->with([
+    'your apps' => ['/settings/apps', 'Your apps'],
+    'my api keys' => ['/settings/api-keys', 'My API keys'],
+])->group('shell');
+
 function shellTwoOrganizations(): array
 {
     multiTenantDeployment();
