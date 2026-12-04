@@ -8,6 +8,7 @@ use App\Platform\Shell\IdShell;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Kernel\Tenancy\Contracts\EnvironmentContext;
 use Cbox\Id\Kernel\Tenancy\GenericEnvironment;
+use Cbox\Id\Organization\Contracts\Invitations;
 use Cbox\Id\Organization\Contracts\Memberships;
 use Cbox\Id\Organization\Contracts\Organizations;
 use Cbox\Id\Organization\Enums\EnvironmentType;
@@ -22,6 +23,7 @@ use Cbox\Id\Platform\TenantProvisioner;
 use Cbox\Id\Platform\ValueObjects\KeyProvenance;
 use Cbox\Id\Platform\ValueObjects\TenantBlueprint;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -365,6 +367,29 @@ it('offers a project on an organization\'s Projects page, and only to who may ma
     expect(array_column($shell['create']['items'], 'key'))->toContain('project')
         ->and($shell['page']['create'])->toBe('project')
         ->and($shell['createForms']['project']['url'])->toBe('/orgs/'.$orgs['a'].'/projects');
+})->group('shell');
+
+it('invites a team member from "+": the form names the organization, which the write requires', function (): void {
+    Mail::fake();
+    $orgs = shellTwoOrganizations();
+    signInAsMember($orgs['subjectId']);
+    confirmStepUp();
+
+    $page = onAppHost('/orgs/'.$orgs['a'].'/settings/members');
+    $shell = (array) $this->get($page)->assertOk()->inertiaProps('shell');
+    $form = $shell['createForms']['member'];
+
+    // What the sheet posts: one value per field of the form, to the form's address.
+    expect(array_column($form['fields'], 'name'))->toBe(['email', 'roles']);
+
+    $this->from($page)
+        ->post(onAppHost($form['url']), ['email' => 'plus@two.example', 'roles' => ['developer']])
+        ->assertRedirect($page)
+        ->assertSessionHasNoErrors();
+
+    $invited = app(PlatformRoot::class)->run(fn () => app(Invitations::class)->pending($orgs['aId']));
+
+    expect($invited->pluck('email')->all())->toContain('plus@two.example');
 })->group('shell');
 
 it('leaves an archived organization out of the organization switcher (production listed "Cbox" twice)', function (): void {

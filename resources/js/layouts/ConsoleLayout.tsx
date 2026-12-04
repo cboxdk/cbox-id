@@ -465,10 +465,6 @@ export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
                         className="cbx-page-frame p-6 pb-24 lg:p-8 mx-auto w-full"
                         style={{ maxWidth: '72rem' }}
                     >
-                        {/* "</> API": this page's actions as REST, MCP, CLI and SDK calls. */}
-                        <div className="cbx-page-tools">
-                            <PageApiEquivalents />
-                        </div>
                         {/*
                             Inside one of the organization's identity platforms the whole rail
                             changes and "Users" are its product's customers; this says so
@@ -477,7 +473,10 @@ export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
                         {environmentFrame !== null && environmentFrame !== undefined && (
                             <div className="cbx-environment-frame" role="note">
                                 <Icon name="layers" className="w-4 h-4 shrink-0" />
-                                <p className="min-w-0 flex-1">
+                                {/* A basis, so beside a rail or on a phone the way back
+                                    drops under the note instead of squeezing it to a
+                                    five-line column. */}
+                                <p className="min-w-0 grow basis-64">
                                     {t('console.environment_frame_note', {
                                         platform: environmentFrame.platform,
                                     })}
@@ -489,7 +488,18 @@ export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
                                 </Link>
                             </div>
                         )}
-                        {children}
+                        {/*
+                            "</> API": this page's actions as REST, MCP, CLI and SDK calls. It
+                            sits in the corner of the PAGE, under the note above: pinned to the
+                            frame's corner it lay over "Back to …", the one way out of an
+                            identity platform.
+                        */}
+                        <div className="cbx-page-body">
+                            <div className="cbx-page-tools">
+                                <PageApiEquivalents />
+                            </div>
+                            {children}
+                        </div>
                     </div>
                 </CboxShell>
             </CboxLocalizationProvider>

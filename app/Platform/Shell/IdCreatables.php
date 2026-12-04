@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platform\Shell;
 
+use App\Http\Controllers\Console\MemberController;
 use App\Http\Props\Shell\ShellProps;
 use App\Platform\Console\ConsoleScope;
 use App\Platform\Console\ShellPayload;
@@ -11,6 +12,7 @@ use App\Platform\Locale\ConsoleLabels;
 use App\Platform\NativeProduct\NativeProductManifest;
 use App\Platform\OrganizationCapabilities;
 use Cbox\Console\Kit\Shell\ShellCreatable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -87,6 +89,16 @@ final class IdCreatables
         }
     }
 
+    /** The organization the page is in, or null where there is none; never fails the page. */
+    private static function organizationId(): ?string
+    {
+        try {
+            return app(ConsoleScope::class)->organizationId();
+        } catch (HttpException|AuthorizationException) {
+            return null;
+        }
+    }
+
     /** @return list<ShellCreatable> */
     public static function items(): array
     {
@@ -99,6 +111,11 @@ final class IdCreatables
     /**
      * The forms, keyed by creatable, for the page's `renderCreate`.
      *
+     * The team's form says in its address which organization it is for: those writes are
+     * refused without it ({@see MemberController}). The
+     * page's own form sends it, and "+" posted only the address and the role, so every
+     * invitation from the sheet ended on "Access denied".
+     *
      * @return array<string, array{url: string, fields: list<array<string, mixed>>}>
      */
     public static function forms(): array
@@ -106,7 +123,19 @@ final class IdCreatables
         $forms = [];
 
         foreach (self::available() as $item) {
-            $forms[$item['key']] = ['url' => route($item['store'], [], false), 'fields' => $item['fields']];
+            $parameters = [];
+
+            if ($item['key'] === 'member') {
+                $organization = self::organizationId();
+
+                if ($organization === null) {
+                    continue;
+                }
+
+                $parameters = ['organization' => $organization];
+            }
+
+            $forms[$item['key']] = ['url' => route($item['store'], $parameters, false), 'fields' => $item['fields']];
         }
 
         return $forms;
