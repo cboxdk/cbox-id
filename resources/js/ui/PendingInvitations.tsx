@@ -88,7 +88,8 @@ export function PendingInvitations({ invitations, total }: PendingInvitationsPro
                                 <span className="break-all">{invitation.email}</span>
                                 <Badge className="shrink-0">{invitation.roleLabel}</Badge>
                             </p>
-                            <p className="text-xs truncate" style={{ color: 'var(--faint)' }}>
+                            {/* Wraps, never cut: the end of the line is when the link expires. */}
+                            <p className="text-xs" style={{ color: 'var(--faint)' }}>
                                 {[
                                     invitation.inviterName !== null
                                         ? consoleNestedText('console.invited_by_part1_5e67e47c', {

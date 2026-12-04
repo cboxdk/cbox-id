@@ -170,6 +170,9 @@ final readonly class ShellPayload
             }
         }
 
+        // The area of a page the rail does not list today, when this request is ON it.
+        $unlisted = null;
+
         foreach (Console::nav()->areas() as $area) {
             if (! $isAdmin && ! in_array($area->key, self::MEMBER_AREAS, true)) {
                 continue;
@@ -181,6 +184,15 @@ final readonly class ShellPayload
                 // The HARD gate: an inactive feature has no page and no route, so a
                 // disabled module cannot be reached by typing the URL either.
                 if ($page->feature !== null && ! Console::featureActive($page->feature)) {
+                    // EXCEPT a person's own pages, which answer anyway: "Your apps" with
+                    // no app published and "My API keys" where no app offers keys are
+                    // off the rail and still open from a bookmark or an app's link. Such a
+                    // page is still its area's page. With nothing to say so the rail lit
+                    // the first area, and "Your apps" read "Organization" above its title.
+                    if ($this->routeIsCurrent($page->route, $claimed)) {
+                        $unlisted = $area->key;
+                    }
+
                     continue;
                 }
 
@@ -233,7 +245,11 @@ final readonly class ShellPayload
             );
         }
 
-        $areas = $this->markActive($areas);
+        $areas = $this->markActive(
+            $areas,
+            // Only an area that is on the rail: one with no page left has nothing to light.
+            fallbackKey: in_array($unlisted, array_map(static fn (NavAreaProps $area): string => $area->key, $areas), true) ? $unlisted : null,
+        );
         $active = $this->activeArea($areas);
 
         return new ShellProps(

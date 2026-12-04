@@ -6,7 +6,9 @@ import AuthLayout, { AuthCardFoot } from '@/layouts/AuthLayout';
 import {
     isCancellation,
     LeavingPage,
+    PasskeyError,
     passkeyAutofillSupported,
+    passkeyFailure,
     passkeysSupported,
     signInWithPasskey,
 } from '@/lib/passkeys';
@@ -173,15 +175,17 @@ export default function Login({
                 // unknown passkey, an expired challenge) is said under the button and the
                 // field is NOT armed again by itself: a failure that repeats would ask
                 // the server for a new challenge in a loop.
-                if (!controller.signal.aborted && !isCancellation(error)) {
-                    setPasskeyMessage({
-                        text: error instanceof Error ? error.message : passkeyFailed,
-                        ok: false,
-                    });
+                //
+                // Only the server's refusal. The field arms itself when the page opens, so
+                // a browser that will not start the wait (a passkey domain that does not
+                // match this host) failed at something nobody asked for: saying so under
+                // the button put an error on a sign-in page nobody had touched yet.
+                if (!controller.signal.aborted && error instanceof PasskeyError) {
+                    setPasskeyMessage({ text: error.message, ok: false });
                 }
             }
         })();
-    }, [autofillOffered, passkeyFailed]);
+    }, [autofillOffered]);
 
     useEffect(() => {
         armAutofill();
@@ -215,7 +219,7 @@ export default function Login({
             // appears when something really did go wrong.
             if (!isCancellation(error)) {
                 setPasskeyMessage({
-                    text: error instanceof Error ? error.message : t('auth.login.passkey_failed'),
+                    text: passkeyFailure(error, passkeyFailed),
                     ok: false,
                 });
             }

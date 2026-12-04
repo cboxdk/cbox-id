@@ -65,6 +65,8 @@ final class HostedTranslations
             in_array($component, ['billing::billing', 'console/projects/show'], true) => ['hosted', 'console', 'billing', 'shell'],
             $component === 'account/services' => ['hosted', 'console', 'service_access', 'shell'],
             $component === 'auth/sudo' => ['hosted', 'console', 'shell'],
+            // An account page that lives in the doors' folder: drawn in the shell, in the doors' words.
+            $component === 'auth/connected-services' => ['hosted', 'auth', 'console', 'shell'],
             str_starts_with($component, 'auth/') => ['hosted', 'auth', 'console'],
             str_starts_with($component, 'oauth/') => ['hosted', 'oauth', 'console'],
             str_starts_with($component, 'portal/') => ['hosted', 'portal', 'console'],

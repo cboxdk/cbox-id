@@ -17,6 +17,43 @@ it('ships the shell\'s words to every page drawn in the shell, and not to the do
         ->and(HostedTranslations::namespacesFor('auth/login'))->not->toContain('shell');
 });
 
+/**
+ * EVERY PAGE, BY THE LAYOUT IT IS DRAWN IN, not by a list somebody keeps.
+ *
+ * The catalog is chosen by the page's folder (`auth/…` are the doors, which have no shell)
+ * and the layout is chosen by the page. `auth/connected-services` is an account page drawn
+ * in the shell that lives in the doors' folder: it got no `shell` catalog, and its rail,
+ * search field and Help button read `shell.search_or_ask_8fe8fe11`. Reading each page's
+ * own `.layout` line is what finds the next one.
+ */
+it('ships the shell\'s words to every page whose layout draws the shell', function (): void {
+    $pages = dirname(__DIR__, 3).'/resources/js/pages';
+    $without = [];
+    $checked = 0;
+
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pages, FilesystemIterator::SKIP_DOTS));
+
+    foreach ($files as $file) {
+        if (! $file instanceof SplFileInfo || ! str_ends_with($file->getFilename(), '.tsx')) {
+            continue;
+        }
+
+        if (preg_match('/\.layout = .*<(AccountLayout|ConsoleLayout|TenantConsoleLayout)\b/', (string) file_get_contents($file->getPathname())) !== 1) {
+            continue;
+        }
+
+        $component = substr($file->getPathname(), strlen($pages) + 1, -4);
+        $checked++;
+
+        if (! in_array('shell', HostedTranslations::namespacesFor($component), true)) {
+            $without[] = $component;
+        }
+    }
+
+    expect($checked)->toBeGreaterThan(100)
+        ->and($without)->toBe([]);
+});
+
 it('keeps the shell\'s placeholders in every language', function (string $locale): void {
     $english = require lang_path('en/shell.php');
     $lines = require lang_path("{$locale}/shell.php");
