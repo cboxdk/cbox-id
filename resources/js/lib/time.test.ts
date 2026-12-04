@@ -13,11 +13,28 @@ describe('selected language formatting', () => {
         const date = '2026-11-04T12:00:00Z';
         for (const locale of ['da', 'en']) {
             expect(absoluteTime(date, locale)).toBe(
-                new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-                    new Date(date),
-                ),
+                new Intl.DateTimeFormat(locale, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                    hourCycle: 'h23',
+                }).format(new Date(date)),
             );
         }
+    });
+    it("writes a 24-hour clock for a language without a country, and the chosen format's own otherwise", () => {
+        const evening = '2026-11-04T20:35:00Z';
+
+        setFormatPreferences({ timeZone: 'UTC' });
+        expect(absoluteTime(evening, 'en')).toBe('Nov 4, 2026, 20:35');
+        expect(absoluteTime('2026-11-04T00:05:00Z', 'en')).toBe('Nov 4, 2026, 00:05');
+
+        setFormatPreferences({ regionalFormat: 'en-US', timeZone: 'UTC' });
+        expect(absoluteTime(evening, 'en')).toMatch(/8:35\sPM$/);
+
+        setFormatPreferences({ regionalFormat: 'en-GB', timeZone: 'UTC' });
+        expect(absoluteTime(evening, 'en')).toBe('4 Nov 2026, 20:35');
+
+        setFormatPreferences({});
     });
 });
 
@@ -38,9 +55,11 @@ describe("the account menu's regional format and time zone", () => {
 
         setFormatPreferences({});
         expect(absoluteTime(date, 'da')).toBe(
-            new Intl.DateTimeFormat('da', { dateStyle: 'medium', timeStyle: 'short' }).format(
-                new Date(date),
-            ),
+            new Intl.DateTimeFormat('da', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+                hourCycle: 'h23',
+            }).format(new Date(date)),
         );
     });
 

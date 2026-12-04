@@ -289,7 +289,7 @@ function Roster({
 
     return (
         <div className="card overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="min-w-0">
                 <Table
                     caption={consoleUiText(
                         'console.everyone_in_this_organization_and_their_roles_one_built_35d8fefb',

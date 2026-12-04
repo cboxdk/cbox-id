@@ -241,7 +241,7 @@ export default function Audit({
             </div>
 
             <div className="card overflow-hidden mt-4">
-                <div className="overflow-x-auto">
+                <div className="min-w-0">
                     <Table caption={consoleUiText('console.audit_log_e4d36f9a')}>
                         <thead>
                             <tr>

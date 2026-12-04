@@ -485,7 +485,7 @@ export default function AuthPolicyPage({
                     </p>
                 )}
 
-                <div>
+                <div className="cbx-form-actions">
                     <Button type="submit" variant="primary" loading={form.processing}>
                         {consoleT('console.save_rules_e5dbdffb')}
                     </Button>
@@ -540,7 +540,7 @@ export default function AuthPolicyPage({
                         'console.the_rules_in_force_after_this_environment_s_baseline_is_278c536a',
                     )}
                 >
-                    <div className="overflow-x-auto">
+                    <div className="min-w-0">
                         <Table
                             caption={consoleUiText(
                                 'console.authentication_policy_in_force_per_organization_1463aba6',
@@ -1099,7 +1099,7 @@ function SignInMethodsPanel({
                     </p>
                 )}
 
-                <div>
+                <div className="cbx-form-actions">
                     <Button type="submit" variant="primary" loading={form.processing}>
                         {consoleT('console.save_sign_in_methods_a02553c8')}
                     </Button>
@@ -1289,7 +1289,7 @@ function SmsFactorPanel({ setting, scopeName }: { setting: SmsFactorSetting; sco
                     }
                 />
 
-                <div>
+                <div className="cbx-form-actions">
                     <Button type="submit" variant="primary" loading={form.processing}>
                         {consoleT('console.save_text_message_settings_79884210')}
                     </Button>

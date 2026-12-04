@@ -211,9 +211,11 @@ export default function OrganizationKeys({ tabs, keys, roles, lifetimes, help }:
                             dateError={form.errors.expiresOn}
                         />
 
-                        <Button type="submit" variant="primary" loading={form.processing}>
-                            {consoleT('console.create_key_b6cde903')}
-                        </Button>
+                        <div className="cbx-form-actions">
+                            <Button type="submit" variant="primary" loading={form.processing}>
+                                {consoleT('console.create_key_b6cde903')}
+                            </Button>
+                        </div>
                     </form>
                 </Panel>
             </div>

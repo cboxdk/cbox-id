@@ -192,6 +192,13 @@ export default function ManagementKeys({
                                                 className="flex flex-wrap gap-1.5"
                                                 aria-label={consoleT('console.scopes_0d5644ff')}
                                             >
+                                                {/*
+                                                    The scope itself, one line each: it is
+                                                    what the person typed into their own
+                                                    code. Its name in words is the tooltip
+                                                    (and what a screen reader says); both in
+                                                    one pill wrapped onto two lines.
+                                                */}
                                                 {key.scopes.map((scope) => (
                                                     <li key={scope.value}>
                                                         <Badge
@@ -202,12 +209,12 @@ export default function ManagementKeys({
                                                                       ? 'warn'
                                                                       : 'neutral'
                                                             }
+                                                            title={scope.label}
                                                         >
-                                                            {scope.label}
-                                                            <span
-                                                                className="mono"
-                                                                style={{ opacity: 0.7 }}
-                                                            >
+                                                            <span className="sr-only">
+                                                                {scope.label}:{' '}
+                                                            </span>
+                                                            <span className="mono">
                                                                 {scope.value}
                                                             </span>
                                                         </Badge>
@@ -271,7 +278,7 @@ export default function ManagementKeys({
                                     <legend className="label">
                                         {consoleT('console.scopes_0d5644ff')}
                                     </legend>
-                                    <div className="mt-1 grid gap-2 sm:grid-cols-2">
+                                    <div className="cbx-scope-grid mt-1">
                                         {scopes.map((scope) => (
                                             <Checkbox
                                                 key={scope.value}
@@ -280,7 +287,10 @@ export default function ManagementKeys({
                                                     toggleScope(scope.value, checked)
                                                 }
                                                 label={
-                                                    <span className="flex items-center gap-2 flex-wrap">
+                                                    // The name on its own line; the scope and
+                                                    // what it risks under it. Side by side,
+                                                    // each row broke in a different place.
+                                                    <span className="cbx-scope-choice">
                                                         <span className="text-sm">
                                                             {scope.label}
                                                         </span>
@@ -335,9 +345,11 @@ export default function ManagementKeys({
                                 dateError={form.errors.expiresOn}
                             />
 
-                            <Button type="submit" variant="primary" loading={form.processing}>
-                                {consoleT('console.create_key_b6cde903')}
-                            </Button>
+                            <div className="cbx-form-actions">
+                                <Button type="submit" variant="primary" loading={form.processing}>
+                                    {consoleT('console.create_key_b6cde903')}
+                                </Button>
+                            </div>
                         </form>
                     </Panel>
                 </div>

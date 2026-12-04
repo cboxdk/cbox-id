@@ -28,6 +28,7 @@ export { CertificateWarnings } from './CertificateWarnings';
 export { Checkbox } from './Checkbox';
 export { CodeBlock, type CodeBlockProps } from './CodeBlock';
 export { Combobox, type ComboboxOption } from './Combobox';
+export { DatePicker, type DatePickerProps } from './DatePicker';
 export { ConfirmDelete } from './ConfirmDelete';
 export { CopyButton } from './CopyButton';
 export { Dialog, DialogClose } from './Dialog';

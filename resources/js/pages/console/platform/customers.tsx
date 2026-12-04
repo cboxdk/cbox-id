@@ -207,7 +207,7 @@ export default function Customers({
                         by "Created" the data sat 121px left of its own heading.
                     */}
                     <div className="cbx-panel overflow-hidden mt-8">
-                        <div className="overflow-x-auto">
+                        <div className="min-w-0">
                             <Table
                                 caption={consoleUiText(
                                     'console.organizations_on_this_install_with_the_size_of_each_est_8d93e033',

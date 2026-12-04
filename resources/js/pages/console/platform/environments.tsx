@@ -177,7 +177,7 @@ export default function Environments({
             ) : (
                 <>
                     <div className="cbx-panel overflow-hidden mt-8">
-                        <div className="overflow-x-auto">
+                        <div className="min-w-0">
                             <Table
                                 caption={consoleUiText(
                                     'console.environments_on_this_install_with_their_owner_custom_do_2d6dd3c5',

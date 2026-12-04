@@ -1,6 +1,7 @@
 import { Tabs as Primitive } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { useScrollEdges } from './useScrollEdges';
 
 export interface TabsProps {
     value: string;
@@ -32,9 +33,11 @@ export interface TabsProps {
  * If you find yourself putting a form in a tab panel, it wanted to be a page.
  */
 export function Tabs({ value, onValueChange, label, className, children, panels }: TabsProps) {
+    const scroller = useScrollEdges<HTMLDivElement>();
+
     return (
         <Primitive.Root value={value} onValueChange={onValueChange} className={cn(className)}>
-            <Primitive.List className="cbx-tabs" aria-label={label}>
+            <Primitive.List ref={scroller} className="cbx-tabs cbx-scroll-x" aria-label={label}>
                 {children}
             </Primitive.List>
 

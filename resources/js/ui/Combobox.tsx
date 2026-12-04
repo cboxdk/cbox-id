@@ -86,6 +86,8 @@ export function Combobox<T extends string>({
             >
                 <span
                     className={cn('cbx-select-value', selected === undefined && 'is-placeholder')}
+                    // A value longer than the control ends in "…"; hovering gives the rest.
+                    title={typeof selected?.label === 'string' ? selected.label : undefined}
                 >
                     {selected?.label ?? placeholder}
                 </span>

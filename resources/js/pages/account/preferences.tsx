@@ -60,6 +60,8 @@ export default function Preferences({ current, help }: Props) {
                 dateStyle: 'medium',
                 timeStyle: 'short',
                 timeZone: current.timeZone ?? undefined,
+                // "Automatic" is a 24-hour clock ({@see clock()}); a chosen format keeps its own.
+                ...(current.regionalFormat === undefined ? { hourCycle: 'h23' as const } : {}),
             }).format(new Date()),
         [current.regionalFormat, current.timeZone, locale],
     );

@@ -13,6 +13,8 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
+    Field,
+    Icon,
     Input,
     PageHeader,
     Pagination,
@@ -121,12 +123,20 @@ export default function Members({
                                 : undefined
                         }
                     >
-                        <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
+                        {/*
+                            THE PERSON IS NEVER CUT SHORT. A name or an address ending in "…"
+                            is the one thing on this row that cannot be guessed, so they wrap,
+                            and the role and its menu move under them when the row is narrow
+                            (their own unit, so they never shrink to "R…" either).
+                        */}
+                        <div className="flex flex-wrap items-center gap-3">
                             <Avatar name={member.name} />
 
-                            <div className="min-w-40 flex-1">
-                                <div className="flex items-center gap-2">
-                                    <span className="font-medium truncate">{member.name}</span>
+                            <div className="min-w-40 flex-1 basis-56">
+                                <div className="flex flex-wrap items-center gap-x-2">
+                                    <span className="font-medium [overflow-wrap:anywhere]">
+                                        {member.name}
+                                    </span>
                                     {member.isSelf && (
                                         <span
                                             className="text-xs rounded-full px-2 py-0.5"
@@ -141,7 +151,7 @@ export default function Members({
                                     {member.pending && <Badge tone="warn">{member.status}</Badge>}
                                 </div>
                                 <p
-                                    className="text-sm truncate"
+                                    className="text-sm [overflow-wrap:anywhere]"
                                     style={{ color: 'var(--muted-foreground)' }}
                                 >
                                     {member.email}
@@ -149,7 +159,9 @@ export default function Members({
                             </div>
 
                             {member.manageable ? (
-                                <>
+                                // One unit, so on a phone the menu stays beside the role
+                                // instead of dropping alone to a row of its own.
+                                <div className="ml-auto flex max-w-full shrink-0 items-start gap-2">
                                     {/* An administrator holds every ID permission; app roles are for members. */}
                                     {member.role === 'admin' ? (
                                         <Badge className="shrink-0">{member.roleLabel}</Badge>
@@ -216,9 +228,9 @@ export default function Members({
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
-                                </>
+                                </div>
                             ) : (
-                                <Badge className="shrink-0">
+                                <Badge className="ml-auto shrink-0">
                                     {member.role === 'owner'
                                         ? consoleShortText('console.owner_4b1b8aa3')
                                         : member.role === 'admin'
@@ -562,35 +574,44 @@ function NativeRoleEditor({
     const [saving, setSaving] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     return (
-        <details className="min-w-0 max-w-full rounded border p-2">
-            <summary className="cursor-pointer">
-                {member.roles.map((key) => nativeRoleNames[key] ?? key).join(', ') ||
-                    consoleT('console.native_no_access')}
+        <details className="cbx-role-editor min-w-0 max-w-full">
+            <summary className="btn btn-ghost btn-sm">
+                <span className="truncate">
+                    {member.roles.map((key) => nativeRoleNames[key] ?? key).join(', ') ||
+                        consoleT('console.native_no_access')}
+                </span>
+                <Icon name="chevron" className="w-3.5 h-3.5 shrink-0" />
             </summary>
-            <fieldset className="flex flex-wrap gap-3 py-3" disabled={saving}>
+            <fieldset className="cbx-choice-row pt-3" disabled={saving}>
                 <legend className="sr-only">
                     {consoleT('console.native_product_roles')} — {member.email}
                 </legend>
                 {Object.entries(nativeRoleNames).map(([key, label]) => (
-                    <label key={key} className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={selected.includes(key)}
-                            onChange={(event) =>
-                                setSelected(
-                                    event.target.checked
-                                        ? [...selected, key]
-                                        : selected.filter((value) => value !== key),
-                                )
-                            }
-                        />
-                        {label}
-                    </label>
+                    <Checkbox
+                        key={key}
+                        label={label}
+                        checked={selected.includes(key)}
+                        disabled={saving}
+                        onCheckedChange={(checked) =>
+                            setSelected(
+                                checked
+                                    ? [...selected, key]
+                                    : selected.filter((value) => value !== key),
+                            )
+                        }
+                    />
                 ))}
             </fieldset>
+            {Object.entries(errors).map(([key, value]) => (
+                <p key={key} className="field-error" role="alert">
+                    {value}
+                </p>
+            ))}
             <Button
                 size="sm"
-                disabled={saving || selected.length === 0}
+                className="mt-3"
+                loading={saving}
+                disabled={selected.length === 0}
                 onClick={() => {
                     setSaving(true);
                     setErrors({});
@@ -607,11 +628,6 @@ function NativeRoleEditor({
             >
                 {consoleT('console.save_1509f561')}
             </Button>
-            {Object.entries(errors).map(([key, value]) => (
-                <p key={key} role="alert">
-                    {value}
-                </p>
-            ))}
         </details>
     );
 }
@@ -623,7 +639,6 @@ function NativeInviteForm({
     assignableRoles: RoleOption[];
     organization: string;
 }) {
-    const nativeRoleNames = roleNames(assignableRoles);
     const { t: consoleT } = useConsoleTranslator();
     const [email, setEmail] = useState('');
     const [selected, setSelected] = useState<string[]>(
@@ -652,44 +667,63 @@ function NativeInviteForm({
                 );
             }}
         >
-            <label className="block space-y-2">
-                <span>{consoleT('console.email_address_f2488fd4')}</span>
+            <Field
+                label={consoleT('console.email_address_f2488fd4')}
+                error={errors.email}
+                className="max-w-md"
+            >
                 <Input
                     type="email"
+                    name="email"
+                    autoComplete="off"
+                    placeholder="teammate@company.com"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     required
                 />
-            </label>
-            <fieldset className="flex flex-wrap gap-3" disabled={sending}>
-                <legend className="mb-2">{consoleT('console.native_product_roles')}</legend>
-                {Object.entries(nativeRoleNames).map(([key, label]) => (
-                    <label key={key} className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={selected.includes(key)}
-                            onChange={(event) =>
-                                setSelected(
-                                    event.target.checked
-                                        ? [...selected, key]
-                                        : selected.filter((value) => value !== key),
-                                )
-                            }
-                        />
-                        {label}
-                    </label>
-                ))}
+            </Field>
+            <fieldset disabled={sending}>
+                <legend className="label">{consoleT('console.native_product_roles')}</legend>
+                <div className="cbx-choice-row mt-1">
+                    {assignableRoles
+                        .filter((option) => !option.disabled)
+                        .map((option) => (
+                            <Checkbox
+                                key={option.value}
+                                label={option.label}
+                                hint={option.description ?? undefined}
+                                checked={selected.includes(option.value)}
+                                disabled={sending}
+                                onCheckedChange={(checked) =>
+                                    setSelected(
+                                        checked
+                                            ? [...selected, option.value]
+                                            : selected.filter((value) => value !== option.value),
+                                    )
+                                }
+                            />
+                        ))}
+                </div>
             </fieldset>
-            {Object.entries(errors).map(([key, value]) => (
-                <p key={key} role="alert">
-                    {value}
-                </p>
-            ))}
-            <Button type="submit" disabled={sending || selected.length === 0}>
-                {consoleT(
-                    sending ? 'console.sending_b8ed5279' : 'console.send_invitation_dba4038b',
-                )}
-            </Button>
+            {Object.entries(errors)
+                .filter(([key]) => key !== 'email')
+                .map(([key, value]) => (
+                    <p key={key} className="field-error" role="alert">
+                        {value}
+                    </p>
+                ))}
+            {/* `loading` keeps the label and the width: a button that turns into
+                "Sending…" changes size under the thumb that pressed it. */}
+            <div className="cbx-form-actions">
+                <Button
+                    type="submit"
+                    variant="primary"
+                    loading={sending}
+                    disabled={selected.length === 0}
+                >
+                    {consoleT('console.send_invitation_dba4038b')}
+                </Button>
+            </div>
         </form>
     );
 }
