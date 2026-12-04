@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SignalsData;
 
+use Cbox\Id\OAuthServer\Contracts\OrganizationSwitchingRefreshTokens;
 use Cbox\Id\OAuthServer\Contracts\RefreshTokens;
 use Cbox\Id\OAuthServer\Exceptions\InvalidGrant;
 use Cbox\Id\OAuthServer\Models\Client;
@@ -15,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /** Observe the issuer's committed transition; never infer reuse from IP or a failed request. */
-final readonly class SourceRefreshTokens implements RefreshTokens
+final readonly class SourceRefreshTokens implements OrganizationSwitchingRefreshTokens
 {
     /** @param Closure(): Request $request */
     public function __construct(private RefreshTokens $inner, private SourceLedger $ledger, private IdentityCapture $capture, private Closure $request) {}
@@ -36,16 +37,30 @@ final readonly class SourceRefreshTokens implements RefreshTokens
 
     public function rotate(string $clientId, string $rawToken, ?string $presentedJkt = null, ?string $resource = null): RefreshGrant
     {
+        return $this->observeRotation($rawToken, fn (): RefreshGrant => $this->inner->rotate($clientId, $rawToken, $presentedJkt, $resource));
+    }
+
+    /** A switch is a rotation into another organization: the ledger sees the same transition. */
+    public function rotateIntoOrganization(string $clientId, string $rawToken, string $organizationId, ?string $presentedJkt = null, ?string $resource = null): RefreshGrant
+    {
+        assert($this->inner instanceof OrganizationSwitchingRefreshTokens);
+
+        return $this->observeRotation($rawToken, fn (): RefreshGrant => $this->inner->rotateIntoOrganization($clientId, $rawToken, $organizationId, $presentedJkt, $resource));
+    }
+
+    /** @param Closure(): RefreshGrant $rotate */
+    private function observeRotation(string $rawToken, Closure $rotate): RefreshGrant
+    {
         if ($this->ledger->environment() === null) {
-            return $this->inner->rotate($clientId, $rawToken, $presentedJkt, $resource);
+            return $rotate();
         }
         // The issuer intentionally commits a family revocation before throwing
         // InvalidGrant. Returning that refusal across this transaction boundary
         // preserves it; throwing inside would undo the security action.
-        $result = DB::transaction(function () use ($clientId, $rawToken, $presentedJkt, $resource): RefreshGrant|InvalidGrant {
+        $result = DB::transaction(function () use ($rawToken, $rotate): RefreshGrant|InvalidGrant {
             $old = RefreshToken::query()->where('token_hash', hash('sha256', $rawToken))->lockForUpdate()->first();
             try {
-                $grant = $this->inner->rotate($clientId, $rawToken, $presentedJkt, $resource);
+                $grant = $rotate();
             } catch (InvalidGrant $refusal) {
                 if ($old !== null && $old->revoked_at === null
                     && $refusal->getMessage() === 'invalid_grant: refresh token reuse detected'

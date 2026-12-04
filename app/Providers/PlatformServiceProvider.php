@@ -39,6 +39,7 @@ use App\Platform\Locale\HostedTranslations;
 use App\Platform\OAuth\AuthorizationOrganizationService;
 use App\Platform\OAuth\Contracts\AuthorizationOrganizations;
 use App\Platform\OAuth\GrantWithdrawal;
+use App\Platform\OAuth\SsoMandatedOrganizationSwitch;
 use App\Platform\OAuth\StandingTokenIntrospector;
 use App\Platform\OAuth\StandingTokenIssuer;
 use App\Platform\OAuth\WithdrawingRefreshTokens;
@@ -73,6 +74,7 @@ use Cbox\Id\Kernel\Authorization\CachedEntitlements;
 use Cbox\Id\Kernel\Authorization\Contracts\EntitlementReader;
 use Cbox\Id\Migration\Contracts\LegacyCredentialSource;
 use Cbox\Id\Migration\Sources\DeclaredCredentialSource;
+use Cbox\Id\OAuthServer\Contracts\OrganizationSwitchPolicy;
 use Cbox\Id\OAuthServer\Contracts\RefreshTokens;
 use Cbox\Id\OAuthServer\Contracts\TokenIntrospector;
 use Cbox\Id\OAuthServer\Contracts\TokenIssuer;
@@ -248,6 +250,8 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->extend(TokenIssuer::class, static fn (TokenIssuer $inner): TokenIssuer => new StandingTokenIssuer($inner));
         $this->app->extend(TokenIntrospector::class, static fn (TokenIntrospector $inner): TokenIntrospector => new StandingTokenIntrospector($inner));
         $this->app->extend(RefreshTokens::class, static fn (RefreshTokens $inner): RefreshTokens => new WithdrawingRefreshTokens($inner));
+        // A refresh switches into an organization only where its SSO mandate admits the grant's session.
+        $this->app->bind(OrganizationSwitchPolicy::class, SsoMandatedOrganizationSwitch::class);
         $this->app->extend(Directories::class, static fn (Directories $inner): Directories => new StandingDirectories($inner));
         $this->app->extend(PipeTokens::class, static fn (PipeTokens $inner, Application $app): PipeTokens => new ActiveSubjectPipeTokens($inner, $app->make(Subjects::class)));
         $this->app->extend(PasswordReset::class, static fn (PasswordReset $inner, Application $app): PasswordReset => new WithdrawingPasswordReset(
