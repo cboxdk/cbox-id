@@ -8,6 +8,7 @@ import type { HelpContent, PageProps } from '@/types';
 import {
     Badge,
     Button,
+    DatePicker,
     EmptyState,
     Field,
     Icon,
@@ -141,109 +142,119 @@ export default function RadarDecisions({
                 />
             </section>
 
-            <form onSubmit={apply} className="mt-6 grid gap-3 sm:grid-cols-6 items-end">
-                <Field label={consoleT('console.verdict_4a36f89d')}>
-                    <Select
-                        value={draft.verdict === '' ? ANY : draft.verdict}
-                        onValueChange={set('verdict')}
-                        options={[
-                            { value: ANY, label: consoleText('console.any_2b505597') },
-                            { value: 'allow', label: consoleText('console.allow_e213c161') },
-                            {
-                                value: 'challenge',
-                                label: consoleText('console.challenge_27cf1792'),
-                            },
-                            { value: 'block', label: consoleText('console.block_211d0bb8') },
-                        ]}
-                    />
-                </Field>
-                <Field label={consoleT('console.flow_f1273dc7')}>
-                    <Select
-                        value={draft.flow === '' ? ANY : draft.flow}
-                        onValueChange={set('flow')}
-                        options={[
-                            { value: ANY, label: consoleText('console.both_b6c1d862') },
-                            { value: 'sign_in', label: consoleText('console.sign_in_5bbbe531') },
-                            { value: 'sign_up', label: consoleText('console.sign_up_3cc08ebe') },
-                        ]}
-                    />
-                </Field>
-                <Field label={consoleT('console.rule_62845f31')} className="sm:col-span-2">
-                    <Select
-                        value={draft.rule === '' ? ANY : draft.rule}
-                        onValueChange={set('rule')}
-                        options={[
-                            { value: ANY, label: consoleText('console.any_rule_d2a1b565') },
-                            ...ruleOptions,
-                        ]}
-                    />
-                </Field>
-                <Field label={consoleT('console.country_701d021d')}>
-                    <Input
-                        value={draft.country}
-                        maxLength={2}
-                        placeholder={consoleUiText('console.dk_23cb4f8a')}
-                        onChange={(event) =>
-                            setDraft({ ...draft, country: event.target.value.toUpperCase() })
-                        }
-                    />
-                </Field>
-                <Field label={consoleT('console.device_6ba0bdec')}>
-                    <Input
-                        className="mono"
-                        value={draft.device}
-                        onChange={(event) => setDraft({ ...draft, device: event.target.value })}
-                    />
-                </Field>
-                <Field
-                    label={consoleT('console.email_address_f2488fd4')}
-                    className="sm:col-span-2"
-                    hint={consoleT('console.matched_by_pseudonym_never_shown_a97f8fe1')}
-                >
-                    <Input
-                        type="email"
-                        value={draft.email}
-                        onChange={(event) => setDraft({ ...draft, email: event.target.value })}
-                    />
-                </Field>
-                <Field
-                    label={consoleT('console.ip_address_0302a467')}
-                    className="sm:col-span-2"
-                    hint={consoleT('console.matched_by_pseudonym_never_shown_a97f8fe1')}
-                >
-                    <Input
-                        className="mono"
-                        value={draft.ip}
-                        onChange={(event) => setDraft({ ...draft, ip: event.target.value })}
-                    />
-                </Field>
-                <Field label={consoleT('console.from_21819769')}>
-                    <Input
-                        type="date"
-                        value={draft.from}
-                        onChange={(event) => setDraft({ ...draft, from: event.target.value })}
-                    />
-                </Field>
-                <Field label={consoleT('console.to_f4b06ef6')}>
-                    <Input
-                        type="date"
-                        value={draft.to}
-                        onChange={(event) => setDraft({ ...draft, to: event.target.value })}
-                    />
-                </Field>
-                <div className="sm:col-span-6 flex flex-wrap items-center gap-2">
-                    <Button type="submit">
-                        {consoleRich('console._part1_filter_735b6e83', {
-                            part1: <Icon name="search" className="w-4 h-4" />,
-                        })}
-                    </Button>
-                    {filtered && (
-                        <Button asChild variant="ghost">
-                            <Link href={window.location.pathname}>
-                                {consoleT('console.clear_filters_7179ea00')}
-                            </Link>
+            <form onSubmit={apply} className="mt-6 cbx-filter-form">
+                <div className="cbx-filter-grid">
+                    <Field label={consoleT('console.verdict_4a36f89d')}>
+                        <Select
+                            value={draft.verdict === '' ? ANY : draft.verdict}
+                            onValueChange={set('verdict')}
+                            options={[
+                                { value: ANY, label: consoleText('console.any_2b505597') },
+                                { value: 'allow', label: consoleText('console.allow_e213c161') },
+                                {
+                                    value: 'challenge',
+                                    label: consoleText('console.challenge_27cf1792'),
+                                },
+                                { value: 'block', label: consoleText('console.block_211d0bb8') },
+                            ]}
+                        />
+                    </Field>
+                    <Field label={consoleT('console.flow_f1273dc7')}>
+                        <Select
+                            value={draft.flow === '' ? ANY : draft.flow}
+                            onValueChange={set('flow')}
+                            options={[
+                                { value: ANY, label: consoleText('console.both_b6c1d862') },
+                                {
+                                    value: 'sign_in',
+                                    label: consoleText('console.sign_in_5bbbe531'),
+                                },
+                                {
+                                    value: 'sign_up',
+                                    label: consoleText('console.sign_up_3cc08ebe'),
+                                },
+                            ]}
+                        />
+                    </Field>
+                    <Field label={consoleT('console.rule_62845f31')} className="cbx-filter-wide">
+                        <Select
+                            value={draft.rule === '' ? ANY : draft.rule}
+                            onValueChange={set('rule')}
+                            options={[
+                                { value: ANY, label: consoleText('console.any_rule_d2a1b565') },
+                                ...ruleOptions,
+                            ]}
+                        />
+                    </Field>
+                    <Field label={consoleT('console.country_701d021d')}>
+                        <Input
+                            value={draft.country}
+                            maxLength={2}
+                            placeholder={consoleUiText('console.dk_23cb4f8a')}
+                            onChange={(event) =>
+                                setDraft({ ...draft, country: event.target.value.toUpperCase() })
+                            }
+                        />
+                    </Field>
+                    <Field label={consoleT('console.device_6ba0bdec')}>
+                        <Input
+                            className="mono"
+                            value={draft.device}
+                            onChange={(event) => setDraft({ ...draft, device: event.target.value })}
+                        />
+                    </Field>
+                    <Field
+                        label={consoleT('console.email_address_f2488fd4')}
+                        className="cbx-filter-wide"
+                        hint={consoleT('console.matched_by_pseudonym_never_shown_a97f8fe1')}
+                    >
+                        <Input
+                            type="email"
+                            value={draft.email}
+                            onChange={(event) => setDraft({ ...draft, email: event.target.value })}
+                        />
+                    </Field>
+                    <Field
+                        label={consoleT('console.ip_address_0302a467')}
+                        className="cbx-filter-wide"
+                        hint={consoleT('console.matched_by_pseudonym_never_shown_a97f8fe1')}
+                    >
+                        <Input
+                            className="mono"
+                            value={draft.ip}
+                            onChange={(event) => setDraft({ ...draft, ip: event.target.value })}
+                        />
+                    </Field>
+                    <div className="cbx-filter-range">
+                        <Field label={consoleT('console.from_21819769')}>
+                            <DatePicker
+                                value={draft.from === '' ? null : draft.from}
+                                max={draft.to === '' ? undefined : draft.to}
+                                onChange={(day) => setDraft({ ...draft, from: day ?? '' })}
+                            />
+                        </Field>
+                        <Field label={consoleT('console.to_f4b06ef6')}>
+                            <DatePicker
+                                value={draft.to === '' ? null : draft.to}
+                                min={draft.from === '' ? undefined : draft.from}
+                                onChange={(day) => setDraft({ ...draft, to: day ?? '' })}
+                            />
+                        </Field>
+                    </div>
+                    <div className="cbx-filter-actions">
+                        <Button type="submit">
+                            {consoleRich('console._part1_filter_735b6e83', {
+                                part1: <Icon name="search" className="w-4 h-4" />,
+                            })}
                         </Button>
-                    )}
+                        {filtered && (
+                            <Button asChild variant="ghost">
+                                <Link href={window.location.pathname}>
+                                    {consoleT('console.clear_filters_7179ea00')}
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </form>
 

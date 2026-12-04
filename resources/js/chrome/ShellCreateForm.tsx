@@ -1,4 +1,10 @@
-import { CreateField, CreateForm, CreateSubmit, type ShellCreateForm } from '@cboxdk/cbox-ui';
+import {
+    Combobox,
+    CreateField,
+    CreateForm,
+    CreateSubmit,
+    type ShellCreateForm,
+} from '@cboxdk/cbox-ui';
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import type { ShellCreateFieldSpec } from '@/types';
@@ -105,24 +111,22 @@ export function ShellCreateFormFields({
                 return (
                     <CreateField key={field.name} label={field.label} htmlFor={id}>
                         {field.type === 'select' ? (
-                            <select
+                            // cbox-ui's picker, not a native <select>: the browser's own list
+                            // ignores the theme and opens the system wheel over the sheet on
+                            // a phone.
+                            <Combobox
                                 id={id}
-                                className="cbx-cinput"
+                                triggerWidth="full"
                                 value={String(value)}
                                 required={field.required === true}
-                                onChange={(event) =>
-                                    setValues((current) => ({
-                                        ...current,
-                                        [field.name]: event.target.value,
-                                    }))
+                                items={(field.options ?? []).map((option) => ({
+                                    value: option.value,
+                                    label: option.label,
+                                }))}
+                                onChange={(next) =>
+                                    setValues((current) => ({ ...current, [field.name]: next }))
                                 }
-                            >
-                                {(field.options ?? []).map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
+                            />
                         ) : (
                             <input
                                 id={id}

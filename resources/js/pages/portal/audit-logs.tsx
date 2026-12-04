@@ -7,6 +7,7 @@ import {
     AuditEventList,
     type AuditEventRow,
     Button,
+    DatePicker,
     EmptyState,
     Field,
     Icon,
@@ -97,51 +98,55 @@ export default function PortalAuditLogs({
                 {t('portal.audit_logs.export_note', { limit: exportLimit.toLocaleString(locale) })}
             </p>
 
-            <form onSubmit={apply} className="mt-6 grid gap-3 sm:grid-cols-5 items-end">
-                <Field label={t('portal.audit_logs.action')}>
-                    <Input
-                        value={draft.action}
-                        onChange={(event) => setDraft({ ...draft, action: event.target.value })}
-                    />
-                </Field>
-                <Field label={t('portal.audit_logs.actor')}>
-                    <Input
-                        value={draft.actor}
-                        onChange={(event) => setDraft({ ...draft, actor: event.target.value })}
-                    />
-                </Field>
-                <Field label={t('portal.audit_logs.target')}>
-                    <Input
-                        value={draft.target}
-                        onChange={(event) => setDraft({ ...draft, target: event.target.value })}
-                    />
-                </Field>
-                <Field label={t('portal.audit_logs.from')}>
-                    <Input
-                        type="date"
-                        value={draft.from}
-                        onChange={(event) => setDraft({ ...draft, from: event.target.value })}
-                    />
-                </Field>
-                <Field label={t('portal.audit_logs.to')}>
-                    <Input
-                        type="date"
-                        value={draft.to}
-                        onChange={(event) => setDraft({ ...draft, to: event.target.value })}
-                    />
-                </Field>
-                <div className="sm:col-span-5 flex items-center gap-2">
-                    <Button type="submit">
-                        <Icon name="search" className="w-4 h-4" />
-                        {t('portal.audit_logs.filter')}
-                    </Button>
-                    {filtered && (
-                        <Button asChild variant="ghost">
-                            <Link href={window.location.pathname}>
-                                {t('portal.audit_logs.clear')}
-                            </Link>
+            <form onSubmit={apply} className="mt-6 cbx-filter-form">
+                <div className="cbx-filter-grid">
+                    <Field label={t('portal.audit_logs.action')}>
+                        <Input
+                            value={draft.action}
+                            onChange={(event) => setDraft({ ...draft, action: event.target.value })}
+                        />
+                    </Field>
+                    <Field label={t('portal.audit_logs.actor')}>
+                        <Input
+                            value={draft.actor}
+                            onChange={(event) => setDraft({ ...draft, actor: event.target.value })}
+                        />
+                    </Field>
+                    <Field label={t('portal.audit_logs.target')}>
+                        <Input
+                            value={draft.target}
+                            onChange={(event) => setDraft({ ...draft, target: event.target.value })}
+                        />
+                    </Field>
+                    <div className="cbx-filter-range">
+                        <Field label={t('portal.audit_logs.from')}>
+                            <DatePicker
+                                value={draft.from === '' ? null : draft.from}
+                                max={draft.to === '' ? undefined : draft.to}
+                                onChange={(day) => setDraft({ ...draft, from: day ?? '' })}
+                            />
+                        </Field>
+                        <Field label={t('portal.audit_logs.to')}>
+                            <DatePicker
+                                value={draft.to === '' ? null : draft.to}
+                                min={draft.from === '' ? undefined : draft.from}
+                                onChange={(day) => setDraft({ ...draft, to: day ?? '' })}
+                            />
+                        </Field>
+                    </div>
+                    <div className="cbx-filter-actions">
+                        <Button type="submit">
+                            <Icon name="search" className="w-4 h-4" />
+                            {t('portal.audit_logs.filter')}
                         </Button>
-                    )}
+                        {filtered && (
+                            <Button asChild variant="ghost">
+                                <Link href={window.location.pathname}>
+                                    {t('portal.audit_logs.clear')}
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </form>
 

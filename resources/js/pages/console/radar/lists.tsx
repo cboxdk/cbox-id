@@ -11,6 +11,7 @@ import {
     Badge,
     Button,
     ConfirmDelete,
+    DatePicker,
     EmptyState,
     Field,
     Input,
@@ -79,7 +80,7 @@ export default function RadarLists({ help, tabs, entries, kinds, storeHref }: Pr
             )}
         >
             <form
-                className="mt-6 card p-5 grid gap-3 sm:grid-cols-6 items-end"
+                className="mt-6 card p-5 cbx-filter-form"
                 onSubmit={(event) => {
                     event.preventDefault();
                     form.post(storeHref, {
@@ -88,56 +89,60 @@ export default function RadarLists({ help, tabs, entries, kinds, storeHref }: Pr
                     });
                 }}
             >
-                <Field label={consoleT('console.list_6f202f54')} error={form.errors.list}>
-                    <Select
-                        value={form.data.list}
-                        onValueChange={(value) => form.setData('list', value)}
-                        options={[
-                            { value: 'deny', label: consoleText('console.deny_05a2d733') },
-                            { value: 'allow', label: consoleText('console.allow_e213c161') },
-                        ]}
-                    />
-                </Field>
-                <Field label={consoleT('console.kind_f5387f9b')} error={form.errors.kind}>
-                    <Select
-                        value={form.data.kind}
-                        onValueChange={(value) => form.setData('kind', value)}
-                        options={kinds}
-                    />
-                </Field>
-                <Field
-                    label={consoleT('console.value_8e37953d')}
-                    className="sm:col-span-2"
-                    error={form.errors.value}
-                >
-                    <Input
-                        className="mono"
-                        value={form.data.value}
-                        placeholder={PLACEHOLDER(tc)[form.data.kind]}
-                        onChange={(event) => form.setData('value', event.target.value)}
-                    />
-                </Field>
-                <Field
-                    label={consoleT('console.expires_f6725f3a')}
-                    error={form.errors.expiresAt}
-                    hint={consoleT('console.optional_a9aaf97c')}
-                >
-                    <Input
-                        type="date"
-                        value={form.data.expiresAt}
-                        onChange={(event) => form.setData('expiresAt', event.target.value)}
-                    />
-                </Field>
-                <Field label={consoleT('console.note_d8da2c49')} error={form.errors.note}>
-                    <Input
-                        value={form.data.note}
-                        onChange={(event) => form.setData('note', event.target.value)}
-                    />
-                </Field>
-                <div className="sm:col-span-6">
-                    <Button type="submit" variant="primary" loading={form.processing}>
-                        {consoleT('console.add_to_list_c84c5a54')}
-                    </Button>
+                <div className="cbx-filter-grid">
+                    <Field label={consoleT('console.list_6f202f54')} error={form.errors.list}>
+                        <Select
+                            value={form.data.list}
+                            onValueChange={(value) => form.setData('list', value)}
+                            options={[
+                                { value: 'deny', label: consoleText('console.deny_05a2d733') },
+                                { value: 'allow', label: consoleText('console.allow_e213c161') },
+                            ]}
+                        />
+                    </Field>
+                    <Field label={consoleT('console.kind_f5387f9b')} error={form.errors.kind}>
+                        <Select
+                            value={form.data.kind}
+                            onValueChange={(value) => form.setData('kind', value)}
+                            options={kinds}
+                        />
+                    </Field>
+                    <Field
+                        label={consoleT('console.value_8e37953d')}
+                        className="cbx-filter-wide"
+                        error={form.errors.value}
+                    >
+                        <Input
+                            className="mono"
+                            value={form.data.value}
+                            placeholder={PLACEHOLDER(tc)[form.data.kind]}
+                            onChange={(event) => form.setData('value', event.target.value)}
+                        />
+                    </Field>
+                    <Field
+                        label={consoleT('console.expires_f6725f3a')}
+                        error={form.errors.expiresAt}
+                        hint={consoleT('console.optional_a9aaf97c')}
+                    >
+                        {/* The day ends in UTC on the server, so today (UTC) is the first day that
+                        is still ahead: an entry that has already expired lists nothing. */}
+                        <DatePicker
+                            min={new Date().toISOString().slice(0, 10)}
+                            value={form.data.expiresAt === '' ? null : form.data.expiresAt}
+                            onChange={(day) => form.setData('expiresAt', day ?? '')}
+                        />
+                    </Field>
+                    <Field label={consoleT('console.note_d8da2c49')} error={form.errors.note}>
+                        <Input
+                            value={form.data.note}
+                            onChange={(event) => form.setData('note', event.target.value)}
+                        />
+                    </Field>
+                    <div className="cbx-filter-actions">
+                        <Button type="submit" variant="primary" loading={form.processing}>
+                            {consoleT('console.add_to_list_c84c5a54')}
+                        </Button>
+                    </div>
                 </div>
             </form>
 

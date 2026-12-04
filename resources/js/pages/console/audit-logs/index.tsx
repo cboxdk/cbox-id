@@ -9,6 +9,7 @@ import {
     AuditEventList,
     type AuditEventRow,
     Button,
+    DatePicker,
     EmptyState,
     Field,
     Icon,
@@ -148,56 +149,60 @@ export default function AuditLogsIndex({
                 </p>
             )}
 
-            <form onSubmit={apply} className="mt-6 grid gap-3 sm:grid-cols-6 items-end">
-                <Field label={consoleT('console.action_64cff131')} className="sm:col-span-2">
-                    <Input
-                        value={draft.action}
-                        placeholder="invoice.voided"
-                        onChange={(event) => setDraft({ ...draft, action: event.target.value })}
-                    />
-                </Field>
-                <Field label={consoleT('console.actor_id_ecbb48b4')}>
-                    <Input
-                        value={draft.actor}
-                        onChange={(event) => setDraft({ ...draft, actor: event.target.value })}
-                    />
-                </Field>
-                <Field label={consoleT('console.target_id_32a09089')}>
-                    <Input
-                        value={draft.target}
-                        onChange={(event) => setDraft({ ...draft, target: event.target.value })}
-                    />
-                </Field>
-                <Field label={consoleT('console.from_21819769')}>
-                    <Input
-                        type="date"
-                        value={draft.from}
-                        onChange={(event) => setDraft({ ...draft, from: event.target.value })}
-                    />
-                </Field>
-                <Field label={consoleT('console.to_f4b06ef6')}>
-                    <Input
-                        type="date"
-                        value={draft.to}
-                        onChange={(event) => setDraft({ ...draft, to: event.target.value })}
-                    />
-                </Field>
-                <div className="sm:col-span-6 flex flex-wrap items-center gap-2">
-                    {organizationFilter !== null && (
-                        <OrganizationFilterChip filter={organizationFilter} />
-                    )}
-                    <Button type="submit">
-                        {consoleRich('console._part1_filter_735b6e83', {
-                            part1: <Icon name="search" className="w-4 h-4" />,
-                        })}
-                    </Button>
-                    {filtered && (
-                        <Button asChild variant="ghost">
-                            <Link href={window.location.pathname}>
-                                {consoleT('console.clear_filters_7179ea00')}
-                            </Link>
+            <form onSubmit={apply} className="mt-6 cbx-filter-form">
+                <div className="cbx-filter-grid">
+                    <Field label={consoleT('console.action_64cff131')} className="cbx-filter-wide">
+                        <Input
+                            value={draft.action}
+                            placeholder="invoice.voided"
+                            onChange={(event) => setDraft({ ...draft, action: event.target.value })}
+                        />
+                    </Field>
+                    <Field label={consoleT('console.actor_id_ecbb48b4')}>
+                        <Input
+                            value={draft.actor}
+                            onChange={(event) => setDraft({ ...draft, actor: event.target.value })}
+                        />
+                    </Field>
+                    <Field label={consoleT('console.target_id_32a09089')}>
+                        <Input
+                            value={draft.target}
+                            onChange={(event) => setDraft({ ...draft, target: event.target.value })}
+                        />
+                    </Field>
+                    <div className="cbx-filter-range">
+                        <Field label={consoleT('console.from_21819769')}>
+                            <DatePicker
+                                value={draft.from === '' ? null : draft.from}
+                                max={draft.to === '' ? undefined : draft.to}
+                                onChange={(day) => setDraft({ ...draft, from: day ?? '' })}
+                            />
+                        </Field>
+                        <Field label={consoleT('console.to_f4b06ef6')}>
+                            <DatePicker
+                                value={draft.to === '' ? null : draft.to}
+                                min={draft.from === '' ? undefined : draft.from}
+                                onChange={(day) => setDraft({ ...draft, to: day ?? '' })}
+                            />
+                        </Field>
+                    </div>
+                    <div className="cbx-filter-actions">
+                        {organizationFilter !== null && (
+                            <OrganizationFilterChip filter={organizationFilter} />
+                        )}
+                        <Button type="submit">
+                            {consoleRich('console._part1_filter_735b6e83', {
+                                part1: <Icon name="search" className="w-4 h-4" />,
+                            })}
                         </Button>
-                    )}
+                        {filtered && (
+                            <Button asChild variant="ghost">
+                                <Link href={window.location.pathname}>
+                                    {consoleT('console.clear_filters_7179ea00')}
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </form>
 

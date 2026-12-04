@@ -456,23 +456,17 @@
 
 /* "</> API" on a console page: top right of the content column, beside the eyebrow rather
  * than on a row of its own above it. */
-.cbx-page-frame {
+.cbx-page-body {
     position: relative;
 }
 .cbx-page-tools {
     position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
+    top: 0;
+    right: 0;
     z-index: 1;
 }
 .cbx-page-tools:empty {
     display: none;
-}
-@media (min-width: 1024px) {
-    .cbx-page-tools {
-        top: 2rem;
-        right: 2rem;
-    }
 }
 
 /* The account menu's Language, Regional format and Time zone lists. cbox-ui 0.10.1 gives the
@@ -563,6 +557,60 @@
             color var(--dur-hover) var(--ease),
             box-shadow var(--dur-hover) var(--ease),
             transform var(--dur-hover) var(--ease);
+    }
+    /*
+     * A ROW OF FILTERS, OR A SHORT ADD-FORM, THAT FITS THE WIDTH IT GETS.
+     *
+     * These rows were `sm:grid-cols-6`: six equal columns from 640px of VIEWPORT, while the
+     * width the form actually has depends on the rails beside it. At 1280 a column was 114px,
+     * narrower than a date picker, which then lay over the field next to it; on a tablet a
+     * column was about 50px. So the columns are counted from the form's own width: as many
+     * as fit at 168px or more, and a field never narrower than the widest control in it.
+     *
+     * Fields align at the TOP, so a hint under one field does not lift its control out of
+     * line with the others.
+     */
+    .cbx-filter-form {
+        container-type: inline-size;
+    }
+    .cbx-filter-grid {
+        display: grid;
+        gap: 12px;
+        align-items: start;
+        grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
+    }
+    /* From and To: one item, so the pair never splits over two rows. */
+    .cbx-filter-range {
+        display: grid;
+        gap: 12px;
+        align-items: start;
+    }
+    .cbx-filter-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    /* Two pickers are 2 × 152px and the gap: side by side from there, in the one column a
+       phone or a tablet beside its rails has. */
+    @container (min-width: 320px) {
+        .cbx-filter-range {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    /* Two columns exist from 348px (2 × 168 + the gap), so a span of two is safe from 360. */
+    @container (min-width: 360px) {
+        .cbx-filter-range,
+        .cbx-filter-wide {
+            grid-column: span 2;
+        }
+    }
+    /* cbox-ui draws its pickers 36px tall and this console's fields are 32px: one height in
+       a row. A finger still gets 44px (the coarse-pointer rule further down). */
+    .cbx-ui-date-trigger {
+        height: 32px;
+        font-size: 13px;
     }
     /* Loading without an icon: the label keeps its place and is not painted; the spinner
        is drawn over it in the label's colour ({@see Button}).
@@ -3552,8 +3600,11 @@
     /* `.select` too: it is the same control class, and there are four times as many of
        them as there are `select.input`. Leaving it out gave the majority of the console's
        dropdowns 16px text in a 32px box — tighter than before the font bump, not looser. */
+    /* cbox-ui's own pickers too (Combobox, and the DatePicker built on its trigger): they
+       are drawn 36px on every pointer. */
     .input:not(.input-lg),
-    .select {
+    .select,
+    .cbx-ui-combo-trigger {
         height: 44px;
     }
 
@@ -3602,6 +3653,40 @@
     .cbx-disclosure > summary,
     .acct-details summary {
         min-height: 44px;
+    }
+    /* A filter chip is drawn 28px; the dashed "+ Organization" and a set chip's "×" take a
+       tap across 44px. */
+    .cbx-filter-chip.is-unset,
+    .cbx-filter-chip-clear {
+        position: relative;
+    }
+    /* -9px, not -8px: the inset counts from inside the chip's 1px border. */
+    .cbx-filter-chip.is-unset::before {
+        content: '';
+        position: absolute;
+        inset: -9px 0;
+    }
+    .cbx-filter-chip-clear::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 44px;
+        height: 44px;
+        transform: translate(-50%, -50%);
+    }
+    /* A line in cbox-ui's picker list: 36px on every pointer. */
+    .cbx-ui-combo-option {
+        min-height: 44px;
+    }
+    /* "Back to …" in an identity platform's note: a line of text, 44px to tap. */
+    .cbx-environment-frame > a {
+        position: relative;
+    }
+    .cbx-environment-frame > a::before {
+        content: '';
+        position: absolute;
+        inset: -13px 0;
     }
 }
 
