@@ -565,10 +565,16 @@
             transform var(--dur-hover) var(--ease);
     }
     /* Loading without an icon: the label keeps its place and is not painted; the spinner
-       is drawn over it in the colour the label had ({@see Button}). */
+       is drawn over it in the label's colour ({@see Button}).
+
+       The text FILL goes, not `color`: `.btn` transitions `color`, so a label hidden with
+       `color: transparent` faded back in over 150ms when the work finished and was under
+       4.5:1 for most of it (3.99:1 measured on "Add domain"). The fill is not in that
+       transition, so the label is either there or not, and `color` stays what the
+       spinner inherits. */
     .btn-busy {
         position: relative;
-        color: transparent !important;
+        -webkit-text-fill-color: transparent;
     }
     .btn-busy > svg {
         opacity: 0;
@@ -577,7 +583,6 @@
         position: absolute;
         inset: 0;
         margin: auto;
-        color: var(--btn-fg, var(--foreground));
     }
     .btn:disabled {
         opacity: 0.5;
@@ -591,7 +596,6 @@
     .btn-primary {
         background: var(--primary);
         color: var(--primary-foreground);
-        --btn-fg: var(--primary-foreground);
         /* Lit-from-above highlight + a soft accent-tinted lift off the page. */
         box-shadow:
             inset 0 1px 0 color-mix(in oklch, #fff 22%, transparent),
@@ -611,7 +615,6 @@
     .btn-ghost {
         background: var(--card);
         color: var(--foreground);
-        --btn-fg: var(--foreground);
         /* --control-border, not --border: the ghost button's only visual boundary IS
            this stroke, and --border is 1.73:1 on --card in both themes. 3.61:1 light /
            3.43:1 dark. */
@@ -630,7 +633,6 @@
            text, needing 4.5:1. --accent-strong is 5.41:1 / 7.30:1 (it IS --accent in
            light, so light is unchanged). */
         color: var(--accent-strong);
-        --btn-fg: var(--accent-strong);
         /* 80%, not 30%: the fill is an 8–18% wash that is ~1.1:1 against the card, so
            this stroke is the only thing that identifies the control. 30% measured
            1.59:1 light / 1.56:1 dark against --card, under SC 1.4.11's 3:1. 80% is
@@ -652,7 +654,6 @@
            something. Both themes define the token as the readable end of the ramp — darker
            in light, lighter in dark — so this raises contrast in both. */
         color: var(--destructive-strong);
-        --btn-fg: var(--destructive-strong);
         /* Same reason as .btn-secondary: transparent fill, so the stroke is the whole
            boundary. 40% was 1.89:1 / 1.85:1 on --card; 80% is 3.65:1 / 3.78:1. */
         border-color: color-mix(in oklch, var(--destructive) 80%, transparent);
