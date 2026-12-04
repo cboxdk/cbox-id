@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platform\OAuth;
 
+use Cbox\Id\OAuthServer\Contracts\OrganizationSwitchingRefreshTokens;
 use Cbox\Id\OAuthServer\Contracts\RefreshTokens;
 use Cbox\Id\OAuthServer\Exceptions\InvalidGrant;
 use Cbox\Id\OAuthServer\Models\AccessToken;
@@ -32,8 +33,11 @@ use Illuminate\Database\Eloquent\Builder;
  * 2. A refresh for a closed organization was rotated before the issuer refused it, so the
  *    client lost the refresh token it would need once the organization is reactivated.
  *    Asked here, before the inner store consumes anything.
+ *
+ * It forwards the framework's organization switch too: a decorator that did not would turn
+ * the switch off without a word, and discovery would stop advertising it.
  */
-final readonly class WithdrawingRefreshTokens implements RefreshTokens
+final readonly class WithdrawingRefreshTokens implements OrganizationSwitchingRefreshTokens
 {
     public function __construct(private RefreshTokens $inner) {}
 
@@ -44,6 +48,23 @@ final readonly class WithdrawingRefreshTokens implements RefreshTokens
 
     public function rotate(string $clientId, string $rawToken, ?string $presentedJkt = null, ?string $resource = null): RefreshGrant
     {
+        $this->refuseClosed($rawToken);
+
+        return $this->inner->rotate($clientId, $rawToken, $presentedJkt, $resource);
+    }
+
+    public function rotateIntoOrganization(string $clientId, string $rawToken, string $organizationId, ?string $presentedJkt = null, ?string $resource = null): RefreshGrant
+    {
+        // A token for a closed organization does not switch its way out either. The target's
+        // own standing, membership and SSO mandate are the framework's to refuse.
+        $this->refuseClosed($rawToken);
+        assert($this->inner instanceof OrganizationSwitchingRefreshTokens);
+
+        return $this->inner->rotateIntoOrganization($clientId, $rawToken, $organizationId, $presentedJkt, $resource);
+    }
+
+    private function refuseClosed(string $rawToken): void
+    {
         $organizationId = RefreshToken::query()->where('token_hash', hash('sha256', $rawToken))->value('organization_id');
 
         if (is_string($organizationId) && OrganizationStanding::isClosed($organizationId)) {
@@ -51,8 +72,6 @@ final readonly class WithdrawingRefreshTokens implements RefreshTokens
             // organization is not announced to whoever holds the token.
             throw InvalidGrant::make('refresh token invalid, expired or revoked');
         }
-
-        return $this->inner->rotate($clientId, $rawToken, $presentedJkt, $resource);
     }
 
     public function revoke(string $rawToken, ?string $clientId = null): void
