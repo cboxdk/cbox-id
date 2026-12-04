@@ -8,6 +8,10 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ## [Unreleased]
 
+### Fixed
+
+- A resource server granted in `CBOX_ID_INTROSPECTION_RESOURCE_SERVERS` can introspect the API tokens of an OIDC client. Those tokens carry `aud = [resource, issuer]`, and introspection answered inactive for them (Cbox Sites iOS got 401 from `api.cboxsites.com`). Comes with `laravel-id` 2.10.2 (cboxdk/laravel-id#53); no migration.
+
 ### Added
 
 - **`cbox_commerce` service connections.** Cbox Commerce can be a provider like Assets: audience `https://api.cboxcommerce.com`, fifteen Commerce scopes, never `organization:admin`. Set `CBOX_COMMERCE_SERVICE_CLIENT_ID`. `ServiceConnectionsTest`.
