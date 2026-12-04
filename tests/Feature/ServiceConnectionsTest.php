@@ -665,3 +665,80 @@ it('enqueues service_connection.revoked to subscribed webhooks at revocation, wi
         ->and($delivery->payload['revoked_at'])->toBeString();
     Queue::assertPushed(DeliverWebhook::class, 1);
 });
+
+describe('least-privilege connections', function (): void {
+    beforeEach(function (): void {
+        config(['service-connections.services.cbox_commerce.client_id' => 'commerce-provider']);
+        $this->commerceUrl = '/api/v1/service-connections/cbox_commerce';
+        $this->leased = fn (string $id): Introspection => $this->realIntrospector->introspect(
+            $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
+    });
+
+    it('grants, leases and inspects exactly the requested subset of the catalog scopes', function (): void {
+        $id = $this->withToken('admin')->postJson($this->commerceUrl, ['scopes' => ['catalog:read', 'organization:read']])->assertOk()
+            ->assertJsonPath('scopes', ['organization:read', 'catalog:read'])->json('id');
+        $connection = ServiceConnection::query()->findOrFail($id);
+        expect($connection->scopes)->toBe(['organization:read', 'catalog:read'])
+            ->and(Client::query()->where('client_id', $connection->service_client_id)->sole()->scopes)->toBe(['organization:read', 'catalog:read']);
+        $token = ($this->leased)($id);
+        expect($token->claims['org'])->toBe($this->organization->id)
+            ->and($token->claims['aud'])->toBe('https://api.cboxcommerce.com')
+            ->and($token->scopes)->toEqualCanonicalizing(['organization:read', 'catalog:read']);
+        config(['service-connections.services.cbox_commerce.client_id' => 'billing-provider']);
+        $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()
+            ->assertJsonPath('active', true)->assertJsonPath('scopes', ['organization:read', 'catalog:read']);
+    });
+
+    it('refuses an empty, unknown, malformed or duplicated scope request without creating a grant', function (mixed $scopes): void {
+        $this->withToken('admin')->postJson($this->commerceUrl, ['scopes' => $scopes])->assertUnprocessable();
+        expect(ServiceConnection::query()->count())->toBe(0)
+            ->and(Client::query()->where('name', 'Service connection: cbox_commerce')->count())->toBe(0);
+    })->with([
+        'empty' => [[]],
+        'outside the catalog' => [['catalog:read', 'organization:admin']],
+        'another service' => [['billing:usage:read']],
+        'not a list' => [['a' => 'catalog:read']],
+        'not strings' => [[['catalog:read']]],
+        'duplicated' => [['catalog:read', 'catalog:read']],
+        'null' => [null],
+        'a string' => ['catalog:read'],
+    ])->group('security');
+
+    it('still requires an organization administrator for a subset', function (): void {
+        $this->withToken('member')->postJson($this->commerceUrl, ['scopes' => ['catalog:read']])->assertForbidden();
+        expect(ServiceConnection::query()->count())->toBe(0);
+    });
+
+    it('reuses an active grant for the same set or no set, refuses another set with 409, and narrows only after revocation', function (): void {
+        $id = $this->withToken('admin')->postJson($this->commerceUrl, ['scopes' => ['catalog:read', 'organization:read']])->assertOk()->json('id');
+        $client = ServiceConnection::query()->findOrFail($id)->service_client_id;
+        $this->withToken('admin')->postJson($this->commerceUrl, ['scopes' => ['organization:read', 'catalog:read']])->assertOk()->assertJsonPath('id', $id);
+        $this->withToken('admin')->postJson($this->commerceUrl)->assertOk()->assertJsonPath('id', $id)->assertJsonPath('scopes', ['organization:read', 'catalog:read']);
+        $this->withToken('admin')->postJson($this->commerceUrl, ['scopes' => ['catalog:read']])->assertStatus(409);
+        $this->withToken('admin')->postJson($this->commerceUrl, ['scopes' => ['organization:read', 'catalog:read', 'catalog:write']])->assertStatus(409);
+        expect(ServiceConnection::query()->findOrFail($id)->scopes)->toBe(['organization:read', 'catalog:read'])
+            ->and(ServiceConnection::query()->findOrFail($id)->service_client_id)->toBe($client);
+
+        $this->withToken('admin')->deleteJson('/api/v1/service-connections/'.$id)->assertOk();
+        $this->withToken('admin')->postJson($this->commerceUrl, ['scopes' => ['catalog:read']])->assertOk()->assertJsonPath('id', $id)->assertJsonPath('scopes', ['catalog:read']);
+        $connection = ServiceConnection::query()->findOrFail($id);
+        expect($connection->service_client_id)->not->toBe($client)
+            ->and(Client::query()->where('client_id', $connection->service_client_id)->sole()->scopes)->toBe(['catalog:read'])
+            ->and(($this->leased)($id)->scopes)->toBe(['catalog:read']);
+    });
+
+    it('keeps leasing a subset when the catalog drops another scope, and stops when it drops a granted scope or changes audience', function (): void {
+        $id = $this->withToken('admin')->postJson($this->commerceUrl, ['scopes' => ['organization:read', 'catalog:read']])->assertOk()->json('id');
+        $catalog = config('service-connections.services.cbox_commerce.scopes');
+        config(['service-connections.services.cbox_commerce.scopes' => array_values(array_diff($catalog, ['catalog:write']))]);
+        expect(($this->leased)($id)->scopes)->toEqualCanonicalizing(['organization:read', 'catalog:read']);
+
+        config(['service-connections.services.cbox_commerce.scopes' => array_values(array_diff($catalog, ['catalog:read']))]);
+        $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertForbidden();
+        $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/status')->assertOk()->assertJsonPath('active', false);
+
+        config(['service-connections.services.cbox_commerce.scopes' => $catalog, 'service-connections.services.cbox_commerce.audience' => 'https://other.cboxcommerce.com']);
+        $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertForbidden();
+        $this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/status')->assertOk()->assertJsonPath('active', false);
+    })->group('security');
+});

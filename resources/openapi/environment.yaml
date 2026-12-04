@@ -17076,7 +17076,7 @@ paths:
     post:
       operationId: connectOrganizationService
       summary: 'Grant a trusted application access to the selected service'
-      description: "An organization administrator authorizes cbox_billing or cbox_telemetry. Repeating the request returns the organization's existing active grant."
+      description: 'An organization administrator authorizes a catalog service, with every catalog scope or, given a JSON scopes list, exactly that non-empty subset. Repeating the request returns the existing active grant unless it names a different scope set, which answers 409.'
       security:
         -
           ServiceConnectionAdmin: []

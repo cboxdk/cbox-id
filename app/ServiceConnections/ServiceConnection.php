@@ -38,6 +38,17 @@ class ServiceConnection extends Model implements EnvironmentOwned
         return self::query()->where('service_client_id', $clientId)->exists();
     }
 
+    /**
+     * Whether the service's catalog entry still covers this grant: the same audience and
+     * every granted scope still offered. A grant may hold a subset of the catalog scopes.
+     */
+    public function coveredBy(mixed $definition): bool
+    {
+        return is_array($definition) && ($definition['audience'] ?? null) === $this->audience
+            && is_array($definition['scopes'] ?? null) && $this->scopes !== []
+            && array_diff($this->scopes, array_filter($definition['scopes'], is_string(...))) === [];
+    }
+
     protected function casts(): array
     {
         return ['scopes' => 'array', 'revoked_at' => 'datetime'];
