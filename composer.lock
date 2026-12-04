@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0afb4b199ad2204edca332caceebb697",
+    "content-hash": "c71277136448f8c1be1f080959d9dff7",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -915,16 +915,16 @@
         },
         {
             "name": "cboxdk/laravel-id",
-            "version": "dev-feat/refresh-organization-switch",
+            "version": "v2.11.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cboxdk/laravel-id.git",
-                "reference": "01da92194e900e49c0bee19cd754793841ebef44"
+                "reference": "a44fd34f5c5108196f33c3c0d6a4eb9b969d65b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cboxdk/laravel-id/zipball/01da92194e900e49c0bee19cd754793841ebef44",
-                "reference": "01da92194e900e49c0bee19cd754793841ebef44",
+                "url": "https://api.github.com/repos/cboxdk/laravel-id/zipball/a44fd34f5c5108196f33c3c0d6a4eb9b969d65b0",
+                "reference": "a44fd34f5c5108196f33c3c0d6a4eb9b969d65b0",
                 "shasum": ""
             },
             "require": {
@@ -987,10 +987,10 @@
             ],
             "support": {
                 "issues": "https://github.com/cboxdk/laravel-id/issues",
-                "source": "https://github.com/cboxdk/laravel-id/tree/feat/refresh-organization-switch"
+                "source": "https://github.com/cboxdk/laravel-id/tree/v2.11.0"
             },
-            "time": "2026-12-04T18:58:19+00:00",
-            "published-time": "2026-12-04T18:58:26+00:00"
+            "time": "2026-12-04T19:49:55+00:00",
+            "published-time": "2026-12-04T19:50:14+00:00"
         },
         {
             "name": "cboxdk/laravel-postal",
@@ -15836,17 +15836,9 @@
             "time": "2026-11-15T13:41:13+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "cboxdk/laravel-id",
-            "version": "dev-feat/refresh-organization-switch",
-            "alias": "2.11.0",
-            "alias_normalized": "2.11.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "cboxdk/laravel-id": 20,
         "cboxdk/laravel-signals-client": 20
     },
     "prefer-stable": true,
