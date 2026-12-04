@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Http\Middleware\AuthenticateOperator;
 use App\Platform\Console\EnvironmentConsolePath;
 use App\Platform\Impersonation;
+use App\Platform\IntendedUrl;
 use App\Platform\NativeProduct\NativeProductMembers;
+use Cbox\Id\Identity\Contracts\Mfa;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Kernel\Audit\ValueObjects\AuditActor;
 use Cbox\Id\Organization\Contracts\Memberships;
@@ -13,6 +15,7 @@ use Cbox\Id\Organization\Enums\EnvironmentStatus;
 use Cbox\Id\Organization\Enums\EnvironmentType;
 use Cbox\Id\Organization\Enums\MembershipRole;
 use Cbox\Id\Organization\Models\Environment;
+use Cbox\Id\Platform\Contracts\PlatformOperators;
 use Cbox\Id\Platform\PlatformRoot;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
@@ -182,6 +185,49 @@ it('sends a signed-out visitor to the root\'s sign-in, and answers nothing on an
         $this->get('https://'.$host.'/platform/workspaces')->assertNotFound();
     }
 })->group('security');
+
+it('sends a moment as a moment, for the page to write in the reader\'s own format', function (): void {
+    $world = rootPlatformWorld();
+
+    // "Fri, Dec 4, 2026 7:24 PM" was written here, on the server: English, a 12-hour
+    // clock and the server's time zone, for every reader.
+    $list = $this->get('https://cboxid.com/admin/organizations')->assertOk()->inertiaProps('customers');
+    $row = collect($list)->firstWhere('id', $world['organization']->id);
+    $detail = $this->get('https://cboxid.com/admin/organizations/'.$world['organization']->id)->assertOk()->inertiaProps('customer');
+
+    expect($row['createdAt'])->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/')
+        ->and($detail['createdAt'])->toBe($row['createdAt']);
+});
+
+it('remembers the platform page a signed-out operator opened, so the sign-in ends on it', function (): void {
+    platformRootEnvironment();
+    installedDeployment();
+
+    // A runbook's link, followed signed out. The sign-in that comes next reads this
+    // ({@see IntendedUrl::pullForSubject()} follows `/admin` on the root's own host).
+    $this->get('https://cboxid.com/admin/operators?search=ada')->assertRedirect(route('login'));
+
+    expect(session(IntendedUrl::KEY))->toBe('https://cboxid.com/admin/operators?search=ada');
+});
+
+it('draws the passkey screen in the platform console for an operator who also belongs to an organization', function (): void {
+    // The owner of an organization on the install, made an operator the way the command
+    // does it. Drawn in the organization console, this screen asked for links into an
+    // organization its address does not name, and answered with an error page.
+    $account = provisionAccount('owner@acme.example');
+    $operator = app(PlatformOperators::class)->create('owner@acme.example', 'a-strong-operator-pass', 'Owner');
+    $operator->forceFill(['subject_id' => $account['subjectId']])->save();
+    app(PlatformRoot::class)->run(function () use ($account): void {
+        $enrollment = app(Mfa::class)->enrollTotp($account['subjectId'], 'owner@acme.example');
+        confirmTotpForTest($account['subjectId'], $enrollment->secret);
+    });
+    signInAsSubject($account['subjectId'], ['pwd', 'otp']);
+
+    $response = $this->get('https://cboxid.com/admin/confirm')->assertOk();
+
+    expect(consoleRail($response)['section'])->toBe('Platform')
+        ->and(consoleRail($response)['activeArea'])->toBe('platform');
+});
 
 it('runs a support session from the organization tree end to end, on the root host', function (): void {
     rootPlatformWorld();

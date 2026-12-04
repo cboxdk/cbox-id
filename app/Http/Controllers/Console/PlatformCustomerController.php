@@ -354,7 +354,7 @@ final readonly class PlatformCustomerController extends ConsoleController
                 'status' => $membership->status->value,
                 'active' => $membership->status === MembershipStatus::Active,
                 'allEnvironments' => $membership->getAttribute('all_environments') === true,
-                'lastLogin' => $lastLogin instanceof CarbonInterface ? $lastLogin->toDayDateTimeString() : null,
+                'lastLogin' => $lastLogin instanceof CarbonInterface ? $lastLogin->toIso8601String() : null,
             ];
         }, $memberships);
 
@@ -451,7 +451,7 @@ final readonly class PlatformCustomerController extends ConsoleController
     {
         $createdAt = $organization->getAttribute('created_at');
 
-        return $createdAt instanceof CarbonInterface ? $createdAt->toDayDateTimeString() : null;
+        return $createdAt instanceof CarbonInterface ? $createdAt->toIso8601String() : null;
     }
 
     /**

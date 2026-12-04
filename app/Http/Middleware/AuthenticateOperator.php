@@ -57,9 +57,15 @@ final class AuthenticateOperator
     {
         if (! $this->scope->signedIn()) {
             // Login-host mode: the console's door is the login host.
+            //
+            // `guest()`, so the page they opened is where the sign-in ends
+            // ({@see \App\Platform\IntendedUrl::pullForSubject()} honours `/admin` on this
+            // host). A plain redirect dropped it: an operator who followed a runbook's link
+            // to an organization signed out, signed in, and stood on their own
+            // organization's overview with the link to find again.
             return ($door = app(ConsoleSignIn::class))->active($request)
                 ? $door->refuse($request)
-                : redirect()->route('login');
+                : redirect()->guest(route('login'));
         }
 
         abort_unless($this->scope->isPlatformOperator(), 404);

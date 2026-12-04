@@ -299,10 +299,22 @@ final readonly class ShellPayload
      */
     private function onPlatformAdmin(): bool
     {
-        return $this->request->routeIs('platform.*')
+        return $this->onPlatformPage()
             && $this->planes->isMultiTenant()
             && $this->planes->isPlatformRootHost($this->request->getHost())
             && $this->scope->isPlatformOperator();
+    }
+
+    /**
+     * A page of platform admin: the area's own pages, and the passkey screen that stands in
+     * front of them (`/admin/confirm`). That screen is drawn in the same console as the page
+     * it guards. Left to the organization console it asked for links into an organization
+     * the address does not name, and an operator who also belongs to one got an error page
+     * where the passkey prompt should be.
+     */
+    private function onPlatformPage(): bool
+    {
+        return $this->request->routeIs('platform.*', 'operator.sudo');
     }
 
     /**
@@ -446,7 +458,7 @@ final readonly class ShellPayload
 
         $areas = $this->withWaitingApprovals($this->markActive(
             [...$platform, ...$environmentAreas],
-            fallbackKey: $this->request->routeIs('platform.*') ? ($platform[0]->key ?? null) : ($environmentAreas[0]->key ?? null),
+            fallbackKey: $this->onPlatformPage() ? ($platform[0]->key ?? null) : ($environmentAreas[0]->key ?? null),
         ), $subjectId, $environmentId);
         $active = $this->activeArea($areas);
 

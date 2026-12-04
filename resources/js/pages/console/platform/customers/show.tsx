@@ -1,4 +1,5 @@
 import type { Translator } from '@/i18n';
+import { absoluteTime } from '@/lib/time';
 import { useTranslator as useConsoleTranslator } from '@/i18n';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
@@ -8,6 +9,7 @@ import {
     Button,
     Dialog,
     EmptyState,
+    Icon,
     Kv,
     KvList,
     PageHeader,
@@ -86,6 +88,7 @@ export default function Customer({
     toggleHref,
 }: Props) {
     const { t: consoleShortText } = useConsoleTranslator();
+    const { locale: consoleLocale } = useConsoleTranslator();
     const { choice: consoleChoice } = useConsoleTranslator();
     function plural(count: number, noun: 'member' | 'project' | 'environment'): string {
         const keys = {
@@ -115,11 +118,11 @@ export default function Customer({
             <div className="mb-5">
                 <Link
                     href={indexHref}
-                    className="inline-flex items-center gap-1 text-sm"
+                    className="tap-line inline-flex items-center gap-1 text-sm"
                     style={{ color: 'var(--muted)' }}
                 >
                     {consoleRich('console._part1_back_to_organizations_9fbdab0c', {
-                        part1: <span aria-hidden="true">{consoleT('console._larr_848fc0e7')}</span>,
+                        part1: <Icon name="arrow-left" className="w-4 h-4 shrink-0" />,
                     })}
                 </Link>
             </div>
@@ -166,7 +169,9 @@ export default function Customer({
                         {environmentTotal}
                     </Kv>
                     {customer.createdAt !== null && (
-                        <Kv label={consoleT('console.created_d70b9e24')}>{customer.createdAt}</Kv>
+                        <Kv label={consoleT('console.created_d70b9e24')}>
+                            {absoluteTime(customer.createdAt, consoleLocale)}
+                        </Kv>
                     )}
                 </KvList>
             </Panel>
@@ -239,8 +244,9 @@ export default function Customer({
                                             className="whitespace-nowrap text-xs"
                                             style={{ color: 'var(--faint)' }}
                                         >
-                                            {member.lastLogin ??
-                                                consoleShortText('console.never_6300ef80')}
+                                            {member.lastLogin === null
+                                                ? consoleShortText('console.never_6300ef80')
+                                                : absoluteTime(member.lastLogin, consoleLocale)}
                                         </Td>
                                     </tr>
                                 ))}

@@ -1,4 +1,5 @@
 import { useTranslator as useFormatTranslator } from '@/i18n';
+import { absoluteTime } from '@/lib/time';
 import { useTranslator as useConsoleTranslator } from '@/i18n';
 import { Link, router, useForm } from '@inertiajs/react';
 import { Fragment, useState } from 'react';
@@ -7,6 +8,7 @@ import type { PageProps } from '@/types';
 import {
     Button,
     Dialog,
+    Icon,
     Input,
     Kv,
     KvList,
@@ -117,11 +119,11 @@ export default function Organization({
             <div className="mb-5">
                 <Link
                     href={indexHref}
-                    className="inline-flex items-center gap-1 text-sm"
+                    className="tap-line inline-flex items-center gap-1 text-sm"
                     style={{ color: 'var(--muted)' }}
                 >
                     {consoleRich('console._part1_back_to_the_organization_tree_1514fa96', {
-                        part1: <span aria-hidden="true">{consoleT('console._larr_848fc0e7')}</span>,
+                        part1: <Icon name="arrow-left" className="w-4 h-4 shrink-0" />,
                     })}
                 </Link>
             </div>
@@ -194,7 +196,7 @@ export default function Organization({
                     </Kv>
                     {organization.createdAt !== null && (
                         <Kv label={consoleT('console.created_d70b9e24')}>
-                            {organization.createdAt}
+                            {absoluteTime(organization.createdAt, consoleLocale)}
                         </Kv>
                     )}
                 </KvList>
@@ -484,7 +486,9 @@ export default function Organization({
                                             className="whitespace-nowrap text-xs"
                                             style={{ color: 'var(--faint)' }}
                                         >
-                                            {event.recordedAt ?? '—'}
+                                            {event.recordedAt === null
+                                                ? '—'
+                                                : absoluteTime(event.recordedAt, consoleLocale)}
                                         </Td>
                                     </tr>
                                 ))}

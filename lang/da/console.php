@@ -31,7 +31,6 @@ return [
     '_groups_part1_39d243e0' => '{
   "groups": [":part1"]
 }',
-    '_larr_848fc0e7' => '&larr;',
     '_last_refresh_failed_part1_5c8d4687' => ' · seneste fornyelse mislykkedes: :part1',
     '_not_accepted_by_this_environment_s_sms_policy_1790f4c2' => ' (ikke tilladt af miljøets sms-politik)',
     '_not_yet_confirmed_4bae5cf3' => ' (endnu ikke bekræftet)',
@@ -4817,6 +4816,9 @@ https://staging.example.com',
     'operator_attempt_expired' => 'Forsøget er udløbet. Prøv igen.',
     'operator_standing_no_passkey' => 'Platformadministration kræver en adgangsnøgle eller sikkerhedsnøgle, og din konto har ingen. Tilføj en under Min konto → Sikkerhed, og kom så tilbage. Hvis du slet ikke kan logge ind, så bed en med shell-adgang om at køre: :command',
     'operator_standing_needs_passkey' => 'Platformadministration kræver en adgangsnøgle eller sikkerhedsnøgle. Bekræft med din for at fortsætte.',
+    'mandate_two_step_organization' => 'Din organisation kræver totrinsbekræftelse. Sæt den op for at fortsætte.',
+    'mandate_two_step_platform' => 'Platformadministration kræver totrinsbekræftelse. Sæt den op for at fortsætte.',
+    'mandate_passkey_platform' => 'Platformadministration kræver en adgangsnøgle eller sikkerhedsnøgle. Tilføj en her for at fortsætte.',
     'operator_standing_expired' => 'Din bekræftelse med adgangsnøgle til platformadministration er udløbet. Bekræft med din adgangsnøgle igen.',
     'operator_standing_idle' => 'Platformadministration har været inaktiv et stykke tid. Bekræft med din adgangsnøgle for at fortsætte.',
     'operator_standing_unverifiable' => 'Platformadministration kræver en adgangsnøgle med brugerverifikation, og den er slået fra i denne installation (cbox-id.webauthn.user_verification). Slå den til, eller slå cbox-id.operators.phishing_resistant fra.',
