@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Платформу ідентичності створено. Перегляньте й підтвердьте її тариф.',
     'environment_frame_note' => 'Ви керуєте людьми, які входять у :platform — ваш продукт. Вашої власної команди тут немає.',
     'environment_frame_back' => 'Назад до :organization',
+    'theme_colour_background' => 'Тло',
+    'theme_colour_foreground' => 'Передній план',
+    'theme_colour_muted' => 'Приглушений',
 ];

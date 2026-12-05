@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Identitásplatform létrehozva. Tekintse át és erősítse meg a csomagját.',
     'environment_frame_note' => 'Azokat a személyeket kezeli, akik a(z) :platform termékébe jelentkeznek be. A saját csapata nincs itt.',
     'environment_frame_back' => 'Vissza ide: :organization',
+    'theme_colour_background' => 'Háttér',
+    'theme_colour_foreground' => 'Előtér',
+    'theme_colour_muted' => 'Tompított',
 ];

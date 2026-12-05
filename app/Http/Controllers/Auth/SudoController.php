@@ -71,6 +71,7 @@ final readonly class SudoController extends PageController
              */
             'reason' => StepUpReason::pending('sudo'),
             'plane' => 'organization',
+            'confirmUrl' => StepUpPlane::Organization->confirmUrl(),
         ]);
     }
 
@@ -117,6 +118,13 @@ final readonly class SudoController extends PageController
         return $this->page('auth/sudo', __('console.confirm_it_s_you_6176eec2'), [
             'reason' => StepUpReason::pending('environment.sudo'),
             'plane' => 'environment',
+            /*
+             * WHERE THE FORM POSTS, SAID BY THE SERVER. The environment console lives under
+             * a path that names the environment (`/orgs/…/environments/…`), and the page's
+             * generated route helper does not know it: it posted the password to the literal
+             * `/$path/sudo` and the person was answered "Page not found".
+             */
+            'confirmUrl' => StepUpPlane::Environment->confirmUrl(),
         ]);
     }
 

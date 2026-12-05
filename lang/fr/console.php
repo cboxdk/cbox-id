@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Plateforme d’identité créée. Vérifiez et confirmez son forfait.',
     'environment_frame_note' => 'Vous gérez les personnes qui se connectent à :platform, votre produit. Votre propre équipe n’est pas ici.',
     'environment_frame_back' => 'Retour à :organization',
+    'theme_colour_background' => 'Arrière-plan',
+    'theme_colour_foreground' => 'Premier plan',
+    'theme_colour_muted' => 'Atténué',
 ];

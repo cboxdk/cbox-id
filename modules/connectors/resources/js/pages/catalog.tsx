@@ -212,13 +212,14 @@ function ConnectorCard({ type }: { type: ConnectorType }) {
             </p>
 
             {type.options.length > 0 && (
-                <div className="relative z-10 mt-3">
+                // z-20: on a phone a pill takes a tap 4px past its edge, over the foot below.
+                <div className="relative z-20 mt-3">
                     <p className="sr-only">
                         {tc('console.set_up_f0ed49ff')}
                         {type.name}
                         {tc('console.with_6a413b57')}
                     </p>
-                    <ul className="flex flex-wrap gap-1.5">
+                    <ul className="cbx-connector-options flex flex-wrap gap-1.5">
                         {type.options.map((option) => (
                             <li key={option.key}>
                                 <Link href={option.href} className="cbx-connector-option">
@@ -277,7 +278,7 @@ function ConnectorCard({ type }: { type: ConnectorType }) {
                         href={type.docsHref}
                         target="_blank"
                         rel="noreferrer"
-                        className="ml-auto inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
+                        className="tap-line ml-auto inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
                         style={{ color: 'var(--muted-foreground)' }}
                     >
                         {tc('console.guide_8dd65d09')}

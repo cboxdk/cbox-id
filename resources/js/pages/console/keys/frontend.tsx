@@ -257,7 +257,7 @@ function KeyCard({ entry, onRevoke }: { entry: KeyRow; onRevoke: () => void }) {
                         key exists to avoid.
                     */}
                     <div className="mt-1 flex items-center gap-2">
-                        <code className="flex-1 min-w-0 truncate mono text-sm select-all">
+                        <code className="flex-1 min-w-0 break-all mono text-sm select-all">
                             {entry.key}
                         </code>
                         <CopyButton value={entry.key} />

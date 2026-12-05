@@ -40,54 +40,59 @@ export default function PipesIndex({ help, providers }: Props) {
                 )}
             />
 
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {providers.map((provider) => (
-                    <li
-                        key={provider.key}
-                        className="rounded-xl border p-4"
-                        style={{ borderColor: 'var(--border)' }}
-                    >
-                        <div className="flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2.5">
-                                <ProviderMark provider={provider.key} size={22} />
-                                <span className="font-medium">{provider.name}</span>
+            <div className="@container mt-6">
+                <ul className="grid gap-3 @lg:grid-cols-2 @3xl:grid-cols-3">
+                    {providers.map((provider) => (
+                        <li
+                            key={provider.key}
+                            className="rounded-xl border p-4"
+                            style={{ borderColor: 'var(--border)' }}
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                                <div className="flex items-center gap-2.5">
+                                    <ProviderMark provider={provider.key} size={22} />
+                                    <span className="font-medium">{provider.name}</span>
+                                </div>
+                                {provider.configured ? (
+                                    <Pill tone={provider.enabled ? 'success' : 'neutral'}>
+                                        {provider.enabled
+                                            ? consoleText('console.enabled_92c1cdfd')
+                                            : consoleText('console.disabled_75081b59')}
+                                    </Pill>
+                                ) : (
+                                    <Pill>{consoleT('console.not_set_up_94b768af')}</Pill>
+                                )}
                             </div>
-                            {provider.configured ? (
-                                <Pill tone={provider.enabled ? 'success' : 'neutral'}>
-                                    {provider.enabled
-                                        ? consoleText('console.enabled_92c1cdfd')
-                                        : consoleText('console.disabled_75081b59')}
-                                </Pill>
-                            ) : (
-                                <Pill>{consoleT('console.not_set_up_94b768af')}</Pill>
-                            )}
-                        </div>
-                        <p className="mt-2 text-sm" style={{ color: 'var(--muted-foreground)' }}>
-                            {provider.configured
-                                ? consoleFinalText('console.pipes_connection_summary', {
-                                      accounts: provider.connections,
-                                      apps: provider.grants,
-                                  })
-                                : consoleText(
-                                      'console.people_cannot_connect_this_provider_yet_a24e2212',
-                                  )}
-                        </p>
-                        <div className="mt-3">
-                            <Button
-                                asChild
-                                size="sm"
-                                variant={provider.configured ? undefined : 'primary'}
+                            <p
+                                className="mt-2 text-sm"
+                                style={{ color: 'var(--muted-foreground)' }}
                             >
-                                <Link href={provider.href}>
-                                    {provider.configured
-                                        ? consoleText('console.manage_5a234448')
-                                        : consoleText('console.set_up_4da10f1f')}
-                                </Link>
-                            </Button>
-                        </div>
-                    </li>
-                ))}
-            </ul>
+                                {provider.configured
+                                    ? consoleFinalText('console.pipes_connection_summary', {
+                                          accounts: provider.connections,
+                                          apps: provider.grants,
+                                      })
+                                    : consoleText(
+                                          'console.people_cannot_connect_this_provider_yet_a24e2212',
+                                      )}
+                            </p>
+                            <div className="mt-3">
+                                <Button
+                                    asChild
+                                    size="sm"
+                                    variant={provider.configured ? undefined : 'primary'}
+                                >
+                                    <Link href={provider.href}>
+                                        {provider.configured
+                                            ? consoleText('console.manage_5a234448')
+                                            : consoleText('console.set_up_4da10f1f')}
+                                    </Link>
+                                </Button>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </div>
         </>
     );
 }

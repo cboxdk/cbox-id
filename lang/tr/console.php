@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Kimlik platformu oluşturuldu. Planını inceleyip onaylayın.',
     'environment_frame_note' => 'Ürününüz olan :platform için giriş yapan kişileri yönetiyorsunuz. Kendi ekibiniz burada değil.',
     'environment_frame_back' => ':organization sayfasına dön',
+    'theme_colour_background' => 'Arka plan',
+    'theme_colour_foreground' => 'Ön plan',
+    'theme_colour_muted' => 'Soluk',
 ];

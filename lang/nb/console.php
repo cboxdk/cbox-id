@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Identitetsplattformen er opprettet. Se gjennom og bekreft abonnementet.',
     'environment_frame_note' => 'Du administrerer personene som logger inn i :platform, produktet ditt. Ditt eget team er ikke her.',
     'environment_frame_back' => 'Tilbake til :organization',
+    'theme_colour_background' => 'Bakgrunn',
+    'theme_colour_foreground' => 'Forgrunn',
+    'theme_colour_muted' => 'Dempet',
 ];

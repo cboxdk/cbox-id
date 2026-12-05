@@ -152,7 +152,7 @@ export default function UsersIndex({
                     {consoleRich('console.results_on_page', { count: pagination.count })}
                 </output>
             </div>
-            <div className="mt-4 rounded-xl border border-[var(--border)] overflow-hidden">
+            <div className="cbx-user-list mt-4 rounded-xl border border-[var(--border)] overflow-hidden">
                 {users.length === 0 ? (
                     search !== '' ? (
                         <EmptyState

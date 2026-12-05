@@ -274,7 +274,7 @@ export default function ConnectionsIndex({
                                 >
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="font-medium truncate">
+                                            <span className="font-medium break-words min-w-0">
                                                 {connection.name}
                                             </span>
                                             {organizationFilter !== null &&
@@ -283,7 +283,7 @@ export default function ConnectionsIndex({
                                                 )}
                                         </div>
                                         <p
-                                            className="text-xs truncate mono"
+                                            className="text-xs break-all mono"
                                             style={{ color: 'var(--faint)' }}
                                         >
                                             {connection.id}

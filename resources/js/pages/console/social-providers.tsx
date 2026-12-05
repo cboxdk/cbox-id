@@ -267,7 +267,7 @@ export default function SocialProviders({
                                     ]}
                                 />
                             ) : (
-                                <ul>
+                                <ul className="@container">
                                     {environmentProviders.map((row, index) => (
                                         <ProviderItem
                                             key={row.id}
@@ -288,7 +288,7 @@ export default function SocialProviders({
                                     'console.an_organization_s_own_provider_replaces_the_environment_5a3f34fa',
                                 )}
                             >
-                                <ul>
+                                <ul className="@container">
                                     {organizationProviders.map((row, index) => (
                                         <ProviderItem
                                             key={row.id}
@@ -367,7 +367,7 @@ export default function SocialProviders({
                                         ]}
                                     />
                                 ) : (
-                                    <ul>
+                                    <ul className="@container">
                                         {environmentProviders.map((row, index) => (
                                             <ProviderItem
                                                 key={row.id}
@@ -429,7 +429,7 @@ export default function SocialProviders({
                                     ]}
                                 />
                             ) : (
-                                <ul>
+                                <ul className="@container">
                                     {page.map((row, index) => (
                                         <PageItem
                                             key={row.id}
@@ -452,42 +452,47 @@ export default function SocialProviders({
                             'console.you_need_credentials_from_your_own_account_with_the_pro_6556573b',
                         )}
                     >
-                        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                            {available.map((option) => {
-                                const chosen = template?.key === option.key;
+                        <div className="@container">
+                            <div className="grid gap-2.5 @md:grid-cols-2 @2xl:grid-cols-3">
+                                {available.map((option) => {
+                                    const chosen = template?.key === option.key;
 
-                                return (
-                                    <Link
-                                        key={option.key}
-                                        href={option.href}
-                                        preserveScroll
-                                        aria-current={chosen ? 'true' : undefined}
-                                        aria-label={consoleFinalText('console.add_part1_abe41350', {
-                                            part1: option.name,
-                                        })}
-                                        className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-start transition"
-                                        style={{
-                                            border: `1px solid ${chosen ? 'var(--accent)' : 'var(--border)'}`,
-                                            background: chosen
-                                                ? 'var(--accent-soft)'
-                                                : 'transparent',
-                                        }}
-                                    >
-                                        <ProviderMark provider={option.key} size={20} />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block font-medium text-sm truncate">
-                                                {option.name}
+                                    return (
+                                        <Link
+                                            key={option.key}
+                                            href={option.href}
+                                            preserveScroll
+                                            aria-current={chosen ? 'true' : undefined}
+                                            aria-label={consoleFinalText(
+                                                'console.add_part1_abe41350',
+                                                {
+                                                    part1: option.name,
+                                                },
+                                            )}
+                                            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-start transition"
+                                            style={{
+                                                border: `1px solid ${chosen ? 'var(--accent)' : 'var(--border)'}`,
+                                                background: chosen
+                                                    ? 'var(--accent-soft)'
+                                                    : 'transparent',
+                                            }}
+                                        >
+                                            <ProviderMark provider={option.key} size={20} />
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block font-medium text-sm truncate">
+                                                    {option.name}
+                                                </span>
+                                                <span
+                                                    className="block text-xs truncate"
+                                                    style={{ color: 'var(--muted-foreground)' }}
+                                                >
+                                                    {option.protocol}
+                                                </span>
                                             </span>
-                                            <span
-                                                className="block text-xs truncate"
-                                                style={{ color: 'var(--muted-foreground)' }}
-                                            >
-                                                {option.protocol}
-                                            </span>
-                                        </span>
-                                    </Link>
-                                );
-                            })}
+                                        </Link>
+                                    );
+                                })}
+                            </div>
                         </div>
                     </Panel>
                 )}
@@ -667,7 +672,7 @@ function ProviderItem({
     const { t: consoleT } = useConsoleTranslator();
     return (
         <li
-            className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-start"
+            className="flex flex-col gap-3 py-3.5 @xl:flex-row @xl:items-start"
             style={last ? undefined : { borderBottom: '1px solid var(--border)' }}
         >
             <div className="flex min-w-0 flex-1 gap-3">
@@ -734,7 +739,7 @@ function PageItem({
 
     return (
         <li
-            className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-start"
+            className="flex flex-col gap-3 py-3.5 @xl:flex-row @xl:items-start"
             style={last ? undefined : { borderBottom: '1px solid var(--border)' }}
         >
             <div className="flex min-w-0 flex-1 gap-3">

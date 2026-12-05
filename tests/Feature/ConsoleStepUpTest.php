@@ -378,6 +378,9 @@ it('tells the administrator why the step-up appeared', function (): void {
             fn (AssertableInertia $page) => $page
                 ->component('auth/sudo')
                 ->where('plane', 'environment')
+                // The form posts where the server says: this environment's own address,
+                // never a route the page worked out for itself.
+                ->where('confirmUrl', route('environment.sudo.confirm'))
                 ->where('reason', fn (?string $reason): bool => is_string($reason)
                     && str_contains($reason, 'Registering an app issues a client secret')),
         );

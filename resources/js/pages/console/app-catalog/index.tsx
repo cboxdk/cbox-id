@@ -32,10 +32,12 @@ export default function AppCatalog({
                 title={t('console.catalog_heading')}
                 help={help}
                 description={t('console.catalog_intro')}
+                actions={
+                    <Button asChild variant="primary" className="shrink-0">
+                        <Link href={createHref}>{t('console.catalog_add')}</Link>
+                    </Button>
+                }
             />
-            <Button asChild variant="primary">
-                <Link href={createHref}>{t('console.catalog_add')}</Link>
-            </Button>
             <div className="mt-6 space-y-3">
                 {entries.map((app) => (
                     <Panel key={app.key}>

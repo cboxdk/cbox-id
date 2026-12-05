@@ -5063,4 +5063,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Identitetsplatformen er oprettet. Gennemgå og bekræft dens abonnement.',
     'environment_frame_note' => 'Du administrerer de personer, der logger ind i :platform, dit produkt. Dit eget team er ikke her.',
     'environment_frame_back' => 'Tilbage til :organization',
+    'theme_colour_background' => 'Baggrund',
+    'theme_colour_foreground' => 'Forgrund',
+    'theme_colour_muted' => 'Dæmpet',
 ];

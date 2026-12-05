@@ -317,7 +317,7 @@ export default function DirectoriesIndex({
                         )}
                     >
                         <div className="flex items-center gap-2">
-                            <code className="flex-1 min-w-0 truncate mono text-sm">
+                            <code className="flex-1 min-w-0 break-all mono text-sm">
                                 {scimBaseUrl}
                             </code>
                             <CopyButton value={scimBaseUrl} />

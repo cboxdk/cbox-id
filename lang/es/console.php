@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Plataforma de identidad creada. Revisa y confirma su plan.',
     'environment_frame_note' => 'Estás gestionando a las personas que inician sesión en :platform, tu producto. Tu propio equipo no está aquí.',
     'environment_frame_back' => 'Volver a :organization',
+    'theme_colour_background' => 'Fondo',
+    'theme_colour_foreground' => 'Primer plano',
+    'theme_colour_muted' => 'Atenuado',
 ];

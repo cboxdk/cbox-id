@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Identiteettialusta luotiin. Tarkista ja vahvista sen tilaus.',
     'environment_frame_note' => 'Hallinnoit ihmisiä, jotka kirjautuvat tuotteeseesi :platform. Oma tiimisi ei ole täällä.',
     'environment_frame_back' => 'Takaisin: :organization',
+    'theme_colour_background' => 'Tausta',
+    'theme_colour_foreground' => 'Edusta',
+    'theme_colour_muted' => 'Vaimea',
 ];

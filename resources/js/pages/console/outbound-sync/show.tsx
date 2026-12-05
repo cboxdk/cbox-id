@@ -74,7 +74,7 @@ export default function OutboundSyncDetail({ connection, mayAdminister, indexHre
                     <div>
                         <p className="label">{consoleT('console.scim_base_url_be8fb61f')}</p>
                         <div className="mt-1 flex items-center gap-2">
-                            <code className="flex-1 min-w-0 truncate mono text-sm">
+                            <code className="flex-1 min-w-0 break-all mono text-sm">
                                 {connection.baseUrl}
                             </code>
                             <CopyButton value={connection.baseUrl} />

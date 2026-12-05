@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Platforma tożsamości utworzona. Sprawdź i potwierdź jej plan.',
     'environment_frame_note' => 'Zarządzasz osobami, które logują się do :platform, Twojego produktu. Twojego zespołu tu nie ma.',
     'environment_frame_back' => 'Wróć do :organization',
+    'theme_colour_background' => 'Tło',
+    'theme_colour_foreground' => 'Pierwszy plan',
+    'theme_colour_muted' => 'Stonowany',
 ];

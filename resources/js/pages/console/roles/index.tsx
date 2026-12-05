@@ -501,7 +501,7 @@ function TokenShape({ sample }: { sample: { role: string; permissions: string[] 
 
     return (
         <details className="card mt-8 p-4">
-            <summary className="text-sm font-medium cursor-pointer">
+            <summary className="tap-line text-sm font-medium cursor-pointer">
                 {t('console.what_your_app_receives_20810522')}
             </summary>
 

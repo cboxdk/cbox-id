@@ -140,7 +140,7 @@ export default function Settings({
                         'console.each_organization_s_name_handle_and_details_are_on_its_e422089c',
                     )}
                 >
-                    <Link href={organizationsHref} className="text-sm">
+                    <Link href={organizationsHref} className="tap-line inline-block text-sm">
                         {consoleT('console.go_to_organizations_2afa38a3')}
                     </Link>
                 </Panel>
@@ -264,51 +264,53 @@ export default function Settings({
                     )
                 }
             >
-                <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                        {/*
+                <div className="@container">
+                    <div className="flex flex-col items-start gap-4 @md:flex-row @md:items-center @md:justify-between">
+                        <div className="flex items-center gap-3 min-w-0">
+                            {/*
                             Four swatches rather than one: the theme is a LIGHT and a DARK
                             palette, and a single chip shows half of what somebody is about
                             to ship to their users.
                         */}
-                        <span
-                            className="grid grid-cols-2 grid-rows-2 w-10 h-10 rounded-lg overflow-hidden shrink-0"
-                            style={{ border: '1px solid var(--border)' }}
-                            aria-hidden="true"
-                        >
-                            <span style={{ background: appearance.lightBackground }} />
-                            <span style={{ background: appearance.lightPrimary }} />
-                            <span style={{ background: appearance.darkBackground }} />
-                            <span style={{ background: appearance.darkPrimary }} />
-                        </span>
+                            <span
+                                className="grid grid-cols-2 grid-rows-2 w-10 h-10 rounded-lg overflow-hidden shrink-0"
+                                style={{ border: '1px solid var(--border)' }}
+                                aria-hidden="true"
+                            >
+                                <span style={{ background: appearance.lightBackground }} />
+                                <span style={{ background: appearance.lightPrimary }} />
+                                <span style={{ background: appearance.darkBackground }} />
+                                <span style={{ background: appearance.darkPrimary }} />
+                            </span>
 
-                        <div className="min-w-0">
-                            <p className="text-sm font-medium">
-                                {consoleRich('console._part1_theme_1e426f5c', {
-                                    part1: appearance.preset,
-                                })}
-                            </p>
-                            <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                                {consoleT(
-                                    'console.presets_colours_corners_type_edited_with_a_live_preview_ff61e898',
-                                )}
-                            </p>
+                            <div className="min-w-0">
+                                <p className="text-sm font-medium">
+                                    {consoleRich('console._part1_theme_1e426f5c', {
+                                        part1: appearance.preset,
+                                    })}
+                                </p>
+                                <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                                    {consoleT(
+                                        'console.presets_colours_corners_type_edited_with_a_live_preview_ff61e898',
+                                    )}
+                                </p>
+                            </div>
                         </div>
-                    </div>
 
-                    <Button asChild variant="secondary" className="shrink-0">
-                        <Link href={appearanceHref}>
-                            {consoleRich('console.open_editor_part1_caf3e64a', {
-                                part1: (
-                                    <Icon
-                                        name="chevron"
-                                        className="w-4 h-4"
-                                        style={{ transform: 'rotate(-90deg)' }}
-                                    />
-                                ),
-                            })}
-                        </Link>
-                    </Button>
+                        <Button asChild variant="secondary" className="shrink-0">
+                            <Link href={appearanceHref}>
+                                {consoleRich('console.open_editor_part1_caf3e64a', {
+                                    part1: (
+                                        <Icon
+                                            name="chevron"
+                                            className="w-4 h-4"
+                                            style={{ transform: 'rotate(-90deg)' }}
+                                        />
+                                    ),
+                                })}
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
             </Panel>
 
@@ -344,7 +346,7 @@ export default function Settings({
                                     {label}
                                 </p>
                                 <div className="mt-1 flex items-center gap-2">
-                                    <code className="flex-1 min-w-0 truncate mono text-sm">
+                                    <code className="flex-1 min-w-0 break-all mono text-sm">
                                         {value}
                                     </code>
                                     <CopyButton value={value} />

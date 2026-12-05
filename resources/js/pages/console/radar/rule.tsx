@@ -237,7 +237,7 @@ export default function RadarRuleEditor({
             </div>
 
             <form
-                className="mt-6 grid gap-5 card p-5"
+                className="@container mt-6 grid grid-cols-1 gap-5 card p-5"
                 onSubmit={(event) => {
                     event.preventDefault();
 
@@ -271,7 +271,7 @@ export default function RadarRuleEditor({
                     />
                 </Field>
 
-                <fieldset className="grid gap-3">
+                <fieldset className="grid min-w-0 gap-3">
                     <legend className="text-sm font-semibold">
                         {consoleT('console.when_cf9c7aa2')}
                     </legend>
@@ -284,7 +284,7 @@ export default function RadarRuleEditor({
                         return (
                             <div
                                 key={condition.key}
-                                className="grid gap-2 sm:grid-cols-[1.4fr_1fr_1.4fr_auto] items-end"
+                                className="grid gap-2 @xl:grid-cols-[1.4fr_1fr_1.4fr_auto] items-end"
                             >
                                 <Field
                                     label={

@@ -49,31 +49,38 @@ export default function CreateVaultSecret({ scopeLabel, indexHref, storeHref }: 
                         { part1: scopeLabel },
                     )}
                 >
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label={consoleT('console.name_dcd1d522')} error={form.errors.name}>
-                            <Input
-                                name="name"
-                                placeholder={consoleUiText('console.stripe_live_key_884e00ff')}
-                                value={form.data.name}
-                                onChange={(event) => form.setData('name', event.target.value)}
-                            />
-                        </Field>
+                    <div className="@container">
+                        <div className="grid gap-4 @lg:grid-cols-2">
+                            <Field
+                                label={consoleT('console.name_dcd1d522')}
+                                error={form.errors.name}
+                            >
+                                <Input
+                                    name="name"
+                                    placeholder={consoleUiText('console.stripe_live_key_884e00ff')}
+                                    value={form.data.name}
+                                    onChange={(event) => form.setData('name', event.target.value)}
+                                />
+                            </Field>
 
-                        <Field
-                            label={consoleT('console.provider_472590ae')}
-                            hint={consoleT(
-                                'console.who_issued_it_the_name_you_would_search_for_in_their_da_22a5c245',
-                            )}
-                            error={form.errors.provider}
-                        >
-                            <Input
-                                name="provider"
-                                className="mono"
-                                placeholder={consoleUiText('console.stripe_2bed2032')}
-                                value={form.data.provider}
-                                onChange={(event) => form.setData('provider', event.target.value)}
-                            />
-                        </Field>
+                            <Field
+                                label={consoleT('console.provider_472590ae')}
+                                hint={consoleT(
+                                    'console.who_issued_it_the_name_you_would_search_for_in_their_da_22a5c245',
+                                )}
+                                error={form.errors.provider}
+                            >
+                                <Input
+                                    name="provider"
+                                    className="mono"
+                                    placeholder={consoleUiText('console.stripe_2bed2032')}
+                                    value={form.data.provider}
+                                    onChange={(event) =>
+                                        form.setData('provider', event.target.value)
+                                    }
+                                />
+                            </Field>
+                        </div>
                     </div>
                 </Panel>
 
