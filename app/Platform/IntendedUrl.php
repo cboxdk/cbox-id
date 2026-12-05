@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Platform;
 
 use App\Http\Controllers\EnvironmentConsoleRedirectController;
+use App\Platform\Console\ConsoleScope;
+use App\Platform\Console\OperatorPaths;
+use Cbox\Id\Identity\Contracts\SessionManager;
+use Cbox\Id\Platform\PlatformRoot;
 
 /**
  * The page somebody was trying to reach before they were asked to sign in — and whether
@@ -68,7 +72,44 @@ final class IntendedUrl
             return null;
         }
 
+        // A PAGE OF PLATFORM ADMIN ONLY FOR SOMEBODY WHO RUNS THE DEPLOYMENT. The operator
+        // gate remembers the page a signed-out visitor opened, for the operator it belongs
+        // to. For anybody else that address does not exist, and following it made a sign-in
+        // end on "Page not found" — so the person who just signed in and is known not to be
+        // an operator goes where every other sign-in ends. Dropped here and not answered
+        // differently at the gate: the gate's 404 for a non-operator has no exception.
+        if ($intended !== null && $rootConsole && self::isPlatformAdmin($intended) && self::signedInAsSomebodyElse()) {
+            return null;
+        }
+
         return $intended;
+    }
+
+    private static function isPlatformAdmin(string $intended): bool
+    {
+        $path = parse_url($intended, PHP_URL_PATH);
+
+        return is_string($path) && OperatorPaths::owns($path);
+    }
+
+    /**
+     * Whether this browser is signed in as somebody who is not a platform operator. False
+     * when nobody is signed in yet (a sign-in still held for its second step): who they
+     * are is not known, and the gate decides when they arrive.
+     */
+    private static function signedInAsSomebodyElse(): bool
+    {
+        $sessionId = session()->get(PlatformAuth::SESSION_KEY);
+
+        if (! is_string($sessionId) || $sessionId === '') {
+            return false;
+        }
+
+        $subjectId = app(PlatformRoot::class)->run(
+            static fn (): ?string => app(SessionManager::class)->active($sessionId)?->user_id,
+        );
+
+        return is_string($subjectId) && ! app(ConsoleScope::class)->subjectIsOperator($subjectId);
     }
 
     /**

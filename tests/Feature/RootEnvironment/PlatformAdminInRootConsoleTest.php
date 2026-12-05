@@ -7,6 +7,7 @@ use App\Platform\Console\EnvironmentConsolePath;
 use App\Platform\Impersonation;
 use App\Platform\IntendedUrl;
 use App\Platform\NativeProduct\NativeProductMembers;
+use App\Platform\PlatformAuth;
 use Cbox\Id\Identity\Contracts\Mfa;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Kernel\Audit\ValueObjects\AuditActor;
@@ -208,6 +209,27 @@ it('remembers the platform page a signed-out operator opened, so the sign-in end
     $this->get('https://cboxid.com/admin/operators?search=ada')->assertRedirect(route('login'));
 
     expect(session(IntendedUrl::KEY))->toBe('https://cboxid.com/admin/operators?search=ada');
+});
+
+it('follows the remembered platform page only for somebody who runs the deployment', function (): void {
+    $account = provisionAccount('owner@acme.example');
+
+    // Signed out, an address of platform admin; then a sign-in as somebody who does not run
+    // the deployment. Following the remembered page ended their sign-in on "Page not found".
+    $this->get('https://cboxid.com/admin/operators')->assertRedirect(route('login'));
+    signInAsSubject($account['subjectId']);
+
+    expect(IntendedUrl::pullForSubject())->toBeNull();
+
+    // The gate's own answer has no exception: the address does not exist for them.
+    $this->get('https://cboxid.com/admin/operators')->assertNotFound();
+
+    // The positive control: the same page, and the sign-in of an operator.
+    app(PlatformAuth::class)->logout(request());
+    $this->get('https://cboxid.com/admin/operators')->assertRedirect(route('login'));
+    actAsOperator('ops@platform.test');
+
+    expect(IntendedUrl::pullForSubject())->toBe('https://cboxid.com/admin/operators');
 });
 
 it('draws the passkey screen in the platform console for an operator who also belongs to an organization', function (): void {
