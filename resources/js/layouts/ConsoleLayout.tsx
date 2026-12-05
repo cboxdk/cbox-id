@@ -27,7 +27,8 @@ import {
     TIME_ZONE_COOKIE,
     writeFormatCookie,
 } from '@/lib/formats';
-import { setNavPinned, setThemePreference } from '@/lib/theme';
+import { setNavPinned, useRailPinned } from '@/lib/navPin';
+import { setThemePreference } from '@/lib/theme';
 import { useShellWords } from '@/i18n/shellWords';
 import { TenantConsoleLayout } from '@/layouts/TenantConsoleLayout';
 import { ShellCreateFormFields } from '@/chrome/ShellCreateForm';
@@ -330,6 +331,9 @@ export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
 
     useAppMark(shell?.app.key, shell?.apps.catalogUrl);
 
+    // Labels or icons: the person's choice, and until they make one, by the room there is.
+    const railPinned = useRailPinned();
+
     const onPreferenceChange = useMemo<ShellPreferenceChange>(
         () => (key, value) => {
             savePreference(key, value, i18n);
@@ -429,7 +433,11 @@ export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
                         ...shell,
                         palette,
                         account: { ...shell.account, languages, formats },
-                        preferences: { ...shell.preferences, locale: i18n?.locale ?? 'en' },
+                        preferences: {
+                            ...shell.preferences,
+                            locale: i18n?.locale ?? 'en',
+                            railPinned,
+                        },
                     }}
                     navigate={navigator(shell, i18n)}
                     LinkComponent={ShellLink}

@@ -19,6 +19,11 @@ use Illuminate\Http\Request;
  * store in this app to keep it in, and a preference about one browser window's layout is
  * reasonably a property of that browser.
  *
+ * ONE MORE EXCEPTION, WHICH ONLY THE BROWSER CAN KNOW: under 1024px, with no choice made
+ * (no cookie), the shell starts as the strip, because the labels and an area's list of
+ * pages together leave a tablet's page a phone's width. `resources/js/lib/navPin.ts`
+ * decides that from the same cookie; a `1` or a `0` holds on every width.
+ *
  * Read on the server, by the root view and the shell alike, so the first paint is already
  * the right width — a class applied by JavaScript arrives after it and animates the rail
  * open on every hard refresh. The cookie is excluded from encryption in

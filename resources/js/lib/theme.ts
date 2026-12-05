@@ -66,14 +66,6 @@ export function migrateLegacyThemePreference(serverPreference: ThemePreference):
     }
 }
 
-/** The sidebar pin state, read server-side to render the right rail width on first paint. */
-export function setNavPinned(pinned: boolean): void {
-    const secure = location.protocol === 'https:' ? '; secure' : '';
-
-    document.cookie = `cbox-nav-pinned=${pinned ? '1' : '0'}; path=/; max-age=${YEAR}; samesite=lax${secure}`;
-    document.documentElement.classList.toggle('cbx-nav-pinned', pinned);
-}
-
 /**
  * The account menu's theme choice. "System" forgets the explicit choice, so the document
  * follows the device again, from the first paint on.
