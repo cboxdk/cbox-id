@@ -71,7 +71,7 @@ export default function PortalAuditLogs({
             {homeHref !== null && (
                 <Link
                     href={homeHref}
-                    className="text-sm inline-flex items-center gap-1 mb-3"
+                    className="tap-line text-sm inline-flex items-center gap-1 mb-3"
                     style={{ color: 'var(--muted-foreground)' }}
                 >
                     <Icon name="arrow-left" className="w-3.5 h-3.5" /> {t('portal.nav.back')}

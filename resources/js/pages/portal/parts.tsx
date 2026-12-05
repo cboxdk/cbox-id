@@ -55,7 +55,7 @@ export function PortalHeader({
         <>
             <Link
                 href={portal.homeHref}
-                className="text-sm inline-flex items-center gap-1 mb-3"
+                className="tap-line text-sm inline-flex items-center gap-1 mb-3"
                 style={{ color: 'var(--muted-foreground)' }}
             >
                 <Icon name="arrow-left" className="w-3.5 h-3.5" /> {t('portal.nav.back')}
@@ -237,7 +237,7 @@ export function GuideSteps({
                     href={docs}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="mt-2 inline-flex items-center gap-1 text-xs"
+                    className="tap-line mt-2 inline-flex items-center gap-1 text-xs"
                     style={{ color: 'var(--accent)' }}
                 >
                     {t('portal.nav.docs', { provider })}{' '}
@@ -301,7 +301,12 @@ export function ChosenProvider({
                 <ProviderMark provider={providerMarkKey(providerKey)} size={20} />
                 {name}
             </span>
-            <Link href={href} preserveScroll className="text-xs" style={{ color: 'var(--accent)' }}>
+            <Link
+                href={href}
+                preserveScroll
+                className="tap-line text-xs"
+                style={{ color: 'var(--accent)' }}
+            >
                 {changeLabel}
             </Link>
         </div>

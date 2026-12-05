@@ -533,7 +533,7 @@ function ConnectionList({ connections, href }: { connections: ConnectionRow[]; h
             <Link
                 href={href}
                 preserveScroll
-                className="inline-block mt-3 text-xs"
+                className="tap-line inline-block mt-3 text-xs"
                 style={{ color: 'var(--accent)' }}
             >
                 {t('portal.sso.set_up_another')}

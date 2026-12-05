@@ -2,8 +2,6 @@ import {
     applyTheme,
     CboxLocalizationProvider,
     CboxShell,
-    type CboxTranslator,
-    interpolate,
     type PaletteAction,
     parseShellCatalog,
     readKnownAppCatalog,
@@ -14,7 +12,7 @@ import {
     type ShellPreferenceChange,
 } from '@cboxdk/cbox-ui';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useMemo } from 'react';
 import { EmailConfirmationBanner } from '@/chrome/Banners';
 import { RouteAnnouncer } from '@/chrome/RouteAnnouncer';
 import { StepUpDialog } from '@/chrome/StepUpDialog';
@@ -30,8 +28,7 @@ import {
     writeFormatCookie,
 } from '@/lib/formats';
 import { setNavPinned, setThemePreference } from '@/lib/theme';
-import { absoluteTime } from '@/lib/time';
-import { SHELL_MESSAGES } from '@/i18n/shell';
+import { useShellWords } from '@/i18n/shellWords';
 import { TenantConsoleLayout } from '@/layouts/TenantConsoleLayout';
 import { ShellCreateFormFields } from '@/chrome/ShellCreateForm';
 import { OrganizationFrame } from '@/pages/environment/organizations/frame';
@@ -326,20 +323,10 @@ export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
 
     useDocumentLanguage(i18n?.locale ?? 'en');
 
-    const { t, locale } = useTranslator();
+    const { t } = useTranslator();
 
-    // The shell's own words (rail, header, account menu, ⌘K, Help) in the page's language:
-    // cbox-ui asks in English, the catalogue answers ({@see SHELL_MESSAGES}). A line the
-    // catalogue does not hold stays English rather than showing a key.
-    const translateShell = useCallback<CboxTranslator>(
-        (message, values) => {
-            const key = SHELL_MESSAGES[message];
-
-            return interpolate(key === undefined ? message : t(key), values);
-        },
-        [t],
-    );
-    const formatShellDate = useCallback((value: string) => absoluteTime(value, locale), [locale]);
+    // The shell's own words (rail, header, account menu, ⌘K, Help) in the page's language.
+    const { locale, translate: translateShell, formatDate: formatShellDate } = useShellWords();
 
     useAppMark(shell?.app.key, shell?.apps.catalogUrl);
 

@@ -56,7 +56,7 @@ final readonly class OrganizationPortalLinkController extends OrganizationTabCon
         $sentTo = $result->payload['emailed_to'] ?? null;
 
         return match (true) {
-            is_string($sentTo) => back()->with('status', "Setup link sent to {$sentTo}."),
+            is_string($sentTo) => back()->with('status', __('console.portal_link_sent', ['email' => $sentTo])),
             ($result->payload['email_suppressed'] ?? false) === true => back()->with('status', __('console.sandbox_environments_send_no_email_copy_the_setup_link_e5709a6a')),
             default => back(),
         };
