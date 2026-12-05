@@ -202,7 +202,7 @@ final class SamlIdpSsoController
             SignInHold::PasswordChange => tap(redirect()->route('password.change'),
                 static fn () => $request->session()->put(IntendedUrl::KEY, route('sso.saml.idp.sso'))),
             SignInHold::Enrolment => redirect()->route('account')
-                ->with('status', 'Your organization requires two-factor authentication. Set it up to continue.'),
+                ->with('status', __('console.mandate_two_step_organization')),
         };
     }
 

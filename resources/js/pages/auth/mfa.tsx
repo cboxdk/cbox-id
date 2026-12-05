@@ -300,7 +300,7 @@ export default function Mfa({ factors }: Props) {
                     </SwitchLink>
                 )
             )}
-            <div className="mt-3">
+            <div className="auth-switch mt-3">
                 <a href="/login" className="text-sm auth-link">
                     {t('auth.login.passkey')}
                 </a>
@@ -332,7 +332,7 @@ function SwitchLink({
     children: React.ReactNode;
 }) {
     return (
-        <div className="mt-3.5">
+        <div className="auth-switch mt-3.5">
             <button
                 type="button"
                 onClick={onClick}

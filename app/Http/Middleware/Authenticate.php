@@ -245,10 +245,15 @@ final class Authenticate
                 ? redirect()->away(app(Surfaces::class)->loginUrl('/settings', $this->wayBack($request)))
                 : redirect()->route('account');
 
-            return $account
-                ->with('status', $this->mfaMandate instanceof OperatorMfa && $this->mfaMandate->requiresPasskey($subject->id)
-                    ? 'Platform operators sign in with a passkey or security key. Add one under Security to continue.'
-                    : 'Your organization requires two-factor authentication. Set it up to continue.');
+            // Who asks, in the reader's language and the page's own words ("Two-step
+            // verification" is the panel they are sent to). An operator is asked by the
+            // platform, whatever their organization's policy says, so the sentence does
+            // not blame an organization that requires nothing.
+            return $account->with('status', match (true) {
+                $this->mfaMandate instanceof OperatorMfa && $this->mfaMandate->requiresPasskey($subject->id) => __('console.mandate_passkey_platform'),
+                $this->mfaMandate instanceof OperatorMfa && $this->mfaMandate->isOperator($subject->id) => __('console.mandate_two_step_platform'),
+                default => __('console.mandate_two_step_organization'),
+            });
         }
 
         app(IdentityCapture::class)->activity($session, $request);

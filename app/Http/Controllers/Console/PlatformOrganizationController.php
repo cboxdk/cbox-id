@@ -207,7 +207,7 @@ final readonly class PlatformOrganizationController extends ConsoleController
 
         $domainList = array_map(static fn (VerifiedDomain $domain): array => [
             'domain' => $domain->domain,
-            'verifiedAt' => $domain->verified_at?->toDayDateTimeString(),
+            'verifiedAt' => $domain->verified_at?->toIso8601String(),
             'capture' => $domain->capture,
         ], $domains->forOrganization($tenant->id));
 
@@ -246,7 +246,7 @@ final readonly class PlatformOrganizationController extends ConsoleController
                 'status' => $tenant->status->value,
                 'active' => $tenant->status === OrganizationStatus::Active,
                 'type' => $tenant->type->value,
-                'createdAt' => $createdAt instanceof CarbonInterface ? $createdAt->toDayDateTimeString() : null,
+                'createdAt' => $createdAt instanceof CarbonInterface ? $createdAt->toIso8601String() : null,
             ],
             'members' => $members,
             'memberTotal' => $allMemberships->count(),
@@ -417,7 +417,7 @@ final readonly class PlatformOrganizationController extends ConsoleController
                 'action' => $entry->action,
                 'actorType' => $entry->actor_type->value,
                 'actorId' => $entry->actor_id,
-                'recordedAt' => $entry->recorded_at?->toDayDateTimeString(),
+                'recordedAt' => $entry->recorded_at?->toIso8601String(),
             ])->all());
     }
 

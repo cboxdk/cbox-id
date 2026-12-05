@@ -97,8 +97,21 @@ it('holds an operator who has only an authenticator app until they add a passkey
 
     expect(app(MfaMandate::class)->requiresEnrolment((string) $operator->subject_id))->toBeTrue();
 
-    $this->get(route('platform.environments'))->assertRedirect(route('account'));
+    $this->get(route('platform.environments'))
+        ->assertRedirect(route('account'))
+        ->assertSessionHas('status', 'Platform administration requires a passkey or security key. Add one here to continue.');
     $this->get(route('account'))->assertOk();
+});
+
+it('tells an operator with no second step that the platform asks for one, not their organization', function (): void {
+    // The rule is off: an authenticator app is enough. This operator has nothing yet, and
+    // no organization of theirs requires anything.
+    $operator = bareOperator();
+    signInAsSubject((string) $operator->subject_id);
+
+    $this->get(route('platform.environments'))
+        ->assertRedirect(route('account'))
+        ->assertSessionHas('status', 'Platform administration requires two-step verification. Set it up to continue.');
 });
 
 it('asks the factor an operator already holds before letting them enrol a passkey', function (): void {

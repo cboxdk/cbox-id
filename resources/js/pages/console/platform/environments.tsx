@@ -310,10 +310,25 @@ function EnvironmentRows({
     const { t: consoleT } = useConsoleTranslator();
     const { lineage } = environment;
 
+    // The platform root and an unattached leftover each carry a sentence saying why no
+    // organization owns them. It is a line of its own under the row: in the "Belongs to"
+    // column it had a hundred pixels, and read as nine lines of one or two words.
+    const note =
+        lineage.organizationHref !== null
+            ? null
+            : (lineage.note ??
+              consoleRuntimeText(
+                  lineage.isPlatformRoot
+                      ? 'console.this_deployment_s_own_environment_6e61c77d'
+                      : 'console.no_project_so_no_organization_71d53bb1',
+              ));
+
     return (
         <>
-            <tr>
-                <Td>
+            <tr className={note === null ? undefined : 'has-note'}>
+                {/* Wide enough for "Acme / Production" on two lines: on a narrow page the
+                    table scrolls sideways before a name is broken into a word a line. */}
+                <Td style={{ minWidth: '13rem' }}>
                     <div className="flex items-center gap-3">
                         <span
                             aria-hidden="true"
@@ -356,7 +371,7 @@ function EnvironmentRows({
                     operator should be able to SEE is unattached rather than infer from an
                     empty column.
                 */}
-                <Td>
+                <Td style={{ minWidth: '9rem' }}>
                     {lineage.organizationHref !== null ? (
                         <>
                             <Link
@@ -371,46 +386,27 @@ function EnvironmentRows({
                             </p>
                         </>
                     ) : lineage.isPlatformRoot ? (
-                        <>
-                            <Pill>{consoleT('console.platform_root_7ee14f2f')}</Pill>
-                            {/*
-                                Said in the cell, not in a `title` tooltip as this column
-                                used to: a tooltip is unreachable by touch and gone the
-                                moment the pointer moves, and this is the sentence that
-                                stops a blank-looking owner reading as a broken join.
-                            */}
-                            <p className="text-xs" style={{ color: 'var(--faint)' }}>
-                                {lineage.note ??
-                                    consoleRuntimeText(
-                                        'console.this_deployment_s_own_environment_6e61c77d',
-                                    )}
-                            </p>
-                        </>
+                        <Pill>{consoleT('console.platform_root_7ee14f2f')}</Pill>
                     ) : (
-                        <>
-                            <Pill tone="warning">{consoleT('console.unattached_43c83268')}</Pill>
-                            <p className="text-xs" style={{ color: 'var(--faint)' }}>
-                                {lineage.note ??
-                                    consoleRuntimeText(
-                                        'console.no_project_so_no_organization_71d53bb1',
-                                    )}
-                            </p>
-                        </>
+                        <Pill tone="warning">{consoleT('console.unattached_43c83268')}</Pill>
                     )}
                 </Td>
 
-                <Td style={{ color: 'var(--muted)' }}>
-                    {environment.domain ??
-                        consoleRuntimeText('console.none_served_on_the_fallback_host_7c84367e')}
+                {/* "None", not the sentence about the fallback host it used to carry: that
+                    took five lines in this column, and the organization's own page says it. */}
+                <Td className="whitespace-nowrap" style={{ color: 'var(--muted)' }}>
+                    {environment.domain ?? consoleRuntimeText('console.none_dc937b59')}
                 </Td>
                 <Td className="text-right tabular-nums">{environment.orgs}</Td>
                 <Td className="text-right tabular-nums">{environment.users}</Td>
 
                 <Td className="text-right whitespace-nowrap">
+                    {/* On a line of its own above the two buttons. Beside them, this one
+                        row made the column 290px wide for every row of the table. */}
                     {environment.consoleHref !== null && (
                         <a
                             href={environment.consoleHref}
-                            className="text-sm font-medium hover:underline mr-3"
+                            className="tap-line block text-sm font-medium hover:underline mb-1.5"
                             aria-label={consoleFinalText(
                                 'console.open_the_console_of_part1_the_platform_s_own_environmen_37fd9a5c',
                                 { part1: environment.name },
@@ -448,6 +444,19 @@ function EnvironmentRows({
                     )}
                 </Td>
             </tr>
+
+            {/*
+                Said on the page, not in a `title` tooltip as this used to be: a tooltip is
+                unreachable by touch and gone the moment the pointer moves, and this is the
+                sentence that stops a blank-looking owner reading as a broken join.
+            */}
+            {note !== null && (
+                <tr className="is-note">
+                    <Td colSpan={6}>
+                        <p className="table-note">{note}</p>
+                    </Td>
+                </tr>
+            )}
 
             {provisioning && (
                 <tr>

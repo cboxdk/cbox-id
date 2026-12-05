@@ -991,6 +991,27 @@
     .table tr:last-child td {
         border-bottom: none;
     }
+    /* A sentence about one row, on a line of its own under that row's cells and starting
+       where the row's name does (past the 1.9rem letter tile and its gap). Inside a column
+       it had that column's width, and a sentence in a 100px column is a word per line.
+       Sticky and no wider than the page, so on a table that scrolls sideways the whole
+       sentence stays in view instead of running off with the columns. */
+    .table tr.has-note td {
+        border-bottom: none;
+        padding-bottom: 4px;
+    }
+    .table tr.is-note td {
+        padding-top: 0;
+    }
+    .table-note {
+        position: sticky;
+        left: calc(14px + 1.9rem + 0.75rem);
+        width: fit-content;
+        /* 40px: the cell's padding on both sides, and the scroller's fading right edge. */
+        max-width: calc(100cqi - 40px - 1.9rem - 0.75rem - 2px);
+        font-size: 12px;
+        color: var(--faint);
+    }
 
     .mono {
         font-family: var(--font-mono);
@@ -1168,6 +1189,9 @@
         font-weight: 500;
         background: var(--secondary);
         color: var(--secondary-foreground);
+        /* A status is one line. In a narrow table cell "Not running" broke in two and the
+           pill became a blob twice its height. */
+        white-space: nowrap;
     }
     .cbx-pill .dot {
         width: 6px;
@@ -3667,14 +3691,47 @@
     .auth-theme button::before {
         inset: -11px -1px;
     }
-    /* "Back to …" in an identity platform's note: a line of text, 44px to tap. */
-    .cbx-environment-frame > a {
+    /* "Back to …" in an identity platform's note, and "What this affects" in the line
+       above every platform page: a line of text, 44px to tap. */
+    .cbx-environment-frame > a,
+    .cbx-banner-notice .cbx-banner-action {
         position: relative;
     }
-    .cbx-environment-frame > a::before {
+    .cbx-environment-frame > a::before,
+    .cbx-banner-notice .cbx-banner-action::before {
         content: '';
         position: absolute;
         inset: -13px 0;
+    }
+    /* A link that is a line of text on its own ("Back to organizations" above a page,
+       "Open console" in a table row), and every link on the doors ("Use a recovery code
+       instead", "Cancel and sign out"): 20px of text, 44px to tap. */
+    .tap-line,
+    .auth-link {
+        position: relative;
+    }
+    .tap-line::before,
+    .auth-link::before {
+        content: '';
+        position: absolute;
+        inset: -12px 0;
+    }
+    /* "Open console" sits above the row's buttons: far enough that its 44px ends where
+       theirs begin. */
+    .table .tap-line {
+        margin-bottom: 12px;
+    }
+    /* The ways to another door under the second-step form are a stack of such links, 14px
+       apart. 24px here, so two of them never share a strip of screen. */
+    .auth-switch + .auth-switch {
+        margin-top: 24px;
+    }
+    /* A box as tall as its line: an inline link's own box is the 17px of its letters. */
+    .auth-switch > .auth-link {
+        display: inline-block;
+    }
+    .auth-card-foot > * + * {
+        margin-top: 24px;
     }
 }
 

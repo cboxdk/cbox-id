@@ -1,4 +1,5 @@
 import { useTranslator as useConsoleTranslator } from '@/i18n';
+import { absoluteDate } from '@/lib/time';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import ConsoleLayout from '@/layouts/ConsoleLayout';
@@ -68,6 +69,7 @@ export default function Customers({
     help,
 }: Props) {
     const { choice: consoleChoice } = useConsoleTranslator();
+    const { locale: consoleLocale } = useConsoleTranslator();
     function plural(
         count: number,
         noun: 'member' | 'project' | 'environment' | 'organization',
@@ -310,7 +312,12 @@ export default function Customers({
                                                 className="whitespace-nowrap text-xs"
                                                 style={{ color: 'var(--faint)' }}
                                             >
-                                                {customer.createdAt ?? '—'}
+                                                {customer.createdAt === null
+                                                    ? '—'
+                                                    : absoluteDate(
+                                                          customer.createdAt,
+                                                          consoleLocale,
+                                                      )}
                                             </Td>
 
                                             <Td className="text-right whitespace-nowrap">

@@ -100,6 +100,6 @@ final class ShellRequest
      */
     public static function onPlatformAdmin(Request $request): bool
     {
-        return $request->routeIs('platform.*') || self::environmentPath($request) === EnvironmentConsolePath::ROOT;
+        return $request->routeIs('platform.*', 'operator.sudo') || self::environmentPath($request) === EnvironmentConsolePath::ROOT;
     }
 }
