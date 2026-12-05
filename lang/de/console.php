@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Identitätsplattform erstellt. Prüfen und bestätigen Sie ihren Tarif.',
     'environment_frame_note' => 'Sie verwalten die Personen, die sich bei :platform, Ihrem Produkt, anmelden. Ihr eigenes Team ist nicht hier.',
     'environment_frame_back' => 'Zurück zu :organization',
+    'theme_colour_background' => 'Hintergrund',
+    'theme_colour_foreground' => 'Vordergrund',
+    'theme_colour_muted' => 'Gedämpft',
 ];

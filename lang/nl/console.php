@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Identiteitsplatform aangemaakt. Controleer en bevestig het abonnement.',
     'environment_frame_note' => 'Je beheert de mensen die zich aanmelden bij :platform, je product. Je eigen team staat hier niet.',
     'environment_frame_back' => 'Terug naar :organization',
+    'theme_colour_background' => 'Achtergrond',
+    'theme_colour_foreground' => 'Voorgrond',
+    'theme_colour_muted' => 'Gedempt',
 ];

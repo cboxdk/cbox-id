@@ -5063,4 +5063,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Identity platform created. Review and confirm its plan.',
     'environment_frame_note' => 'You are managing the people who sign in to :platform, your product. Your own team is not here.',
     'environment_frame_back' => 'Back to :organization',
+    'theme_colour_background' => 'Background',
+    'theme_colour_foreground' => 'Foreground',
+    'theme_colour_muted' => 'Muted',
 ];

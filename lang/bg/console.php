@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Платформата за идентичност е създадена. Прегледайте и потвърдете плана ѝ.',
     'environment_frame_note' => 'Управлявате хората, които влизат в :platform — вашия продукт. Вашият собствен екип не е тук.',
     'environment_frame_back' => 'Обратно към :organization',
+    'theme_colour_background' => 'Фон',
+    'theme_colour_foreground' => 'Преден план',
+    'theme_colour_muted' => 'Приглушен',
 ];

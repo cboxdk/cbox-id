@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Platforma identiteta je stvorena. Pregledajte i potvrdite njezin paket.',
     'environment_frame_note' => 'Upravljate osobama koje se prijavljuju u :platform, vaš proizvod. Vaš vlastiti tim nije ovdje.',
     'environment_frame_back' => 'Natrag na :organization',
+    'theme_colour_background' => 'Pozadina',
+    'theme_colour_foreground' => 'Prednji plan',
+    'theme_colour_muted' => 'Prigušena',
 ];

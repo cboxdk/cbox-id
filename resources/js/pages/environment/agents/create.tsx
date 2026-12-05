@@ -177,9 +177,9 @@ export default function CreateAgent({
                     )}
                 >
                     <div className="space-y-5">
-                        <fieldset>
+                        <fieldset className="@container min-w-0">
                             <legend className="label">{consoleT('console.preset_7252e7ce')}</legend>
-                            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                            <div className="mt-2 grid gap-2 @lg:grid-cols-3">
                                 {localizedPresets(consoleT).map((preset) => {
                                     const on = current === preset.id;
 
@@ -364,66 +364,70 @@ function ScopePicker({
     };
 
     return (
-        <div className="grid gap-3 sm:grid-cols-2">
-            {groups.map((group) => {
-                const values = group.scopes.map((scope) => scope.value);
-                const chosen = values.filter((value) => selected.includes(value)).length;
+        <div className="@container">
+            <div className="grid gap-3 @xl:grid-cols-2">
+                {groups.map((group) => {
+                    const values = group.scopes.map((scope) => scope.value);
+                    const chosen = values.filter((value) => selected.includes(value)).length;
 
-                return (
-                    <fieldset
-                        key={group.resource}
-                        className="rounded-lg border px-3.5 py-3"
-                        style={{ borderColor: 'var(--border)' }}
-                    >
-                        <legend className="sr-only">{group.label}</legend>
-                        <div className="flex items-center gap-2 mb-2">
-                            <Checkbox
-                                checked={
-                                    chosen === 0
-                                        ? false
-                                        : chosen === values.length
-                                          ? true
-                                          : 'indeterminate'
-                                }
-                                onCheckedChange={(on) =>
-                                    onChange(
-                                        on
-                                            ? [...new Set([...selected, ...values])]
-                                            : selected.filter((s) => !values.includes(s)),
-                                    )
-                                }
-                                label={<span className="text-sm font-semibold">{group.label}</span>}
-                            />
-                        </div>
-                        <div className="space-y-2 pl-6">
-                            {group.scopes.map((scope) => (
+                    return (
+                        <fieldset
+                            key={group.resource}
+                            className="min-w-0 rounded-lg border px-3.5 py-3"
+                            style={{ borderColor: 'var(--border)' }}
+                        >
+                            <legend className="sr-only">{group.label}</legend>
+                            <div className="flex items-center gap-2 mb-2">
                                 <Checkbox
-                                    key={scope.value}
-                                    checked={selected.includes(scope.value)}
-                                    onCheckedChange={(on) => toggle(scope.value, on)}
-                                    hint={scope.description ?? undefined}
+                                    checked={
+                                        chosen === 0
+                                            ? false
+                                            : chosen === values.length
+                                              ? true
+                                              : 'indeterminate'
+                                    }
+                                    onCheckedChange={(on) =>
+                                        onChange(
+                                            on
+                                                ? [...new Set([...selected, ...values])]
+                                                : selected.filter((s) => !values.includes(s)),
+                                        )
+                                    }
                                     label={
-                                        <span className="flex items-center gap-2 flex-wrap">
-                                            <span className="text-sm">{scope.label}</span>
-                                            <span
-                                                className="mono text-xs"
-                                                style={{ color: 'var(--muted-foreground)' }}
-                                            >
-                                                {scope.value}
-                                            </span>
-                                            {scope.risk !== 'read' && (
-                                                <Badge tone={RISK_TONE[scope.risk]}>
-                                                    {RISK_LABEL(consoleT)[scope.risk]}
-                                                </Badge>
-                                            )}
-                                        </span>
+                                        <span className="text-sm font-semibold">{group.label}</span>
                                     }
                                 />
-                            ))}
-                        </div>
-                    </fieldset>
-                );
-            })}
+                            </div>
+                            <div className="space-y-2 pl-6">
+                                {group.scopes.map((scope) => (
+                                    <Checkbox
+                                        key={scope.value}
+                                        checked={selected.includes(scope.value)}
+                                        onCheckedChange={(on) => toggle(scope.value, on)}
+                                        hint={scope.description ?? undefined}
+                                        label={
+                                            <span className="flex items-center gap-2 flex-wrap">
+                                                <span className="text-sm">{scope.label}</span>
+                                                <span
+                                                    className="mono text-xs"
+                                                    style={{ color: 'var(--muted-foreground)' }}
+                                                >
+                                                    {scope.value}
+                                                </span>
+                                                {scope.risk !== 'read' && (
+                                                    <Badge tone={RISK_TONE[scope.risk]}>
+                                                        {RISK_LABEL(consoleT)[scope.risk]}
+                                                    </Badge>
+                                                )}
+                                            </span>
+                                        }
+                                    />
+                                ))}
+                            </div>
+                        </fieldset>
+                    );
+                })}
+            </div>
         </div>
     );
 }

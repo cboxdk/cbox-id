@@ -471,7 +471,7 @@ function ProfilePanel({
                 <div>
                     <button
                         type="button"
-                        className="text-[13px] font-medium inline-flex items-center gap-1.5"
+                        className="tap-line text-[13px] leading-5 font-medium inline-flex items-center gap-1.5"
                         style={{ color: 'var(--accent-strong)' }}
                         aria-expanded={paletteOpen}
                         aria-controls="brand-console-palette"

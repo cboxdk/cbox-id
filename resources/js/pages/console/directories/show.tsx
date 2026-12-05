@@ -199,7 +199,7 @@ export default function DirectoryDetail({
                     )}
                 >
                     <div className="flex items-center gap-2">
-                        <code className="flex-1 min-w-0 truncate mono text-sm">{scimBaseUrl}</code>
+                        <code className="flex-1 min-w-0 break-all mono text-sm">{scimBaseUrl}</code>
                         <CopyButton value={scimBaseUrl} />
                     </div>
                 </Panel>

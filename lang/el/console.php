@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Η πλατφόρμα ταυτότητας δημιουργήθηκε. Ελέγξτε και επιβεβαιώστε το πρόγραμμά της.',
     'environment_frame_note' => 'Διαχειρίζεστε τα άτομα που συνδέονται στο :platform, το προϊόν σας. Η δική σας ομάδα δεν βρίσκεται εδώ.',
     'environment_frame_back' => 'Επιστροφή στο :organization',
+    'theme_colour_background' => 'Φόντο',
+    'theme_colour_foreground' => 'Προσκήνιο',
+    'theme_colour_muted' => 'Απαλό',
 ];

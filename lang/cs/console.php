@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Platforma identit vytvořena. Zkontrolujte a potvrďte její tarif.',
     'environment_frame_note' => 'Spravujete lidi, kteří se přihlašují do :platform, vašeho produktu. Váš vlastní tým zde není.',
     'environment_frame_back' => 'Zpět na :organization',
+    'theme_colour_background' => 'Pozadí',
+    'theme_colour_foreground' => 'Popředí',
+    'theme_colour_muted' => 'Tlumená',
 ];

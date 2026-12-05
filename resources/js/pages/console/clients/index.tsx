@@ -214,20 +214,22 @@ export default function Clients({
                 </nav>
             )}
 
-            <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <Input
-                    type="search"
-                    className="md:max-w-sm"
-                    placeholder={t('console.apps_search_placeholder')}
-                    aria-label={t('console.search_apps_a10a36fa')}
-                    value={term}
-                    onChange={(event) => setTerm(event.target.value)}
-                />
-                {organizationFilter !== null && (
-                    <FilterChips>
-                        <OrganizationFilterChip filter={organizationFilter} />
-                    </FilterChips>
-                )}
+            <div className="@container mt-4">
+                <div className="flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:justify-between">
+                    <Input
+                        type="search"
+                        className="@xl:max-w-sm"
+                        placeholder={t('console.apps_search_placeholder')}
+                        aria-label={t('console.search_apps_a10a36fa')}
+                        value={term}
+                        onChange={(event) => setTerm(event.target.value)}
+                    />
+                    {organizationFilter !== null && (
+                        <FilterChips>
+                            <OrganizationFilterChip filter={organizationFilter} />
+                        </FilterChips>
+                    )}
+                </div>
             </div>
 
             <nav className="idc-chips mt-3" aria-label={t('console.apps_kinds_label')}>

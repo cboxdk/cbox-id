@@ -214,11 +214,11 @@ export default function ServiceProviders({
                             }
                         >
                             <div className="min-w-0 flex-1">
-                                <span className="font-medium truncate mono">
+                                <span className="block font-medium break-all mono">
                                     {provider.entityId}
                                 </span>
                                 <p
-                                    className="text-xs truncate mono"
+                                    className="text-xs break-all mono"
                                     style={{ color: 'var(--faint)' }}
                                 >
                                     {provider.id}
@@ -267,9 +267,9 @@ function Coordinate({ label, value }: { label: string; value: string }) {
     return (
         <div>
             <p className="label">{label}</p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
                 <p
-                    className="mono text-xs rounded-lg px-3 py-2 select-all break-all min-w-0 flex-1"
+                    className="mono text-xs rounded-lg px-3 py-2 select-all break-all min-w-[14rem] flex-1"
                     style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}
                 >
                     {value}

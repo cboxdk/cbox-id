@@ -221,7 +221,7 @@ export function ThemeEditor({
             */}
             {error !== null && (
                 <p
-                    className="mb-4 rounded-lg px-3 py-2 text-sm"
+                    className="mt-6 rounded-lg px-3 py-2 text-sm"
                     style={{
                         background: 'var(--destructive-soft)',
                         color: 'var(--destructive)',
@@ -241,7 +241,7 @@ export function ThemeEditor({
             */}
             {remoteLogoIgnored && images.logo === undefined && (
                 <output
-                    className="mb-4 rounded-lg px-3.5 py-3 text-sm flex items-start gap-2.5"
+                    className="mt-6 rounded-lg px-3.5 py-3 text-sm flex items-start gap-2.5"
                     style={{
                         background: 'var(--warning-soft)',
                         color: 'var(--warning-strong)',
@@ -267,7 +267,7 @@ export function ThemeEditor({
                 </output>
             )}
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_1fr] items-start">
+            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,360px)_1fr] items-start">
                 <div className="space-y-5 lg:sticky lg:top-6">
                     <section className="card p-4">
                         <p className="idc-nav-group mb-3">{consoleT('console.presets_954f93fe')}</p>
@@ -309,7 +309,7 @@ export function ThemeEditor({
                                             {preset.label}
                                         </span>
                                         <span
-                                            className="block text-[11px] truncate"
+                                            className="block text-[11px] break-words"
                                             style={{ color: 'var(--muted-foreground)' }}
                                         >
                                             {radiusLabel(preset.radius)} · {nameOf(preset.font)}
@@ -342,7 +342,7 @@ export function ThemeEditor({
                                         type="button"
                                         onClick={() => setMode(candidate)}
                                         aria-pressed={mode === candidate}
-                                        className="px-2.5 py-1 rounded-md text-[12px] font-medium transition capitalize"
+                                        className="cbx-theme-seg px-2.5 py-1 rounded-md text-[12px] font-medium transition"
                                         style={
                                             mode === candidate
                                                 ? {
@@ -352,7 +352,9 @@ export function ThemeEditor({
                                                 : { color: 'var(--muted-foreground)' }
                                         }
                                     >
-                                        {candidate}
+                                        {candidate === 'light'
+                                            ? consoleT('console.light_dbcd5e7b')
+                                            : consoleT('console.dark_60acc53f')}
                                     </button>
                                 ))}
                             </fieldset>
@@ -408,7 +410,7 @@ export function ThemeEditor({
                                             setDraft((current) => ({ ...current, radius }))
                                         }
                                         aria-pressed={draft.radius === radius}
-                                        className="px-2.5 py-1 rounded-md text-[12px] font-medium transition border"
+                                        className="cbx-theme-pick px-2.5 py-1 rounded-md text-center text-[12px] font-medium transition border"
                                         style={
                                             draft.radius === radius
                                                 ? {
@@ -453,7 +455,7 @@ export function ThemeEditor({
                                             setDraft((current) => ({ ...current, font: key }))
                                         }
                                         aria-pressed={draft.font === key}
-                                        className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] font-medium transition border text-left"
+                                        className="cbx-theme-pick flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] font-medium transition border text-left"
                                         style={{
                                             fontFamily: stack,
                                             ...(draft.font === key
@@ -470,7 +472,7 @@ export function ThemeEditor({
                                         >
                                             {consoleT('console.aa_81acaafb')}
                                         </span>
-                                        <span className="truncate">{nameOf(key)}</span>
+                                        <span className="min-w-0 break-words">{nameOf(key)}</span>
                                     </button>
                                 ))}
                             </fieldset>
@@ -955,6 +957,12 @@ function ColorRow({
     onChange: (next: string) => void;
 }) {
     const { t: consoleFinalText } = useConsoleTranslator();
+    const name = {
+        primary: consoleFinalText('console.primary_efe10c80'),
+        background: consoleFinalText('console.theme_colour_background'),
+        foreground: consoleFinalText('console.theme_colour_foreground'),
+        muted: consoleFinalText('console.theme_colour_muted'),
+    }[token];
 
     const [typed, setTyped] = useState(value);
     const [committed, setCommitted] = useState(value);
@@ -969,7 +977,7 @@ function ColorRow({
 
     return (
         <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+            <label className="flex items-center self-stretch gap-2.5 flex-1 min-w-0 cursor-pointer">
                 <span
                     className="relative w-8 h-8 rounded-lg shrink-0 overflow-hidden"
                     style={{ border: '1px solid var(--border)' }}
@@ -979,20 +987,19 @@ function ColorRow({
                         type="color"
                         className="absolute inset-0 opacity-0 cursor-pointer"
                         aria-label={consoleFinalText('console._part1_colour_21d2f91e', {
-                            part1: token,
+                            part1: name,
                         })}
                         value={value}
                         onChange={(event) => onChange(event.target.value.toLowerCase())}
                     />
                 </span>
-                <span className="text-[13px] capitalize">{token}</span>
+                <span className="text-[13px]">{name}</span>
             </label>
 
             <Input
-                className="mono"
-                style={{ width: '6.5rem', height: '2rem', fontSize: '12px' }}
+                className="cbx-theme-hex mono"
                 spellCheck={false}
-                aria-label={consoleFinalText('console._part1_hex_ac7233c8', { part1: token })}
+                aria-label={consoleFinalText('console._part1_hex_ac7233c8', { part1: name })}
                 value={typed}
                 onChange={(event) => {
                     setTyped(event.target.value);

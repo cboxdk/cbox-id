@@ -149,7 +149,7 @@ export default function GetStarted({
                     )}
                 >
                     <form
-                        className="space-y-4"
+                        className="@container space-y-4"
                         onSubmit={(event) => {
                             event.preventDefault();
                             form.post(urls.createApp, { preserveScroll: true });
@@ -160,7 +160,7 @@ export default function GetStarted({
                             name="framework"
                             value={form.data.framework}
                             onValueChange={(value) => form.setData('framework', value)}
-                            className="grid gap-2 sm:grid-cols-3"
+                            className="grid gap-2 @lg:grid-cols-3"
                             options={frameworks.map((option) => ({
                                 value: option.value,
                                 label: option.label,

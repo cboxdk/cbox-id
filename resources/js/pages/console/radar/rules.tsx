@@ -248,7 +248,7 @@ function BuiltinRules({ builtins, href }: { builtins: Builtin[]; href: string })
                 )}
             </p>
             <form
-                className="mt-4 grid gap-4"
+                className="@container mt-4 grid grid-cols-1 gap-4"
                 onSubmit={(event) => {
                     event.preventDefault();
                     form.patch(href, { preserveScroll: true });
@@ -260,7 +260,7 @@ function BuiltinRules({ builtins, href }: { builtins: Builtin[]; href: string })
                     return (
                         <div
                             key={rule.key}
-                            className="grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-center pb-4"
+                            className="grid gap-2 @xl:grid-cols-[1fr_auto_auto] @xl:items-center pb-4"
                             style={{ borderBottom: '1px solid var(--border)' }}
                         >
                             <Checkbox

@@ -96,8 +96,8 @@ export function ServiceProviderFields({
             </Panel>
 
             <Panel title={consoleT('console.configuration_b332c349')}>
-                <div className="space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-2">
+                <div className="@container space-y-4">
+                    <div className="grid gap-4 @lg:grid-cols-2">
                         <Field
                             label={consoleT('console.sp_entity_id_4ff9267b')}
                             hint={consoleT(

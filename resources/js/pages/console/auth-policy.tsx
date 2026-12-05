@@ -248,7 +248,7 @@ export default function AuthPolicyPage({
             )}
 
             <form
-                className="rounded-xl border p-5 space-y-5"
+                className="@container rounded-xl border p-5 space-y-5"
                 style={{ borderColor: 'var(--border)' }}
                 onSubmit={(event) => {
                     event.preventDefault();
@@ -262,7 +262,7 @@ export default function AuthPolicyPage({
                     save();
                 }}
             >
-                <div className="grid sm:grid-cols-2 gap-5">
+                <div className="grid @lg:grid-cols-2 gap-5">
                     <Field
                         id="min-length"
                         label={
@@ -969,7 +969,7 @@ function SignInMethodsPanel({
             )}
         >
             <form
-                className="space-y-5"
+                className="@container space-y-5"
                 onSubmit={(event) => {
                     event.preventDefault();
                     form.put(setting.href, { preserveScroll: true });
@@ -1019,7 +1019,7 @@ function SignInMethodsPanel({
                     />
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-5">
+                <div className="grid @lg:grid-cols-2 gap-5">
                     <Field
                         id="session-idle"
                         label={consoleT(

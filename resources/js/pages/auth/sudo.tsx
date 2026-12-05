@@ -8,7 +8,6 @@ import AccountLayout from '@/layouts/AccountLayout';
 import type { PageProps } from '@/types';
 import { Button, Icon, PasswordField, Panel } from '@/ui';
 import { confirm } from '@routes/sudo';
-import { confirm as confirmEnvironment } from '@routes/environment/sudo';
 
 type Props = PageProps<{
     /** Why this screen appeared, when whatever raised it said so. */
@@ -22,6 +21,8 @@ type Props = PageProps<{
      * in the dearer. The page only needs it to know where to post.
      */
     plane: 'organization' | 'environment' | 'operator';
+    /** Where the password is posted. The server says, because the environment console's address names the environment. */
+    confirmUrl?: string;
     /**
      * The operator plane only: it is confirmed with a passkey, never a password. `blocked`
      * when there is nothing to confirm with (no passkey enrolled); the reason then says
@@ -36,7 +37,7 @@ type Props = PageProps<{
  * The reason is shown because a password prompt with no explanation is one people learn
  * to type through. Whatever raised the step-up says what is waiting on the other side.
  */
-export default function Sudo({ reason, plane, passkey }: Props) {
+export default function Sudo({ reason, confirmUrl, passkey }: Props) {
     const { t: tc } = usePublicTranslator();
     const { t: consoleUiText } = useConsoleTranslator();
     const form = useForm({ password: '' });
@@ -70,9 +71,7 @@ export default function Sudo({ reason, plane, passkey }: Props) {
                         className="space-y-4"
                         onSubmit={(event) => {
                             event.preventDefault();
-                            form.post(
-                                plane === 'environment' ? confirmEnvironment.url() : confirm.url(),
-                            );
+                            form.post(confirmUrl ?? confirm.url());
                         }}
                     >
                         <PasswordField
@@ -95,10 +94,7 @@ export default function Sudo({ reason, plane, passkey }: Props) {
                         </Button>
                     </form>
                     <MobileApproval
-                        endpoint={
-                            (plane === 'environment' ? confirmEnvironment.url() : confirm.url()) +
-                            '/mobile'
-                        }
+                        endpoint={(confirmUrl ?? confirm.url()) + '/mobile'}
                         onConfirmed={(url) => window.location.assign(url)}
                     />
                 </Panel>

@@ -102,11 +102,11 @@ export function EnvironmentChecklist({
                 </p>
             )}
 
-            <ol className="mt-4 space-y-3">
+            <ol className="@container mt-4 space-y-3">
                 {steps.map((step) => (
                     <li
                         key={step.key}
-                        className="flex items-start gap-3"
+                        className="flex flex-wrap items-start gap-3"
                         data-step={step.key}
                         data-done={step.done}
                     >
@@ -130,7 +130,7 @@ export function EnvironmentChecklist({
                             {step.done && <Icon name="check" className="w-3.5 h-3.5" />}
                         </span>
 
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 basis-[calc(100%-2.25rem)] @md:basis-0">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h3
                                     className="text-sm font-medium"
@@ -155,7 +155,7 @@ export function EnvironmentChecklist({
                         </div>
 
                         {!step.done && step.href !== null && (
-                            <Button asChild size="sm">
+                            <Button asChild size="sm" className="ms-9 @md:ms-0">
                                 {/* The teammate step opens the workspace, on its own host. */}
                                 {step.href.startsWith('http') &&
                                 !step.href.startsWith(window.location.origin) ? (

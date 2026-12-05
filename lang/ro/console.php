@@ -5065,4 +5065,7 @@ https://staging.example.com',
     'identity_platform_created_confirm_its_plan' => 'Platformă de identitate creată. Verificați și confirmați planul său.',
     'environment_frame_note' => 'Gestionați persoanele care se autentifică în :platform, produsul dvs. Echipa dvs. nu este aici.',
     'environment_frame_back' => 'Înapoi la :organization',
+    'theme_colour_background' => 'Fundal',
+    'theme_colour_foreground' => 'Prim-plan',
+    'theme_colour_muted' => 'Estompat',
 ];

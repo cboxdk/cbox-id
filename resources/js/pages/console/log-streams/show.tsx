@@ -139,7 +139,7 @@ export default function LogStreamDetail({ stream, aws, indexHref, urls }: Props)
                     <div>
                         <p className="label">{consoleT('console.endpoint_url_2578179d')}</p>
                         <div className="mt-1 flex items-center gap-2">
-                            <code className="flex-1 min-w-0 truncate mono text-sm">
+                            <code className="flex-1 min-w-0 break-all mono text-sm">
                                 {stream.endpointUrl}
                             </code>
                             <CopyButton value={stream.endpointUrl} />

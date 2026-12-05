@@ -5066,4 +5066,7 @@ Le connessioni',
     'identity_platform_created_confirm_its_plan' => 'Piattaforma di identità creata. Verifica e conferma il suo piano.',
     'environment_frame_note' => 'Stai gestendo le persone che accedono a :platform, il tuo prodotto. Il tuo team non è qui.',
     'environment_frame_back' => 'Torna a :organization',
+    'theme_colour_background' => 'Sfondo',
+    'theme_colour_foreground' => 'Primo piano',
+    'theme_colour_muted' => 'Attenuato',
 ];
