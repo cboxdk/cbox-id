@@ -19,6 +19,11 @@ return [
         'title' => 'Pääsy estetty',
         'message' => 'Sinulla ei ole oikeutta nähdä tätä sivua. Jos kyseessä on mielestäsi virhe, ota yhteyttä ylläpitäjään.',
     ],
+    'link' => [
+        'title' => 'Tämä linkki ei ole enää voimassa',
+        'message' => 'Se on ehkä vanhentunut tai muuttunut matkalla. Pyydä uusi linkki sen lähettäjältä.',
+    ],
+
     404 => [
         'title' => 'Sivua ei löytynyt',
         'message' => 'Etsimääsi sivua ei löytynyt. Se on saatettu siirtää tai poistaa.',

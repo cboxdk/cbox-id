@@ -19,6 +19,11 @@ return [
         'title' => 'Accesso negato',
         'message' => 'Non hai il permesso di visualizzare questa pagina. Se pensi che sia un errore, contatta il tuo amministratore.',
     ],
+    'link' => [
+        'title' => 'Questo link non è più valido',
+        'message' => 'Potrebbe essere scaduto o essere stato modificato lungo il percorso. Chiedine uno nuovo a chi te l’ha inviato.',
+    ],
+
     404 => [
         'title' => 'Pagina non trovata',
         'message' => 'Non troviamo la pagina che cerchi. Potrebbe essere stata spostata o non esistere più.',

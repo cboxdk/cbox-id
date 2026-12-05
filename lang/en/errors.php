@@ -27,6 +27,12 @@ return [
         'message' => 'You don’t have permission to view this page. If you think this is a mistake, contact your administrator.',
     ],
 
+    // A signed link (an invitation, a download) whose signature no longer holds. Still a 403.
+    'link' => [
+        'title' => 'This link is no longer valid',
+        'message' => 'It may have expired, or it was changed on the way here. Ask whoever sent it for a new one.',
+    ],
+
     '404' => [
         'title' => 'Page not found',
         'message' => 'We couldn’t find the page you were looking for. It may have moved or no longer exists.',

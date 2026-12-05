@@ -19,6 +19,11 @@ return [
         'title' => 'Zugriff verweigert',
         'message' => 'Sie haben keine Berechtigung, diese Seite anzuzeigen. Wenn Sie glauben, dass es sich um einen Fehler handelt, wenden Sie sich an Ihren Administrator.',
     ],
+    'link' => [
+        'title' => 'Dieser Link ist nicht mehr gültig',
+        'message' => 'Er ist möglicherweise abgelaufen oder wurde unterwegs verändert. Bitten Sie die Person, die ihn gesendet hat, um einen neuen.',
+    ],
+
     404 => [
         'title' => 'Seite nicht gefunden',
         'message' => 'Die gesuchte Seite wurde nicht gefunden. Möglicherweise wurde sie verschoben oder existiert nicht mehr.',

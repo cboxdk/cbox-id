@@ -19,6 +19,11 @@ return [
         'title' => 'Acces refuzat',
         'message' => 'Nu aveți permisiunea de a vedea această pagină. Dacă credeți că este o greșeală, contactați administratorul.',
     ],
+    'link' => [
+        'title' => 'Acest link nu mai este valabil',
+        'message' => 'Este posibil să fi expirat sau să fi fost modificat pe drum. Cereți unul nou persoanei care vi l-a trimis.',
+    ],
+
     404 => [
         'title' => 'Pagina nu a fost găsită',
         'message' => 'Nu am găsit pagina pe care o căutați. Este posibil să fi fost mutată sau să nu mai existe.',

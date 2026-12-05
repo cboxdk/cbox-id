@@ -22,6 +22,11 @@ return [
         'message' => 'Vous n’avez pas l’autorisation d’afficher cette page. Si vous pensez qu’il s’agit d’une erreur, contactez votre administrateur.',
     ],
 
+    'link' => [
+        'title' => 'Ce lien n’est plus valide',
+        'message' => 'Il a peut-être expiré ou a été modifié en chemin. Demandez-en un nouveau à la personne qui vous l’a envoyé.',
+    ],
+
     '404' => [
         'title' => 'Page introuvable',
         'message' => 'Nous n’avons pas trouvé la page que vous recherchez. Elle a peut-être été déplacée ou n’existe plus.',

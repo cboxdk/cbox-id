@@ -62,9 +62,12 @@
                             <a href="{{ url('/') }}" class="btn btn-primary btn-lg">
                                 {{ __('errors.layout.home') }}
                             </a>
-                            <button type="button" data-error-reload class="btn btn-ghost btn-lg">
-                                {{ __('errors.layout.reload') }}
-                            </button>
+                            {{-- Reloading a link that no longer holds answers the same: no button for it. --}}
+                            @sectionMissing('reload')
+                                <button type="button" data-error-reload class="btn btn-ghost btn-lg">
+                                    {{ __('errors.layout.reload') }}
+                                </button>
+                            @endif
                     </div>
 
                     @if ($traceId)
@@ -76,7 +79,7 @@
                                     title="{{ __('errors.layout.copy_trace') }}"
                                     class="mono"
                                     style="display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:6px 10px;cursor:pointer;font-size:12px;color:var(--foreground);overflow-wrap:anywhere;text-align:left">
-                                <span style="color:var(--muted-foreground)">{{ __('errors.layout.trace_id') }}</span>
+                                <span style="color:var(--muted-foreground);white-space:nowrap">{{ __('errors.layout.trace_id') }}</span>
                                 <span>{{ $traceId }}</span>
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted-foreground);flex-shrink:0" aria-hidden="true">
                                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>

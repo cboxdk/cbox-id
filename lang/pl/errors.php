@@ -19,6 +19,11 @@ return [
         'title' => 'Odmowa dostępu',
         'message' => 'Nie masz uprawnień do wyświetlania tej strony. Jeśli uważasz, że to pomyłka, skontaktuj się z administratorem.',
     ],
+    'link' => [
+        'title' => 'Ten link nie jest już ważny',
+        'message' => 'Mógł wygasnąć albo zostać zmieniony po drodze. Poproś nadawcę o nowy.',
+    ],
+
     404 => [
         'title' => 'Strona nieznaleziona',
         'message' => 'Nie znaleźliśmy szukanej strony. Mogła zostać przeniesiona lub już nie istnieje.',

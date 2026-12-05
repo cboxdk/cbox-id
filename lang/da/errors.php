@@ -22,6 +22,11 @@ return [
         'message' => 'Du har ikke tilladelse til at se denne side. Hvis du mener at det er en fejl, så kontakt din administrator.',
     ],
 
+    'link' => [
+        'title' => 'Linket er ikke længere gyldigt',
+        'message' => 'Det kan være udløbet eller blevet ændret undervejs. Bed den der sendte det, om et nyt.',
+    ],
+
     '404' => [
         'title' => 'Siden blev ikke fundet',
         'message' => 'Vi kunne ikke finde den side du ledte efter. Den er måske flyttet eller findes ikke længere.',

@@ -170,6 +170,35 @@ it('paints every door on a customer environment in its brand', function (): void
     assertEnvironmentDoor(test()->get((string) doorAuthorize($clientId, 'create_organization')->headers->get('Location')), 'oauth/create-organization');
 });
 
+/**
+ * The consent screen says who registered the app, so a name somebody chose is not taken for
+ * a vouched one. An app of the environment itself was registered by whoever runs the
+ * environment: on a vendor's environment that is the vendor. It read "Registered by Cbox
+ * ID" under the vendor's logo, to a person who came to file a tax return.
+ */
+it('names the vendor as who registered an app of its own environment', function (): void {
+    brandedDoorEnvironment();
+
+    $clientId = app(ClientRegistry::class)->register(new NewClient(
+        'Expense Reports',
+        ClientType::Public,
+        redirectUris: ['https://app.cboxtax.test/cb'],
+        grantTypes: ['authorization_code'],
+        scopes: ['openid', 'profile'],
+    ))->client->client_id;
+
+    $anna = app(Subjects::class)->create('anna@hansen.test', 'Anna Hansen', 'a-strong-unbreached-passphrase');
+    $team = app(Organizations::class)->create(new NewOrganization('Hansen Revision', 'hansen-revision'));
+    app(Memberships::class)->add($team->id, $anna->id, MembershipRole::Owner);
+    attemptLogin(['email' => 'anna@hansen.test', 'password' => 'a-strong-unbreached-passphrase'])->assertSessionHasNoErrors();
+
+    doorAuthorize($clientId, 'consent')->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('oauth/consent')
+            ->where('client.name', 'Expense Reports')
+            ->where('client.owner', 'cboxtax'));
+});
+
 it('leaves the console on that host in Cbox\'s own name', function (): void {
     brandedDoorEnvironment();
     // The persistent customer console is a deployment's choice; the Members page is its.

@@ -74,7 +74,10 @@ export default function AcceptInvite({
                     policyLabel={t('auth.password_field.policy', { count: 12 })}
                     error={form.errors.password}
                     value={form.data.password}
-                    onChange={(event) => form.setData('password', event.target.value)}
+                    onChange={(event) => {
+                        form.setData('password', event.target.value);
+                        form.clearErrors('password');
+                    }}
                 />
 
                 <p className="text-xs" style={{ color: 'var(--faint)' }}>

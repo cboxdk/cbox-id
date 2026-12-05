@@ -19,6 +19,11 @@ return [
         'title' => 'Prístup zamietnutý',
         'message' => 'Nemáte oprávnenie zobraziť túto stránku. Ak si myslíte, že ide o chybu, obráťte sa na správcu.',
     ],
+    'link' => [
+        'title' => 'Tento odkaz už nie je platný',
+        'message' => 'Možno vypršal alebo sa cestou zmenil. Požiadajte toho, kto vám ho poslal, o nový.',
+    ],
+
     404 => [
         'title' => 'Stránka sa nenašla',
         'message' => 'Hľadanú stránku sme nenašli. Mohla byť presunutá alebo už neexistuje.',

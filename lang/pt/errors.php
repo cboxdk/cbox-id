@@ -19,6 +19,11 @@ return [
         'title' => 'Acesso negado',
         'message' => 'Não tem permissão para ver esta página. Se considera que se trata de um erro, contacte o seu administrador.',
     ],
+    'link' => [
+        'title' => 'Esta ligação já não é válida',
+        'message' => 'Pode ter expirado ou sido alterada pelo caminho. Peça uma nova a quem a enviou.',
+    ],
+
     404 => [
         'title' => 'Página não encontrada',
         'message' => 'Não encontrámos a página que procura. Pode ter sido movida ou já não existir.',

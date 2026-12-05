@@ -5472,6 +5472,8 @@ export type MessageKey =
     | 'errors.layout.reload'
     | 'errors.layout.share_trace'
     | 'errors.layout.trace_id'
+    | 'errors.link.message'
+    | 'errors.link.title'
     | 'errors.locale_conflict'
     | 'hosted.authenticator_link.back'
     | 'hosted.authenticator_link.install'
