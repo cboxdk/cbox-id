@@ -239,6 +239,11 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ### Fixed
 
+- **An invitation link that is too old says so.** A team invitation opened after its week, or with the address cut short by a mail client, answered "Access denied. You don't have permission to view this page … contact your administrator" with a Reload button. It reads "This link is no longer valid", says it may have expired and to ask whoever sent it for a new one, and offers no reload. Still a 403; the same sentence for any signed link.
+- **The consent screen names the vendor, not Cbox ID, as who registered the vendor's own app.** On a customer's environment an app that belongs to the environment read "Registered by Cbox ID" under the vendor's logo. It names the environment.
+- **A short password on sign-up is answered in the page.** The browser drew its own bubble ("Please lengthen this text to 12 characters or more"), in the browser's language, over the button. The form says "The password must be at least 12 characters." under the field like every other mistake, on sign-up, reset password and accepting an invitation.
+- **A field's error goes when the field is edited.** "The name field is required." stayed under a name that had since been typed, until the next submit (sign-up, reset password, forgot password, accepting an invitation).
+- **"Trace ID" on an error page stays on one line** on a phone.
 - **The setup portal's audit log fits a phone.** On a 390px phone the "From" and "To" dates sat side by side in half the row, and "To" was pushed off the screen with the page scrolling sideways after it. The pair takes the full row from the width where there are two columns.
 - **The setup portal's date picker in the reader's language.** "Pick a date", the weekdays, "Today" and "Previous month" were English whatever language the IT administrator had chosen. cbox-ui's controls get their words in the portal as they do in the console.
 - **The setup portal's small links take a finger.** "All setup tasks", "Choose another provider", "Set up another connection" and a provider's documentation link were 16–20px tall on a touch screen; the tap area is 44px, the look is unchanged.

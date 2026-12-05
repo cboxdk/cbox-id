@@ -99,7 +99,13 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
                         id={id}
                         scale="lg"
                         type={visible ? 'text' : 'password'}
-                        minLength={props.autoComplete === 'new-password' ? minLength : undefined}
+                        // NO NATIVE `minLength`. It made the browser answer a short password
+                        // with its own bubble ("Please lengthen this text to 12 characters or
+                        // more"), in the browser's language and over the form, while every
+                        // other mistake on the page is answered in the page, in the reader's
+                        // language. The line under the field says the rule as they type and
+                        // the server says it when they submit.
+                        //
                         // Safari and iOS read this when they offer to generate one. Without
                         // it they can produce a password this tenant's policy then refuses,
                         // after the person has already saved it.

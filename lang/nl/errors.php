@@ -19,6 +19,11 @@ return [
         'title' => 'Toegang geweigerd',
         'message' => 'Je hebt geen toestemming om deze pagina te bekijken. Neem contact op met je beheerder als je denkt dat dit een fout is.',
     ],
+    'link' => [
+        'title' => 'Deze link is niet meer geldig',
+        'message' => 'Hij is mogelijk verlopen of onderweg gewijzigd. Vraag de afzender om een nieuwe.',
+    ],
+
     404 => [
         'title' => 'Pagina niet gevonden',
         'message' => 'We kunnen de gezochte pagina niet vinden. Deze is mogelijk verplaatst of bestaat niet meer.',

@@ -50,6 +50,14 @@ export default function Signup({
 
     const onToken = useCallback((token: string) => form.setData('turnstileToken', token), [form]);
 
+    // A field's error is about what was in it. Once the person types in it again, the
+    // sentence is about something that is no longer there: "The name field is required."
+    // stayed under a name until the next submit.
+    const edit = (field: 'organization' | 'name' | 'email' | 'password', value: string): void => {
+        form.setData(field, value);
+        form.clearErrors(field);
+    };
+
     return (
         <>
             <h1 className="auth-title">
@@ -110,7 +118,7 @@ export default function Signup({
                             autoComplete="organization"
                             placeholder={t('auth.signup.organization_placeholder')}
                             value={form.data.organization}
-                            onChange={(event) => form.setData('organization', event.target.value)}
+                            onChange={(event) => edit('organization', event.target.value)}
                         />
                     </Field>
                 )}
@@ -123,7 +131,7 @@ export default function Signup({
                             autoComplete="name"
                             placeholder={t('auth.signup.name_placeholder')}
                             value={form.data.name}
-                            onChange={(event) => form.setData('name', event.target.value)}
+                            onChange={(event) => edit('name', event.target.value)}
                         />
                     </Field>
 
@@ -138,7 +146,7 @@ export default function Signup({
                             spellCheck={false}
                             placeholder="dana@acme.com"
                             value={form.data.email}
-                            onChange={(event) => form.setData('email', event.target.value)}
+                            onChange={(event) => edit('email', event.target.value)}
                         />
                     </Field>
                 </div>
@@ -155,7 +163,7 @@ export default function Signup({
                         hideLabel={t('auth.password_field.hide')}
                         error={form.errors.password}
                         value={form.data.password}
-                        onChange={(event) => form.setData('password', event.target.value)}
+                        onChange={(event) => edit('password', event.target.value)}
                     />
                     <p className="mt-1 text-xs" style={{ color: 'var(--faint)' }}>
                         {t('auth.signup.breach_note')}

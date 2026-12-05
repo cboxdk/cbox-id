@@ -102,6 +102,23 @@ final class BrandContext
     }
 
     /**
+     * Who runs the environment this request is in, for a sentence that names them: the
+     * environment's own name on a customer's environment, null on the platform's (where the
+     * answer is the product). Not {@see name()}: that one prefers a pinned organization,
+     * and an organization is a customer OF the environment, not who runs it.
+     */
+    public function environmentName(): ?string
+    {
+        if (! app(PlaneResolver::class)->onCustomerEnvironment()) {
+            return null;
+        }
+
+        $name = $this->environment()?->name;
+
+        return is_string($name) && $name !== '' ? $name : null;
+    }
+
+    /**
      * The name to put in `<title>` and on the sign-in card, or null for the platform's own:
      * the pinned organization's, else — at a door on a customer's environment — the
      * environment's, which is the name its Branding page previews the sign-in under.

@@ -58,7 +58,10 @@ export default function ResetPassword({ token, forApp }: Props) {
                     hideLabel={t('auth.password_field.hide')}
                     error={form.errors.password}
                     value={form.data.password}
-                    onChange={(event) => form.setData('password', event.target.value)}
+                    onChange={(event) => {
+                        form.setData('password', event.target.value);
+                        form.clearErrors('password');
+                    }}
                 />
 
                 <PasswordField
@@ -70,7 +73,10 @@ export default function ResetPassword({ token, forApp }: Props) {
                     hideLabel={t('auth.password_field.hide')}
                     error={form.errors.password_confirmation}
                     value={form.data.password_confirmation}
-                    onChange={(event) => form.setData('password_confirmation', event.target.value)}
+                    onChange={(event) => {
+                        form.setData('password_confirmation', event.target.value);
+                        form.clearErrors('password_confirmation');
+                    }}
                 />
 
                 <Button

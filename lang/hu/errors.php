@@ -19,6 +19,11 @@ return [
         'title' => 'Hozzáférés megtagadva',
         'message' => 'Nincs jogosultságod az oldal megtekintéséhez. Ha szerinted ez tévedés, fordulj a rendszergazdádhoz.',
     ],
+    'link' => [
+        'title' => 'Ez a hivatkozás már nem érvényes',
+        'message' => 'Lehet, hogy lejárt, vagy útközben megváltozott. Kérjen újat attól, aki küldte.',
+    ],
+
     404 => [
         'title' => 'Nem található oldal',
         'message' => 'Nem találjuk a keresett oldalt. Lehet, hogy máshová került vagy már nem létezik.',

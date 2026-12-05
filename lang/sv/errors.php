@@ -22,6 +22,11 @@ return [
         'message' => 'Du har inte behörighet att visa den här sidan. Om du tror att det är fel, kontakta din administratör.',
     ],
 
+    'link' => [
+        'title' => 'Länken är inte längre giltig',
+        'message' => 'Den kan ha gått ut eller ändrats på vägen. Be den som skickade den om en ny.',
+    ],
+
     '404' => [
         'title' => 'Sidan hittades inte',
         'message' => 'Vi kunde inte hitta sidan du letade efter. Den kan ha flyttats eller finns inte längre.',

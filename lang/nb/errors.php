@@ -19,6 +19,11 @@ return [
         'title' => 'Ingen tilgang',
         'message' => 'Du har ikke tillatelse til å se denne siden. Hvis du mener at dette er en feil, tar du kontakt med administratoren din.',
     ],
+    'link' => [
+        'title' => 'Lenken er ikke lenger gyldig',
+        'message' => 'Den kan ha utløpt eller blitt endret underveis. Be den som sendte den, om en ny.',
+    ],
+
     404 => [
         'title' => 'Fant ikke siden',
         'message' => 'Vi fant ikke siden du lette etter. Den kan ha blitt flyttet eller finnes ikke lenger.',

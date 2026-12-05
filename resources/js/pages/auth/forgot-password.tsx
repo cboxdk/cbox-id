@@ -77,7 +77,10 @@ export default function ForgotPassword(_props: Props) {
                             spellCheck={false}
                             placeholder="you@company.com"
                             value={form.data.email}
-                            onChange={(event) => form.setData('email', event.target.value)}
+                            onChange={(event) => {
+                                form.setData('email', event.target.value);
+                                form.clearErrors('email');
+                            }}
                         />
                     </Field>
 

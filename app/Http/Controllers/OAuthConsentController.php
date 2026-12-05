@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Props\Auth\SocialProviderProps;
 use App\Http\Requests\OAuth\ChooseOrganizationRequest;
 use App\Http\Requests\OAuth\CreateOrganizationRequest;
+use App\Platform\Appearance\BrandContext;
 use App\Platform\CurrentUser;
 use App\Platform\FrontendApi\LoginTickets;
 use App\Platform\FrontendApi\SignInWithTicket;
@@ -1747,6 +1748,16 @@ final readonly class OAuthConsentController extends PageController
         if ($client->organization_id !== null) {
             return app(Organizations::class)->find($client->organization_id)->name
                 ?? __('oauth.consent.unknown_owner');
+        }
+
+        // AN APP OF THE ENVIRONMENT ITSELF was registered by whoever runs the environment.
+        // On a customer's environment that is the vendor whose name is on this page, not
+        // this product: "Registered by Cbox ID" under Ledger's logo named somebody the
+        // person signing in to Ledger has never heard of.
+        $environmentName = app(BrandContext::class)->environmentName();
+
+        if ($environmentName !== null) {
+            return $environmentName;
         }
 
         $platformName = config('app.name');

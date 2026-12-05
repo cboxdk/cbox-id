@@ -71,6 +71,16 @@ it('requires a valid signature to reach the accept page', function (): void {
     // into the address bar without the signature is refused before the page runs.
     $this->get('/invite/'.$pending->token.'/accept')->assertForbidden();
 
+    // The same refusal for a link that is a week old, and what the invitee reads then: what
+    // happened and who to ask. It was "Access denied … contact your administrator" with a
+    // Reload button, to somebody with no administrator and nothing a reload would change.
+    $this->get(URL::temporarySignedRoute('organization.invite.accept', now()->subMinute(), ['token' => $pending->token]))
+        ->assertForbidden()
+        ->assertSee(__('errors.link.title'))
+        ->assertSee(__('errors.link.message'))
+        ->assertDontSee(__('errors.403.title'))
+        ->assertDontSee('data-error-reload', false);
+
     // …and the same holds for the WRITE. Signing only the page would leave the shorter
     // path open: guess a token, post to it, and be admitted without ever loading the page
     // whose signature was supposed to be the gate.

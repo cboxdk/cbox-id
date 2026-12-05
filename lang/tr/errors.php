@@ -19,6 +19,11 @@ return [
         'title' => 'Erişim reddedildi',
         'message' => 'Bu sayfayı görüntüleme izniniz yok. Bunun bir hata olduğunu düşünüyorsanız yöneticinizle iletişime geçin.',
     ],
+    'link' => [
+        'title' => 'Bu bağlantı artık geçerli değil',
+        'message' => 'Süresi dolmuş veya yolda değişmiş olabilir. Gönderen kişiden yenisini isteyin.',
+    ],
+
     404 => [
         'title' => 'Sayfa bulunamadı',
         'message' => 'Aradığınız sayfayı bulamadık. Sayfa taşınmış veya kaldırılmış olabilir.',

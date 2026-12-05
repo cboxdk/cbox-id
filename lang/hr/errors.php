@@ -19,6 +19,11 @@ return [
         'title' => 'Pristup zabranjen',
         'message' => 'Nemate dopuštenje za pregled ove stranice. Ako mislite da je riječ o pogrešci, obratite se administratoru.',
     ],
+    'link' => [
+        'title' => 'Ova poveznica više ne vrijedi',
+        'message' => 'Možda je istekla ili je putem izmijenjena. Zatražite novu od osobe koja vam ju je poslala.',
+    ],
+
     404 => [
         'title' => 'Stranica nije pronađena',
         'message' => 'Nismo pronašli stranicu koju tražite. Možda je premještena ili više ne postoji.',
