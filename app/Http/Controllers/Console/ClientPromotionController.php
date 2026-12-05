@@ -148,6 +148,6 @@ final readonly class ClientPromotionController extends ConsoleController
             'secret' => $copied->secret,
         ]);
 
-        return back()->with('status', "Copied to {$target->name}. Copy its credentials now — the secret will not be shown again.");
+        return back()->with('status', __('console.app_copied_to_environment', ['environment' => $target->name]));
     }
 }

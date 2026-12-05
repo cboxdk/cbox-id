@@ -605,8 +605,10 @@
             grid-template-columns: 1fr 1fr;
         }
     }
-    /* Two columns exist from 348px (2 × 168 + the gap), so a span of two is safe from 360. */
-    @container (min-width: 360px) {
+    /* Two columns exist from 348px (2 × 168 + the gap), and the pair spans both from that
+       same width. It was 360px: between the two, on a 390px phone with 20px margins, the
+       pair sat side by side in ONE 169px column and pushed "To" off the screen. */
+    @container (min-width: 348px) {
         .cbx-filter-range,
         .cbx-filter-wide {
             grid-column: span 2;
@@ -3715,6 +3717,10 @@
         content: '';
         position: absolute;
         inset: -12px 0;
+    }
+    /* The same line in 12px text is 16px tall: 14px either side. */
+    .tap-line.text-xs::before {
+        inset: -14px 0;
     }
     /* "Open console" sits above the row's buttons: far enough that its 44px ends where
        theirs begin. */

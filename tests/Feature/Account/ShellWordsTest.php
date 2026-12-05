@@ -18,6 +18,24 @@ it('ships the shell\'s words to every page drawn in the shell, and not to the do
 });
 
 /**
+ * The setup portal has no shell and draws cbox-ui's controls: the date picker on its audit
+ * log read "Pick a date", "December" and "Today" on a Danish page. It gets the words, and
+ * is still not a page drawn in the shell (which is what admits Help's API in the CSP).
+ */
+it('ships the words of cbox-ui\'s controls to the setup portal, which draws no shell', function (): void {
+    expect(HostedTranslations::namespacesFor('portal/audit-logs'))->toContain('shell');
+
+    $translations = app(HostedTranslations::class);
+    $translations->forPage('portal/audit-logs');
+
+    expect($translations->drawsShell())->toBeFalse();
+
+    $translations->forPage('console/dashboard');
+
+    expect($translations->drawsShell())->toBeTrue();
+});
+
+/**
  * EVERY PAGE, BY THE LAYOUT IT IS DRAWN IN, not by a list somebody keeps.
  *
  * The catalog is chosen by the page's folder (`auth/…` are the doors, which have no shell)

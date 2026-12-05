@@ -1,3 +1,4 @@
+import { CboxLocalizationProvider } from '@cboxdk/cbox-ui';
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { DoorBrand } from '@/chrome/DoorBrand';
@@ -5,6 +6,7 @@ import { LanguagePicker } from '@/chrome/LanguagePicker';
 import { RouteAnnouncer } from '@/chrome/RouteAnnouncer';
 import { Toaster } from '@/chrome/Toaster';
 import { useDocumentLanguage, useTranslator } from '@/i18n';
+import { useShellWords } from '@/i18n/shellWords';
 import { toggleTheme } from '@/lib/theme';
 import type { SharedProps } from '@/types';
 import { Icon, TooltipProvider } from '@/ui';
@@ -21,6 +23,7 @@ import { Icon, TooltipProvider } from '@/ui';
 export default function PortalLayout({ children }: { children: ReactNode }) {
     const { app, brand, title } = usePage<SharedProps>().props;
     const { locale, t } = useTranslator();
+    const words = useShellWords();
 
     useDocumentLanguage(locale);
 
@@ -69,7 +72,18 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                     className="flex-1 w-full mx-auto px-5 sm:px-8 py-8 sm:py-12"
                     style={{ maxWidth: '46rem' }}
                 >
-                    {children}
+                    {/*
+                        cbox-ui's controls ask the host for their words. Without this the
+                        date picker on the audit log read "Pick a date", "December" and
+                        "Today" in every language.
+                    */}
+                    <CboxLocalizationProvider
+                        locale={words.locale}
+                        translate={words.translate}
+                        formatDate={words.formatDate}
+                    >
+                        {children}
+                    </CboxLocalizationProvider>
                 </main>
 
                 <footer

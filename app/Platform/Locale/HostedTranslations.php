@@ -37,8 +37,13 @@ final class HostedTranslations
      */
     public const CLIENT_NAMESPACES = ['hosted', 'auth', 'oauth', 'portal', 'console', 'service_access', 'billing', 'errors', 'shell'];
 
+    /** The folder of the setup portal's pages. */
+    private const PORTAL = 'portal/';
+
     /** @var list<string>|null */
     private ?array $namespaces = null;
+
+    private bool $portal = false;
 
     public function __construct(
         private readonly Translator $translator,
@@ -52,6 +57,7 @@ final class HostedTranslations
     public function forPage(string $component): void
     {
         $this->namespaces = self::namespacesFor($component);
+        $this->portal = str_starts_with($component, self::PORTAL);
     }
 
     /**
@@ -69,15 +75,20 @@ final class HostedTranslations
             $component === 'auth/connected-services' => ['hosted', 'auth', 'console', 'shell'],
             str_starts_with($component, 'auth/') => ['hosted', 'auth', 'console'],
             str_starts_with($component, 'oauth/') => ['hosted', 'oauth', 'console'],
-            str_starts_with($component, 'portal/') => ['hosted', 'portal', 'console'],
+            // No shell here either, but the setup portal draws cbox-ui's controls (the date
+            // picker on the audit log), and they ask the same catalog for their words.
+            str_starts_with($component, self::PORTAL) => ['hosted', 'portal', 'console', 'shell'],
             default => ['hosted', 'console', 'shell'],
         }, 'errors'];
     }
 
-    /** Whether the page marked for this request is drawn inside `CboxShell` (it gets the `shell` catalog). */
+    /**
+     * Whether the page marked for this request is drawn inside `CboxShell` (it gets the
+     * `shell` catalog). The setup portal gets the catalog for its controls and has no shell.
+     */
     public function drawsShell(): bool
     {
-        return in_array('shell', $this->namespaces ?? [], true);
+        return ! $this->portal && in_array('shell', $this->namespaces ?? [], true);
     }
 
     public function toProps(): ?I18nProps
