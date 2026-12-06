@@ -8,6 +8,9 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Platform\Console\EnvironmentConsolePath;
 use App\Platform\StepUpPrompt;
 use App\Platform\Sudo;
+use Cbox\Billing\Client\BillingManagement;
+use Cbox\Billing\Client\Contracts\ManagementTransport;
+use Cbox\Billing\Client\Testing\FakeManagementTransport;
 use Cbox\Id\Organization\Models\Environment;
 use Closure;
 use Database\Seeders\DemoEnvironmentSeeder;
@@ -99,7 +102,13 @@ final class ConsoleCrawl
     /** Whether a clicked route counts against {@see self::PER_ROUTE}; off for {@see self::everyLink()}. */
     private bool $bounded = true;
 
-    public function __construct(private readonly TestCase $test) {}
+    public function __construct(private readonly TestCase $test)
+    {
+        // Every page offers Switch app's list, which is Billing's: an empty one here, so the
+        // crawl never reaches for a Billing it does not have.
+        app()->instance(ManagementTransport::class, new FakeManagementTransport);
+        app()->forgetInstance(BillingManagement::class);
+    }
 
     /**
      * The demo world on the SaaS shape, seeded cheaply: Argon2id at its production cost
