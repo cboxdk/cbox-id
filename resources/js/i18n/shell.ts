@@ -3,6 +3,19 @@
 import type { MessageKey } from './keys';
 
 export const SHELL_MESSAGES: Readonly<Record<string, MessageKey>> = {
+    Here: 'shell.here_aa3b1760',
+    'Remove {app} from favourites': 'shell.remove_app_from_favourites_3a6c6feb',
+    'Add {app} to favourites': 'shell.add_app_to_favourites_a6cb787b',
+    'Remove from favourites': 'shell.remove_from_favourites_a5bdeced',
+    'Add to favourites': 'shell.add_to_favourites_9e619bff',
+    Try: 'shell.try_85d6c071',
+    'Your apps in {organization}': 'shell.your_apps_in_organization_6b379122',
+    'Get more apps': 'shell.get_more_apps_d1e0e599',
+    'Try them in {organization}.': 'shell.try_them_in_organization_1803ea9f',
+    'No matches.': 'shell.no_matches_d6572bd2',
+    'Find app': 'shell.find_app_9e3e5f5f',
+    Favourites: 'shell.favourites_d97d51d3',
+    'None of your apps match “{query}”.': 'shell.none_of_your_apps_match_query_f9144446',
     '(locked)': 'shell.locked_f832bb4f',
     '(optional)': 'shell.optional_0059798b',
     '(required)': 'shell.required_89db19f6',

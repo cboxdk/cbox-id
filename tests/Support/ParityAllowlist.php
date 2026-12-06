@@ -235,6 +235,8 @@ final class ParityAllowlist
             'console.locale.update',
             'environment.locale.update',
             'platform.locale.update',
+            // The signed-in person's favourite apps in Switch app (their shared `app_switcher`).
+            'apps.favorites.update',
             // The shared shell's own preferences (theme, pinned rail, Help open) and marking
             // its bell read: the signed-in person's chrome, not a management write.
             'console.shell.preferences',

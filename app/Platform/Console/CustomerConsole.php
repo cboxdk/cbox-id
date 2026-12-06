@@ -122,6 +122,9 @@ final class CustomerConsole
     private const WITHHELD = [
         // Cbox product support is for workspace operators, not customer admin portals.
         'support.session',
+        // Cbox's Switch app, which the white-labelled console does not draw.
+        'apps.favorites',
+        'apps.favorites.update',
         'get-started',
         'get-started.dismiss',
         'dashboard.checklist.dismiss',

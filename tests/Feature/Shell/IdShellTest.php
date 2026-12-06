@@ -3,8 +3,14 @@
 declare(strict_types=1);
 
 use App\Platform\Console\EnvironmentConsolePath;
+use App\Platform\Locale\ConsolePreferences;
 use App\Platform\Organizations\OrganizationDirectory;
 use App\Platform\Shell\IdShell;
+use Cbox\Billing\Client\BillingManagement;
+use Cbox\Billing\Client\Contracts\ManagementTransport;
+use Cbox\Billing\Client\Testing\FakeManagementTransport;
+use Cbox\Billing\Client\ValueObjects\OrganizationApp;
+use Cbox\Billing\Client\ValueObjects\OrganizationApps;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Kernel\Tenancy\Contracts\EnvironmentContext;
 use Cbox\Id\Kernel\Tenancy\GenericEnvironment;
@@ -22,6 +28,7 @@ use Cbox\Id\Platform\PlatformRoot;
 use Cbox\Id\Platform\TenantProvisioner;
 use Cbox\Id\Platform\ValueObjects\KeyProvenance;
 use Cbox\Id\Platform\ValueObjects\TenantBlueprint;
+use Cbox\Id\UserProperties\PropertyDocuments;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -425,4 +432,58 @@ it('leaves an archived organization out of the organization switcher (production
     expect($ids)->toContain($orgs['aId'])
         ->and($ids)->not->toContain($orgs['bId'])
         ->and(array_count_values(array_column($rows, 'name'))[$name] ?? 0)->toBe(1);
+})->group('shell');
+
+/**
+ * SWITCH APP: Billing owns which apps there are (its list, served at /switch-app/billing for
+ * the organization the page stands in), and the person's favourites are Cbox ID's shared
+ * `app_switcher` property, the same document every Cbox app reads.
+ */
+function billingApps(string $organizationId, string $key): void
+{
+    app()->instance(ManagementTransport::class, (new FakeManagementTransport)->withApps($organizationId, new OrganizationApps([
+        new OrganizationApp($key, ucfirst($key), 'https://'.$key.'.example.test', true, iconUrl: 'https://id.example.test/app-icons/'.$key.'.svg'),
+        new OrganizationApp('sites', 'Sites', 'https://sites.example.test', false, admissionUrl: 'https://billing.example.test/waitlists/acp_1'),
+    ])));
+    app()->forgetInstance(BillingManagement::class);
+}
+
+it('lists Billing\'s apps for the organization the page stands in, and only for its members', function (): void {
+    $orgs = shellTwoOrganizations();
+    billingApps($orgs['bId'], 'brain');
+    signInAsMember($orgs['subjectId']);
+
+    $url = (string) $this->get(onAppHost('/orgs/'.$orgs['b'].'/projects'))->assertOk()->inertiaProps('shell.apps.catalogUrl');
+
+    expect($url)->toBe('/switch-app/billing?organization='.$orgs['b']);
+    $this->getJson(onAppHost($url))->assertOk()
+        ->assertJsonPath('apps.0.key', 'brain')
+        ->assertJsonPath('apps.0.in_organization', true)
+        ->assertJsonPath('apps.0.icon_url', 'https://id.example.test/app-icons/brain.svg')
+        ->assertJsonPath('apps.1.in_organization', false);
+
+    // A member of the other organization only is refused this one's list.
+    [, $memberId] = addMember($orgs['aId'], MembershipRole::Member, 'aonly@switch.example', 'A Only');
+    signInAsMember($memberId);
+    $this->getJson(onAppHost($url))->assertForbidden();
+})->group('shell');
+
+it('keeps the person\'s favourite apps in Cbox ID\'s shared app_switcher property', function (): void {
+    $orgs = shellTwoOrganizations();
+    signInAsMember($orgs['subjectId']);
+
+    $this->getJson(onAppHost('/switch-app/favorites'))->assertOk()->assertExactJson(['version' => 0, 'favorites' => []]);
+    $this->putJson(onAppHost('/switch-app/favorites'), ['version' => 0, 'favorites' => ['sites', 'brain']])
+        ->assertOk()->assertExactJson(['version' => 1, 'favorites' => ['sites', 'brain']]);
+
+    // A save from a device that read before that one is refused, not merged.
+    $this->putJson(onAppHost('/switch-app/favorites'), ['version' => 0, 'favorites' => []])->assertStatus(409);
+
+    $stored = app(PlatformRoot::class)->run(fn () => app(PropertyDocuments::class)->read($orgs['subjectId'], ConsolePreferences::APP_SWITCHER));
+    expect($stored->data->favorites)->toBe(['sites', 'brain']);
+
+    // Somebody else sees their own, which is empty.
+    [, $memberId] = addMember($orgs['aId'], MembershipRole::Member, 'other@switch.example', 'Other');
+    signInAsMember($memberId);
+    $this->getJson(onAppHost('/switch-app/favorites'))->assertOk()->assertExactJson(['version' => 0, 'favorites' => []]);
 })->group('shell');

@@ -72,8 +72,9 @@ final class Surfaces
         'realtime/auth',
         // The app picker's old address: each surface sends it on to the console's switcher.
         // Its catalog feed is the person's own list, read by Switch app in the header of
-        // the console and of a person's own pages on the login host.
-        'switch-app', 'switch-app/catalog',
+        // the console and of a person's own pages on the login host, as are Billing's app
+        // list beside it and the person's favourite apps.
+        'switch-app', 'switch-app/catalog', 'switch-app/billing', 'switch-app/favorites',
         'authenticator/privacy',
         // The Authenticator's Universal Link and the documents that let the app claim it.
         'authenticator/approve/*', '.well-known/apple-app-site-association', '.well-known/assetlinks.json',

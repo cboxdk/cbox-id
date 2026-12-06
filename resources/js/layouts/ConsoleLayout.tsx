@@ -27,6 +27,7 @@ import {
     TIME_ZONE_COOKIE,
     writeFormatCookie,
 } from '@/lib/formats';
+import { useAppFavorites } from '@/lib/appFavorites';
 import { setNavPinned, useRailPinned } from '@/lib/navPin';
 import { setThemePreference } from '@/lib/theme';
 import { useShellWords } from '@/i18n/shellWords';
@@ -319,7 +320,8 @@ function writeCookie(name: string, value: string): void {
  * ({@see TenantConsoleLayout}). A page with no chrome (mid-sign-in) renders bare.
  */
 export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
-    const { shell, tenantShell, auth, title, organizationHub, i18n } = usePage<SharedProps>().props;
+    const { shell, tenantShell, auth, title, organizationHub, i18n, appCatalogUrl } =
+        usePage<SharedProps>().props;
     const environmentFrame = shell?.environmentFrame;
 
     useDocumentLanguage(i18n?.locale ?? 'en');
@@ -329,7 +331,10 @@ export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
     // The shell's own words (rail, header, account menu, ⌘K, Help) in the page's language.
     const { locale, translate: translateShell, formatDate: formatShellDate } = useShellWords();
 
-    useAppMark(shell?.app.key, shell?.apps.catalogUrl);
+    // The mark's icon is this catalog's; Switch app's list is Billing's (`shell.apps`).
+    useAppMark(shell?.app.key, appCatalogUrl ?? undefined);
+
+    const appFavorites = useAppFavorites(auth.user?.id ?? null);
 
     // Labels or icons: the person's choice, and until they make one, by the room there is.
     const railPinned = useRailPinned();
@@ -443,6 +448,7 @@ export default function ConsoleLayout({ children: page }: ConsoleLayoutProps) {
                     LinkComponent={ShellLink}
                     icons={ID_ICONS}
                     onPreferenceChange={onPreferenceChange}
+                    appFavorites={appFavorites}
                     renderCreate={(form) => {
                         const spec = shell.createForms?.[form.creatable.key];
 
