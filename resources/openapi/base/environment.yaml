@@ -1435,6 +1435,69 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+  /users/{id}/properties:
+    get:
+      operationId: users_properties_list
+      x-action: users.properties.list
+      tags: [User properties]
+      summary: Read a user's property documents
+      description: "One document per user-property namespace of this environment, `preferences` always among them; a namespace without a document reads `{}` at version 0. Requires scope `users:read`."
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [user_id, namespace, data, version]
+                      properties:
+                        user_id: { type: string }
+                        namespace: { type: string }
+                        data: { type: object }
+                        version: { type: integer }
+        "202": { $ref: "#/components/responses/ApprovalRequired" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /user-property-namespaces:
+    get:
+      operationId: user_property_namespaces_list
+      x-action: user_property_namespaces.list
+      tags: [User properties]
+      summary: List the user-property namespaces
+      description: "Every namespace of this environment with its app and webhook grants. Requires scope `user_property_namespaces:read`."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [name, readers, writers, webhooks]
+                      properties:
+                        name: { type: string }
+                        readers: { type: array, items: { type: string } }
+                        writers: { type: array, items: { type: string } }
+                        webhooks: { type: object, additionalProperties: { type: string } }
+        "202": { $ref: "#/components/responses/ApprovalRequired" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
   /users/{id}/environment-roles/{role_id}:
     get:
       operationId: users_environment_roles_get

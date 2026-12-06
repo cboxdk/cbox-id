@@ -133,7 +133,7 @@ it('lists only the tools the key\'s scopes allow, plus whoami, list_actions and 
 
     $people = array_keys(mcpTools(mcpIssue([EnvironmentApiScope::UsersRead])->plaintext));
 
-    expect($people)->toEqualCanonicalizing(['whoami', 'list_actions', 'approval_status', 'users_list', 'users_get', 'users_sessions_list']);
+    expect($people)->toEqualCanonicalizing(['whoami', 'list_actions', 'approval_status', 'users_list', 'users_get', 'users_sessions_list', 'users_properties_list']);
 
     $nothing = array_keys(mcpTools(mcpIssue([EnvironmentApiScope::DirectoriesRead])->plaintext));
 

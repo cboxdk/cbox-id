@@ -195,6 +195,7 @@ function sweepBody(ActionDefinition $action, array $own): array
         'token_vault.secrets.rotate' => ['secret' => 'rotated'],
         'token_vault.grants.create' => ['client_id' => 'sweep-agent'],
         'users.password.set' => ['password' => 'a-strong-unbreached-passphrase', 'reason' => 'sweep'],
+        'users.properties.update' => ['namespace' => 'preferences', 'version' => 0],
         default => [],
     })];
 }

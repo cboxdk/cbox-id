@@ -90,6 +90,7 @@ enum HelpTopic: string
     case PlatformSearch = 'platform-search';
     case PlatformQueues = 'platform-queues';
     case Operators = 'operators';
+    case UserProperties = 'user-properties';
 
     /** The popover heading — the concept's name, not the page's. */
     public function title(): string
@@ -149,6 +150,7 @@ enum HelpTopic: string
             self::LogStreaming => __('console.sending_the_audit_log_to_your_own_tools_061b9609'),
             self::AuditLogs => __('console.what_your_app_records_about_each_organization_3c1ad833'),
             self::FineGrainedAuthorization => __('console.who_may_do_what_to_which_of_your_app_s_resources_a6227e5b'),
+            self::UserProperties => __('console.user_properties_help_title'),
             self::DataExports => __('console.exports_retention_6d540b79'),
             self::RiskEvents => __('console.sign_ins_that_looked_suspicious_5d581685'),
             self::Radar => __('console.allowing_challenging_and_blocking_sign_ins_1df777ec'),
@@ -288,6 +290,7 @@ enum HelpTopic: string
 
             self::PlatformQueues => __('console.webhooks_sign_out_notices_to_connected_apps_role_update_776577f9'),
             self::Operators => __('console.platform_operators_administer_every_organization_and_en_36866fb1'),
+            self::UserProperties => __('console.user_properties_help_summary'),
         };
     }
 
@@ -319,6 +322,7 @@ enum HelpTopic: string
             self::ActivityLog => 'guides/activity-log',
             self::AuditLogs => 'guides/audit-logs',
             self::FineGrainedAuthorization => 'guides/fine-grained-authorization',
+            self::UserProperties => 'guides/user-properties',
             self::LogStreaming => 'guides/log-streams',
             self::EnvironmentDomains => 'guides/custom-domains',
             self::AgentApprovals => 'guides/agent-approvals',

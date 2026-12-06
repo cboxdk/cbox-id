@@ -9,6 +9,8 @@ use App\Actions\Members\ChangeMemberRole;
 use App\Actions\Members\GrantMemberRole;
 use App\Actions\Members\RemoveMember;
 use App\Actions\Members\RevokeMemberRole;
+use App\Actions\UserProperties\ListUserProperties;
+use App\Actions\UserProperties\UpdateUserProperties;
 use App\Actions\Users\CreateUser;
 use App\Actions\Users\DeactivateUser;
 use App\Actions\Users\EraseUser;
@@ -63,6 +65,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Response;
+use JsonException;
+use stdClass;
 
 /**
  * ENVIRONMENT PLANE › USERS — every end-user identity in this environment, and the whole
@@ -382,6 +386,13 @@ final readonly class EnvironmentUserController extends ConsoleController
                 'startHref' => route('environment.users.support-sessions.store', $model->id),
             ],
             'sessions' => $this->sessionProps($model->id),
+            /*
+             * PROPERTIES — the person's document in each user-property namespace, read and
+             * changed through the same actions the management API runs. Only on its own
+             * tab: a document is up to 16 KiB, and there is one per namespace.
+             */
+            'properties' => $request->query('section') === 'properties' ? $this->propertyProps($model->id) : null,
+            'userPropertiesHref' => route('environment.user-properties'),
             // The same lists every other roster in the product offers. The membership rows
             // name Owner so an owner's row says what it holds; nothing offers it.
             'assignableRoles' => RoleOptionProps::organization(),
@@ -431,6 +442,54 @@ final readonly class EnvironmentUserController extends ConsoleController
         $result = $this->act(UpdateUser::class, $changes, ['name' => 'name', 'email' => 'email'], 'email');
 
         return $result instanceof RedirectResponse ? $result : back()->with('status', __('console.profile_updated_3a06720a'));
+    }
+
+    /**
+     * Save one namespace's document as edited: the keys whose value changed are set, the keys
+     * no longer there are removed, at the version the page read — so a change somebody else
+     * made since is refused rather than overwritten.
+     */
+    public function updateProperties(Request $request, string $user, string $namespace): RedirectResponse
+    {
+        $this->assertEnvironmentAdmin();
+
+        try {
+            $edited = json_decode($request->string('document')->toString(), false, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            $edited = null;
+        }
+
+        if (! $edited instanceof stdClass) {
+            return back()->withInput()->withErrors(['document' => __('console.user_properties_write_a_json_object')]);
+        }
+
+        $current = new stdClass;
+
+        foreach ($this->runAction(ListUserProperties::class, ['id' => $user])->payload ?? [] as $document) {
+            if (is_array($document) && ($document['namespace'] ?? null) === $namespace && ($document['data'] ?? null) instanceof stdClass) {
+                $current = $document['data'];
+            }
+        }
+
+        $set = [];
+
+        foreach (get_object_vars($edited) as $key => $value) {
+            if (! property_exists($current, $key) || json_encode($current->{$key}) !== json_encode($value)) {
+                $set[$key] = $value;
+            }
+        }
+
+        $remove = array_values(array_diff(array_keys(get_object_vars($current)), array_keys(get_object_vars($edited))));
+
+        $result = $this->act(UpdateUserProperties::class, [
+            'id' => $user,
+            'namespace' => $namespace,
+            'version' => $request->integer('version'),
+            'set' => $set,
+            'remove' => $remove,
+        ], [], 'document');
+
+        return $result instanceof RedirectResponse ? $result : back()->with('status', __('console.user_properties_saved', ['namespace' => $namespace]));
     }
 
     public function setPassword(SetUserPasswordRequest $request, string $user): RedirectResponse
@@ -806,6 +865,31 @@ final readonly class EnvironmentUserController extends ConsoleController
      * The user this page is about, resolved through the environment-scoped model — an id
      * from another environment never matches.
      */
+    /**
+     * @return list<array{namespace: string, version: int, document: string, href: string}>
+     */
+    private function propertyProps(string $userId): array
+    {
+        $documents = [];
+
+        foreach ($this->runAction(ListUserProperties::class, ['id' => $userId])->payload ?? [] as $document) {
+            if (! is_array($document) || ! is_string($document['namespace'] ?? null)) {
+                continue;
+            }
+
+            $documents[] = [
+                'namespace' => $document['namespace'],
+                'version' => is_int($document['version'] ?? null) ? $document['version'] : 0,
+                // Pretty-printed here, so an empty object reads `{}` and not the `[]` a
+                // browser's JSON would make of one PHP had decoded as an array.
+                'document' => (string) json_encode($document['data'] ?? new stdClass, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+                'href' => route('environment.users.properties.update', [$userId, $document['namespace']]),
+            ];
+        }
+
+        return $documents;
+    }
+
     private function resolve(string $user): User
     {
         $model = User::query()->whereKey($user)->first();
