@@ -11,6 +11,7 @@ use App\Http\Controllers\AdminPortalController;
 use App\Http\Controllers\Api\CliBootstrapController;
 use App\Http\Controllers\AppCatalogFeedController;
 use App\Http\Controllers\AppCatalogIconController;
+use App\Http\Controllers\AppFavoritesController;
 use App\Http\Controllers\AppsController;
 use App\Http\Controllers\AuditLogExportDownloadController;
 use App\Http\Controllers\Auth\AccountsController;
@@ -830,6 +831,11 @@ Route::get('/switch-app/catalog', AppCatalogFeedController::class)
 Route::middleware(['plane:console', EnforceImpersonationWindow::class, 'platform.auth', 'locale.console', 'console.customer', 'console.root'])->group(function (): void {
     Route::get('/support/session', App\Assistant\SessionController::class)->middleware('throttle:30,1')->name('support.session');
     Route::post('/interface-language', ConsoleLocaleController::class)->name('console.locale.update');
+    // Switch app's favourites: the person's own, in Cbox ID's shared `app_switcher` property
+    // (AppFavoritesController). Its list is Billing's, at `/switch-app/billing`
+    // (App\Providers\ShellServiceProvider).
+    Route::get('/switch-app/favorites', [AppFavoritesController::class, 'show'])->name('apps.favorites');
+    Route::put('/switch-app/favorites', [AppFavoritesController::class, 'update'])->middleware('throttle:60,1')->name('apps.favorites.update');
     // Live updates: may this person's page listen on its channels? See RealtimeAuthController.
     Route::get('/realtime/auth', RealtimeAuthController::class)->middleware('throttle:120,1')->name('realtime.auth');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

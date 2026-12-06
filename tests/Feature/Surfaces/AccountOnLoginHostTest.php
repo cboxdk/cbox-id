@@ -9,6 +9,9 @@ use App\Platform\PlatformAuth;
 use App\Platform\Surfaces\ConsoleEntry;
 use App\Platform\Surfaces\ReturnUrl;
 use App\Platform\Surfaces\SessionSurface;
+use Cbox\Billing\Client\BillingManagement;
+use Cbox\Billing\Client\Contracts\ManagementTransport;
+use Cbox\Billing\Client\Testing\FakeManagementTransport;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Kernel\Tenancy\Contracts\EnvironmentContext;
 use Cbox\Id\OAuthServer\Contracts\ClientRegistry;
@@ -175,10 +178,12 @@ it('draws those pages in the Cbox shell with only the person\'s own pages in it,
         // The chrome carries the way back; the page does not say it a second time.
         ->and($props['returnTo'])->toBeNull();
 
-    // Switch app reads the person's catalog from this host.
+    // Switch app reads Billing's list, for the organization the person works in, from this host.
+    app()->instance(ManagementTransport::class, new FakeManagementTransport);
+    app()->forgetInstance(BillingManagement::class);
     $this->getJson('https://'.ACCOUNT_LOGIN_HOST.$shell['apps']['catalogUrl'])
         ->assertOk()
-        ->assertJsonStructure(['apps', 'unavailable', 'revision']);
+        ->assertJsonStructure(['apps', 'refresh_after']);
 
     // The page that sent them, kept across their pages.
     $from = 'https://'.ACCOUNT_APP_HOST.'/orgs/acme/projects?tab=1';

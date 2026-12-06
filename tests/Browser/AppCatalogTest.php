@@ -1,9 +1,15 @@
 <?php
 
 declare(strict_types=1);
+use Cbox\Billing\Client\Contracts\ManagementTransport;
+use Cbox\Billing\Client\Testing\FakeManagementTransport;
 use Cbox\Id\Organization\Enums\MembershipRole;
 
-beforeEach(fn () => installedDeployment());
+beforeEach(function (): void {
+    installedDeployment();
+    // Switch app's list is Billing's, which lists no apps for these organizations.
+    app()->instance(ManagementTransport::class, new FakeManagementTransport);
+});
 
 it('shows the catalog editor and keyboard-accessible app selector in both themes', function (): void {
     crudSetup();

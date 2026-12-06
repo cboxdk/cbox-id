@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnforceImpersonationWindow;
 use App\Http\Props\Shared\HelpProps;
 use App\Platform\Console\PaletteActions;
 use App\Platform\Console\ShellPayload;
@@ -14,6 +15,7 @@ use App\Platform\Impersonation;
 use App\Platform\IssuerUrl;
 use App\Platform\Locale\ConsoleLabels;
 use App\Platform\Navigation\ConsoleNavigation;
+use App\Platform\Organizations\OrganizationDirectory;
 use App\Platform\Shell\ApprovalsNotificationSource;
 use App\Platform\Shell\IdCreatables;
 use App\Platform\Shell\IdHelpConfig;
@@ -24,8 +26,10 @@ use App\Platform\Shell\Levels\IdOrganizationLevel;
 use App\Platform\Shell\Levels\IdProjectLevel;
 use App\Platform\Shell\ShellRequest;
 use App\Platform\Surfaces\Surfaces;
+use Cbox\Billing\Client\AppList\AppListRoutes;
 use Cbox\Console\Kit\Facades\Console;
 use Cbox\Console\Kit\Shell\BannerKind;
+use Cbox\Console\Kit\Shell\ContextItem;
 use Cbox\Console\Kit\Shell\PaletteAction;
 use Cbox\Console\Kit\Shell\ShellBanner;
 use Cbox\Console\Kit\Shell\ShellLink;
@@ -56,6 +60,16 @@ final class ShellServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Switch app's list (/switch-app/billing): Billing owns which apps there are, the
+        // organization's own first; this catalog stays the source of their icons, which
+        // Billing reads from it. Registered here, not in routes/web.php: it binds its
+        // organization resolver in the container, which a cached route file never runs.
+        AppListRoutes::register(
+            self::switcherOrganization(...),
+            '/switch-app/billing',
+            ['web', 'plane:console', EnforceImpersonationWindow::class, 'platform.auth:optional'],
+        );
+
         Console::shell()
             ->app('id', is_string($name = config('app.name')) && $name !== '' ? $name : 'Cbox ID', '/')
             ->person(static function (): ?ShellPerson {
@@ -193,7 +207,14 @@ final class ShellServiceProvider extends ServiceProvider
             ->page('orgs.settings.members*', create: 'member', actions: [
                 PaletteAction::route('orgs.settings', ConsoleLabels::navigation('Organization settings'), icon: 'settings'),
             ])
-            ->appCatalogUrl('/switch-app/catalog?include=available')
+            // Billing's list for the organization the page stands in, else the one the person
+            // works in. Somebody in no organization (an operator) has no list at Billing, so
+            // gets this catalog's, as before.
+            ->appCatalogUrl(static fn (Request $request, array $context): string => match (true) {
+                ($context[0] ?? null) instanceof ContextItem => route('cbox-billing.apps', ['organization' => $context[0]->routeKey], false),
+                app(CurrentUser::class)->organizationId() !== null => route('cbox-billing.apps', [], false),
+                default => route('apps.catalog', ['include' => 'available'], false),
+            })
             // The account menu's links. The kit writes a route name as a PATH on this host,
             // and with a login host the person's own pages are not on this host: they are
             // named by their full address there, as the rail's Account link is
@@ -204,6 +225,26 @@ final class ShellServiceProvider extends ServiceProvider
                 switchAccountUrl: static fn (): string => app(Surfaces::class)->split() ? route('accounts') : 'accounts',
                 signOutUrl: 'logout',
             );
+    }
+
+    /**
+     * The organization whose apps Switch app lists: the one `?organization=<slug>` names when
+     * the person is a member of it, else the one they work in. Null (a 403) for nobody.
+     * Since the realm flip a console organization's id is the one Billing keys it by.
+     */
+    private static function switcherOrganization(Request $request): ?string
+    {
+        $user = app(CurrentUser::class);
+
+        if (! $user->check()) {
+            return null;
+        }
+
+        $slug = $request->query('organization');
+
+        return is_string($slug) && $slug !== ''
+            ? app(OrganizationDirectory::class)->find($user->id(), $slug)?->id
+            : $user->organizationId();
     }
 
     public function register(): void
