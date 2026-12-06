@@ -1,4 +1,5 @@
 import { UserProfile } from './profile';
+import { type PropertyDocument, UserProperties } from './properties';
 import { LinkTabs } from '@/ui';
 import { EnvironmentReadOnly } from '@/ui/EnvironmentReadOnly';
 import { useTranslator as useConsoleTranslator } from '@/i18n';
@@ -113,6 +114,9 @@ type Props = PageProps<{
     assignableRoles: RoleOption[];
     /** The same plus Owner, disabled: an owner's row names what it holds. */
     membershipRoles: RoleOption[];
+    /** The person's document in each user-property namespace; only on the Properties tab. */
+    properties: PropertyDocument[] | null;
+    userPropertiesHref: string;
     indexHref: string;
     urls: {
         update: string;
@@ -156,6 +160,8 @@ export default function UserDetail({
     sessions,
     assignableRoles,
     membershipRoles,
+    properties,
+    userPropertiesHref,
     indexHref,
     urls,
 }: Props) {
@@ -169,6 +175,7 @@ export default function UserDetail({
         { key: 'security', label: tc('console.security_8f6fb4eb') },
         { key: 'access', label: tc('console.access_ec5ba0ab') },
         { key: 'support', label: tc('console.support_access_851e9a34') },
+        { key: 'properties', label: tc('console.user_properties_tab') },
         { key: 'settings', label: tc('console.settings_74a883a0') },
     ];
     const section = sections.some((item) => item.key === requestedSection)
@@ -260,6 +267,14 @@ export default function UserDetail({
 
                         <Impersonation memberships={memberships} href={urls.impersonate} />
                     </>
+                )}
+
+                {section === 'properties' && properties !== null && (
+                    <UserProperties
+                        documents={properties}
+                        namespacesHref={userPropertiesHref}
+                        active={user.status === 'active'}
+                    />
                 )}
 
                 {section === 'settings' && <EraseUser email={user.email} href={urls.erase} />}

@@ -67,6 +67,7 @@ class ConsoleNavigation
                 new NavPage('environment.clients', Vocabulary::APPLICATIONS),
                 new NavPage('environment.app-catalog', 'App catalog'),
                 new NavPage('environment.apis', 'APIs'),
+                new NavPage('environment.user-properties', 'User properties'),
                 new NavPage('environment.keys.frontend', Vocabulary::API_KEYS),
                 new NavPage('environment.webhooks', Vocabulary::WEBHOOKS),
                 new NavPage('environment.hooks', Vocabulary::HOOKS),

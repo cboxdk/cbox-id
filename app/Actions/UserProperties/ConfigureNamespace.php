@@ -21,6 +21,7 @@ use Illuminate\Validation\ValidationException;
     scope: 'user_property_namespaces:write',
     danger: Danger::Critical,
     rest: ['PUT', '/user-property-namespaces/{name}'],
+    consoleRoutes: ['environment.user-properties.store', 'environment.user-properties.update'],
     consoleGate: ConsoleGate::EnvironmentAdmin,
     tag: 'User properties',
 )]

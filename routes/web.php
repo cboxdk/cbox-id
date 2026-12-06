@@ -105,6 +105,7 @@ use App\Http\Controllers\Console\SocialProviderController;
 use App\Http\Controllers\Console\StaffController;
 use App\Http\Controllers\Console\SupportSessionController;
 use App\Http\Controllers\Console\UsageController;
+use App\Http\Controllers\Console\UserPropertyNamespaceController;
 use App\Http\Controllers\Console\VaultController;
 use App\Http\Controllers\Console\WebhookController;
 use App\Http\Controllers\ConsoleLocaleController;
@@ -1685,6 +1686,7 @@ ConsoleRoutes::environment(function (): void {
     Route::post('/users', [EnvironmentUserController::class, 'store'])->name('environment.users.store');
     Route::get('/users/{user}', [EnvironmentUserController::class, 'show'])->name('environment.users.show');
     Route::patch('/users/{user}', [EnvironmentUserController::class, 'update'])->name('environment.users.update');
+    Route::patch('/users/{user}/properties/{namespace}', [EnvironmentUserController::class, 'updateProperties'])->where('namespace', '[a-z][a-z0-9_-]{0,63}')->name('environment.users.properties.update');
 
     Route::post('/users/{user}/password', [EnvironmentUserController::class, 'setPassword'])->name('environment.users.password');
     Route::post('/users/{user}/password-reset', [EnvironmentUserController::class, 'sendPasswordReset'])->name('environment.users.password-reset');
@@ -1901,6 +1903,14 @@ ConsoleRoutes::environment(function (): void {
     Route::patch('/apis/{api}/scopes/{scope}', [ApiController::class, 'updateScope'])->name('environment.apis.scopes.update');
     Route::delete('/apis/{api}/scopes/{scope}', [ApiController::class, 'destroyScope'])->name('environment.apis.scopes.destroy');
     Route::delete('/apis/{api}', [ApiController::class, 'destroy'])->name('environment.apis.destroy');
+
+    // User properties — the namespaces apps keep data about a person in, and which apps
+    // may read and write each. This console only: a namespace and its documents are the
+    // person's across every organization of the environment.
+    Route::get('/user-properties', [UserPropertyNamespaceController::class, 'index'])->name('environment.user-properties');
+    Route::post('/user-properties', [UserPropertyNamespaceController::class, 'store'])->name('environment.user-properties.store');
+    Route::get('/user-properties/{namespace}', [UserPropertyNamespaceController::class, 'show'])->where('namespace', '[a-z][a-z0-9_-]{0,63}')->name('environment.user-properties.show');
+    Route::put('/user-properties/{namespace}', [UserPropertyNamespaceController::class, 'update'])->where('namespace', '[a-z][a-z0-9_-]{0,63}')->name('environment.user-properties.update');
 
     // Webhooks — routable list → create → detail, on the merged component. The URLs
     // are unchanged so existing links and bookmarks still resolve; the route names

@@ -21864,6 +21864,81 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         429:
           $ref: '#/components/responses/TooManyRequests'
+  /user-property-namespaces:
+    get:
+      operationId: user_property_namespaces_list
+      x-action: user_property_namespaces.list
+      tags:
+        - 'User properties'
+      summary: 'List the user-property namespaces'
+      description: 'Every namespace of this environment with its app and webhook grants. Requires scope `user_property_namespaces:read`.'
+      parameters:
+        -
+          $ref: '#/components/parameters/CboxApproval'
+        -
+          $ref: '#/components/parameters/CboxEnvironment'
+        -
+          name: Cbox-Organization
+          in: header
+          required: false
+          description: 'Select the exact organization for a platform-root user token. Required when an unbound token can access multiple organizations. Must match an organization-bound token or organization key; never changes the credential authority.'
+          schema:
+            type: string
+            minLength: 1
+      security:
+        -
+          EnvironmentApiKey: []
+        -
+          WorkspaceAccessToken: []
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - readers
+                        - writers
+                        - webhooks
+                      properties:
+                        name:
+                          type: string
+                        readers:
+                          type: array
+                          items:
+                            type: string
+                        writers:
+                          type: array
+                          items:
+                            type: string
+                        webhooks:
+                          type: object
+                          additionalProperties:
+                            type: string
+        202:
+          $ref: '#/components/responses/ApprovalRequired'
+        400:
+          $ref: '#/components/responses/EnvironmentRequired'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        429:
+          $ref: '#/components/responses/TooManyRequests'
+      x-scope: 'user_property_namespaces:read'
+      x-scope-aliases: []
+      x-danger: read
   '/user-property-namespaces/{name}':
     put:
       tags:
@@ -22947,6 +23022,172 @@ paths:
       responses:
         204:
           description: Done.
+        202:
+          $ref: '#/components/responses/ApprovalRequired'
+        400:
+          $ref: '#/components/responses/EnvironmentRequired'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        409:
+          $ref: '#/components/responses/Conflict'
+        422:
+          $ref: '#/components/responses/UnprocessableEntity'
+        429:
+          $ref: '#/components/responses/TooManyRequests'
+  '/users/{id}/properties':
+    get:
+      operationId: users_properties_list
+      x-action: users.properties.list
+      tags:
+        - 'User properties'
+      summary: "Read a user's property documents"
+      description: 'One document per user-property namespace of this environment, `preferences` always among them; a namespace without a document reads `{}` at version 0. Requires scope `users:read`.'
+      parameters:
+        -
+          $ref: '#/components/parameters/Id'
+        -
+          $ref: '#/components/parameters/CboxApproval'
+        -
+          $ref: '#/components/parameters/CboxEnvironment'
+        -
+          name: Cbox-Organization
+          in: header
+          required: false
+          description: 'Select the exact organization for a platform-root user token. Required when an unbound token can access multiple organizations. Must match an organization-bound token or organization key; never changes the credential authority.'
+          schema:
+            type: string
+            minLength: 1
+      security:
+        -
+          EnvironmentApiKey: []
+        -
+          WorkspaceAccessToken: []
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - user_id
+                        - namespace
+                        - data
+                        - version
+                      properties:
+                        user_id:
+                          type: string
+                        namespace:
+                          type: string
+                        data:
+                          type: object
+                        version:
+                          type: integer
+        202:
+          $ref: '#/components/responses/ApprovalRequired'
+        400:
+          $ref: '#/components/responses/EnvironmentRequired'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        429:
+          $ref: '#/components/responses/TooManyRequests'
+      x-scope: 'users:read'
+      x-scope-aliases: []
+      x-danger: read
+    patch:
+      tags:
+        - 'User properties'
+      summary: "Change a user's property document in one namespace: set or remove top-level keys at the version last read."
+      description: 'Requires scope `users:write`. Danger: write.'
+      operationId: users_properties_update
+      x-action: users.properties.update
+      x-scope: 'users:write'
+      x-scope-aliases: []
+      x-danger: write
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            description: 'The user id.'
+            maxLength: 64
+        -
+          $ref: '#/components/parameters/IdempotencyKey'
+        -
+          $ref: '#/components/parameters/CboxApproval'
+        -
+          $ref: '#/components/parameters/CboxEnvironment'
+        -
+          name: Cbox-Organization
+          in: header
+          required: false
+          description: 'Select the exact organization for a platform-root user token. Required when an unbound token can access multiple organizations. Must match an organization-bound token or organization key; never changes the credential authority.'
+          schema:
+            type: string
+            minLength: 1
+      security:
+        -
+          EnvironmentApiKey: []
+        -
+          WorkspaceAccessToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                namespace:
+                  type: string
+                  description: 'The namespace, e.g. `preferences`.'
+                  maxLength: 64
+                version:
+                  type: integer
+                  description: 'The version last read. A document changed since answers 409.'
+                  minimum: 0
+                set:
+                  type: object
+                  description: 'Top-level keys to set, each to a whole JSON value.'
+                  properties: {}
+                remove:
+                  type: array
+                  description: 'Top-level keys to remove.'
+                  maxItems: 100
+                  items:
+                    type: string
+                    maxLength: 128
+              required:
+                - namespace
+                - version
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
         202:
           $ref: '#/components/responses/ApprovalRequired'
         400:

@@ -28,6 +28,28 @@ Content-Type: application/json
 
 Webhook endpoints must also subscribe to `user.preferences.updated` or `user.metadata.updated`. Wildcard subscriptions do not bypass namespace access. Grants are checked again before queued delivery.
 
+`GET /api/v1/user-property-namespaces` lists every namespace with its grants.
+
+### In the console
+
+**Developers › User properties** in the environment console lists the namespaces, creates one (it starts with no grants) and edits its apps and webhooks by name. Ticking Write ticks Read; unticking Read also removes the app's Write and the webhooks that read as it. Saving runs the same `user_property_namespaces.configure` action, so it asks for the same step-up and leaves the same trail.
+
+## A person's documents, as an administrator
+
+A user's page in the environment console has a **Properties** tab: their document in each namespace, `preferences` always among them, edited as JSON. Saving sends the version the page read, sets the top-level keys that changed and removes the ones deleted; a change an app made since is refused instead of overwritten. `preferences` is still held to its schema, and the change emits the usual event with `client_id: null`.
+
+The same through the management API, with `users:read` and `users:write`:
+
+```http
+GET /api/v1/users/USER_ID/properties
+PATCH /api/v1/users/USER_ID/properties
+Content-Type: application/json
+
+{"namespace": "app_switcher", "version": 3, "set": {"favourites": ["billing"]}, "remove": []}
+```
+
+A key confined to one organization is refused: a document belongs to the person across the environment.
+
 ## Read and write
 
 Give the OAuth app `user_properties:read` and/or `user_properties:write`, then acquire a token for the issuer with those scopes. User tokens address only their own user; explicitly granted environment-wide apps may use client credentials for synchronization. DPoP-bound tokens require their proof.
