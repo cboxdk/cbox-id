@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "da08458e0278947a39a3768ddf51d082",
+    "content-hash": "47d232e816cd3b418085f260d514de86",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -561,16 +561,16 @@
         },
         {
             "name": "cboxdk/laravel-billing-client",
-            "version": "v0.7.4",
+            "version": "v0.7.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cboxdk/laravel-billing-client.git",
-                "reference": "c1951603e9892659eaf7ceb8147c573c6fbdfe42"
+                "reference": "4f6193aa5a42852d60e431633bee255f6ab0e247"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cboxdk/laravel-billing-client/zipball/c1951603e9892659eaf7ceb8147c573c6fbdfe42",
-                "reference": "c1951603e9892659eaf7ceb8147c573c6fbdfe42",
+                "url": "https://api.github.com/repos/cboxdk/laravel-billing-client/zipball/4f6193aa5a42852d60e431633bee255f6ab0e247",
+                "reference": "4f6193aa5a42852d60e431633bee255f6ab0e247",
                 "shasum": ""
             },
             "require": {
@@ -615,9 +615,10 @@
             ],
             "support": {
                 "issues": "https://github.com/cboxdk/laravel-billing-client/issues",
-                "source": "https://github.com/cboxdk/laravel-billing-client/tree/v0.7.4"
+                "source": "https://github.com/cboxdk/laravel-billing-client/tree/v0.7.5"
             },
-            "time": "2026-12-06T01:26:28+00:00"
+            "time": "2026-12-06T19:42:16+00:00",
+            "published-time": "2026-12-06T19:42:38+00:00"
         },
         {
             "name": "cboxdk/laravel-console-kit",
@@ -15849,5 +15850,5 @@
     "platform-overrides": {
         "php": "8.5.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
