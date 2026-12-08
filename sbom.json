@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:433a84b4-db1d-425e-a262-987e588ba970",
+    "serialNumber": "urn:uuid:dca6ff19-3dec-4f0c-8c48-b5e25432020e",
     "version": 1,
     "metadata": {
         "tools": [
@@ -117,11 +117,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/cboxdk/laravel-assistant-client@v0.2.5",
+            "bom-ref": "pkg:composer/cboxdk/laravel-assistant-client@v0.2.8",
             "group": "cboxdk",
             "name": "laravel-assistant-client",
-            "version": "v0.2.5",
-            "purl": "pkg:composer/cboxdk/laravel-assistant-client@v0.2.5",
+            "version": "v0.2.8",
+            "purl": "pkg:composer/cboxdk/laravel-assistant-client@v0.2.8",
             "description": "Cbox Assistant client for Laravel: signed tools, product support and curated knowledge.",
             "licenses": [
                 {
