@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:433a84b4-db1d-425e-a262-987e588ba970",
+    "serialNumber": "urn:uuid:ffeb764f-80de-40b0-a732-30e1dd70e5d3",
     "version": 1,
     "metadata": {
         "tools": [
@@ -117,11 +117,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/cboxdk/laravel-assistant-client@v0.2.5",
+            "bom-ref": "pkg:composer/cboxdk/laravel-assistant-client@v0.2.8",
             "group": "cboxdk",
             "name": "laravel-assistant-client",
-            "version": "v0.2.5",
-            "purl": "pkg:composer/cboxdk/laravel-assistant-client@v0.2.5",
+            "version": "v0.2.8",
+            "purl": "pkg:composer/cboxdk/laravel-assistant-client@v0.2.8",
             "description": "Cbox Assistant client for Laravel: signed tools, product support and curated knowledge.",
             "licenses": [
                 {
@@ -1569,11 +1569,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/spomky-labs/cbor-php@3.4.2",
+            "bom-ref": "pkg:composer/spomky-labs/cbor-php@3.5.0",
             "group": "spomky-labs",
             "name": "cbor-php",
-            "version": "3.4.2",
-            "purl": "pkg:composer/spomky-labs/cbor-php@3.4.2",
+            "version": "3.5.0",
+            "purl": "pkg:composer/spomky-labs/cbor-php@3.5.0",
             "description": "CBOR Encoder/Decoder for PHP",
             "licenses": [
                 {
