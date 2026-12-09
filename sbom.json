@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:ffeb764f-80de-40b0-a732-30e1dd70e5d3",
+    "serialNumber": "urn:uuid:e2bff899-7eba-49f5-b65f-866e071fa7a5",
     "version": 1,
     "metadata": {
         "tools": [
@@ -149,11 +149,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/cboxdk/laravel-billing-client@v0.7.5",
+            "bom-ref": "pkg:composer/cboxdk/laravel-billing-client@v0.7.6",
             "group": "cboxdk",
             "name": "laravel-billing-client",
-            "version": "v0.7.5",
-            "purl": "pkg:composer/cboxdk/laravel-billing-client@v0.7.5",
+            "version": "v0.7.6",
+            "purl": "pkg:composer/cboxdk/laravel-billing-client@v0.7.6",
             "description": "Cbox Billing \u2014 app-local enforcement SDK: leases allowance from a remote Cbox Billing service and enforces hard limits locally on the hot path, buffering and reporting usage in the background.",
             "licenses": [
                 {
