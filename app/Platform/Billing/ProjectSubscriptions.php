@@ -22,4 +22,13 @@ interface ProjectSubscriptions
      * @throws \Throwable when Billing cannot be asked; the caller refuses rather than guesses
      */
     public function renews(string $organizationId, string $projectId): bool;
+
+    /**
+     * Subscribe the project to the Free plan (`billing.free_plan`), keyed by the project, so
+     * it is billed on its own whatever the organization's other plans are. A retry for the
+     * same project changes nothing. False when the deployment does not bill.
+     *
+     * @throws \Throwable when Billing refuses or cannot be asked
+     */
+    public function startOnFree(string $organizationId, string $projectId): bool;
 }

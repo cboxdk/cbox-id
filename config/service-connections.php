@@ -37,6 +37,14 @@ return [
             'scopes' => ['organization:read', 'business:read', 'business:write', 'catalog:read', 'catalog:write', 'inventory:read', 'inventory:write',
                 'checkout:read', 'checkout:write', 'orders:read', 'orders:write', 'shipping:read', 'shipping:write', 'customers:read', 'customers:write'],
         ],
+        // Cbox ID's own organization API, so a consumer can stand up an identity platform for
+        // the organization in one click (cbox-commerce ADR-0059). Cbox ID is the provider, so
+        // no provider client inspects it; the leased token is read by the organization API.
+        'cbox_id' => [
+            'client_id' => null,
+            'audience' => env('CBOX_ID_WORKSPACE_CONNECTION_RESOURCE', 'https://api.cboxid.com'),
+            'scopes' => ['id:organization:read', 'id:projects:write', 'id:environments:write'],
+        ],
         'cbox_telemetry' => ['client_id' => env('CBOX_TELEMETRY_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_TELEMETRY_CONNECTION_RESOURCE', 'https://app.cboxtelemetry.com/api/v1/service-connections'), 'scopes' => ['telemetry:engage:sync']],
     ],
 ];

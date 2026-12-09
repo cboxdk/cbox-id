@@ -11,4 +11,9 @@ final readonly class NoProjectSubscriptions implements ProjectSubscriptions
     {
         return false;
     }
+
+    public function startOnFree(string $organizationId, string $projectId): bool
+    {
+        return false;
+    }
 }

@@ -25,4 +25,8 @@ return [
     // Identifies financial catalog entries; never grants admission or product permissions.
     'product' => env('CBOX_BILLING_PRODUCT', 'cbox-id'),
 
+    // The plan an identity platform another Cbox service creates through a service
+    // connection starts on (cbox-commerce ADR-0059), whatever else the organization pays for.
+    'free_plan' => env('CBOX_BILLING_FREE_PLAN', 'id-free'),
+
 ];

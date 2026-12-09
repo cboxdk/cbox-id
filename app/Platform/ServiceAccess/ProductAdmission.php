@@ -89,6 +89,25 @@ final readonly class ProductAdmission
         $this->snapshots->write(self::key($subject, $organization), true);
     }
 
+    /**
+     * Let an organization in under the product's own policy, on behalf of $person (the
+     * administrator who approved it), with no invitation code: an open programme admits it,
+     * one by invitation refuses. The answer is kept for $person and for $caller, the
+     * credential acting now.
+     *
+     * @throws ServiceAccessUnavailable
+     */
+    public function admitThrough(string $person, string $email, string $organization, string $name, string $caller): void
+    {
+        if (! $this->enabled()) {
+            return;
+        }
+        // In the platform root, where the product's signup lives; this plane pins no environment.
+        $this->root->run(fn () => $this->billing->admitProduct($person, $email, $organization, $name, null, hash('sha256', implode('|', [$person, $organization, 'connection']))));
+        $this->admitted($person, $organization);
+        $this->admitted($caller, $organization);
+    }
+
     /** The product's signup policy, from the snapshot like admission. */
     public function policy(): RegistrationPolicy
     {

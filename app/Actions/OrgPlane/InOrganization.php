@@ -9,6 +9,7 @@ use App\Platform\Actions\Principal\ConsoleSessionPrincipal;
 use App\Platform\Actions\Principal\OrganizationKeyPrincipal;
 use App\Platform\Actions\Principal\Principal;
 use App\Platform\Actions\Principal\RootPersonPrincipal;
+use App\Platform\Actions\Principal\ServiceConnectionPrincipal;
 use App\Platform\Actions\RenamedActions;
 use App\Platform\Invitations\ValueObjects\Inviter;
 use App\Platform\NativeProduct\NativeEnvironmentAccess;
@@ -50,17 +51,27 @@ final class InOrganization
     {
         return match (true) {
             $principal instanceof OrganizationKeyPrincipal => $principal->key()->organization_id,
+            $principal instanceof ServiceConnectionPrincipal => $principal->organizationId(),
             $principal instanceof ConsoleSessionPrincipal => $principal->scope()->requireOrganizationId(),
             $principal instanceof RootPersonPrincipal => $principal->rootOrganization()->id ?? throw new AuthorizationException('You are not on an organization\'s team.'),
             default => throw new AuthorizationException('Only an organization member or an organization key acts on an organization.'),
         };
     }
 
+    /**
+     * A credential of the workspace rather than of a person: a key, or a service connection
+     * an administrator approved. It reaches every environment the workspace owns.
+     */
+    private static function isMachine(Principal $principal): bool
+    {
+        return $principal instanceof OrganizationKeyPrincipal || $principal instanceof ServiceConnectionPrincipal;
+    }
+
     /** What the principal may do in the workspace — null for nobody on its team. */
     public static function capabilities(Principal $principal): ?OrganizationCapabilities
     {
         return match (true) {
-            $principal instanceof OrganizationKeyPrincipal => $principal->capabilities(),
+            $principal instanceof OrganizationKeyPrincipal, $principal instanceof ServiceConnectionPrincipal => $principal->capabilities(),
             $principal instanceof ConsoleSessionPrincipal => $principal->scope()->capabilities(),
             $principal instanceof RootPersonPrincipal => $principal->rootOrganization()?->capabilities(),
             default => null,
@@ -75,7 +86,7 @@ final class InOrganization
      */
     public static function actor(Principal $principal): AuditActor
     {
-        return $principal instanceof OrganizationKeyPrincipal
+        return self::isMachine($principal)
             ? AuditActor::service($principal->id())
             : AuditActor::organizationMember(self::personId($principal) ?? $principal->id());
     }
@@ -87,7 +98,11 @@ final class InOrganization
      */
     public static function creatorType(Principal $principal): string
     {
-        return $principal instanceof OrganizationKeyPrincipal ? RenamedActions::storedKind($principal->kind()) : 'organization_member';
+        return match (true) {
+            $principal instanceof OrganizationKeyPrincipal => RenamedActions::storedKind($principal->kind()),
+            $principal instanceof ServiceConnectionPrincipal => $principal->kind(),
+            default => 'organization_member',
+        };
     }
 
     /**
@@ -96,7 +111,7 @@ final class InOrganization
      */
     public static function creatorId(Principal $principal): ?string
     {
-        $id = $principal instanceof OrganizationKeyPrincipal ? $principal->id() : self::personId($principal);
+        $id = self::isMachine($principal) ? $principal->id() : self::personId($principal);
 
         return $id === null || $id === '' ? null : $id;
     }
@@ -172,7 +187,7 @@ final class InOrganization
      */
     public static function environmentIds(Principal $principal, string $workspaceId): ?array
     {
-        if ($principal instanceof OrganizationKeyPrincipal) {
+        if (self::isMachine($principal)) {
             return null;
         }
         $subject = self::personId($principal);
@@ -182,7 +197,7 @@ final class InOrganization
 
     public static function unscoped(Principal $principal, string $workspaceId): bool
     {
-        if ($principal instanceof OrganizationKeyPrincipal || self::capabilities($principal)?->isOwner() === true) {
+        if (self::isMachine($principal) || self::capabilities($principal)?->isOwner() === true) {
             return true;
         }
         $subject = self::personId($principal);
@@ -212,7 +227,7 @@ final class InOrganization
 
         $personId = self::personId($principal);
 
-        if (! $principal instanceof OrganizationKeyPrincipal) {
+        if (! self::isMachine($principal)) {
             $reachable = $personId === null ? [] : (app(PlatformRoot::class)->run(
                 fn (): array => app(NativeEnvironmentAccess::class)->ids($workspaceId, $personId),
             ) ?? []);
@@ -236,7 +251,7 @@ final class InOrganization
      */
     public static function assertUnscoped(Principal $principal, string $workspaceId): void
     {
-        if ($principal instanceof OrganizationKeyPrincipal || self::capabilities($principal)?->isOwner() === true) {
+        if (self::isMachine($principal) || self::capabilities($principal)?->isOwner() === true) {
             return;
         }
 
