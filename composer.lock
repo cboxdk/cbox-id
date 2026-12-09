@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "47d232e816cd3b418085f260d514de86",
+    "content-hash": "b9004e1986d305104d3989108d50d22b",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -561,16 +561,16 @@
         },
         {
             "name": "cboxdk/laravel-billing-client",
-            "version": "v0.7.5",
+            "version": "v0.7.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cboxdk/laravel-billing-client.git",
-                "reference": "4f6193aa5a42852d60e431633bee255f6ab0e247"
+                "reference": "731e06ea7b685fb68ed22ed0b430985936c1bae2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cboxdk/laravel-billing-client/zipball/4f6193aa5a42852d60e431633bee255f6ab0e247",
-                "reference": "4f6193aa5a42852d60e431633bee255f6ab0e247",
+                "url": "https://api.github.com/repos/cboxdk/laravel-billing-client/zipball/731e06ea7b685fb68ed22ed0b430985936c1bae2",
+                "reference": "731e06ea7b685fb68ed22ed0b430985936c1bae2",
                 "shasum": ""
             },
             "require": {
@@ -615,9 +615,9 @@
             ],
             "support": {
                 "issues": "https://github.com/cboxdk/laravel-billing-client/issues",
-                "source": "https://github.com/cboxdk/laravel-billing-client/tree/v0.7.5"
+                "source": "https://github.com/cboxdk/laravel-billing-client/tree/v0.7.6"
             },
-            "time": "2026-12-06T19:42:16+00:00"
+            "time": "2026-12-08T22:06:37+00:00"
         },
         {
             "name": "cboxdk/laravel-console-kit",
