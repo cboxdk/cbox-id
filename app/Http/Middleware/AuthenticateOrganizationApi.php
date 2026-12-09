@@ -7,10 +7,12 @@ namespace App\Http\Middleware;
 use App\Platform\Actions\OrganizationScopes;
 use App\Platform\Actions\Principal\OrganizationKeyPrincipal;
 use App\Platform\Actions\Principal\RootPersonPrincipal;
+use App\Platform\Actions\Principal\ServiceConnectionPrincipal;
 use App\Platform\OAuth\RootDelegatedAccess;
 use App\Platform\OrganizationApiContext;
 use App\Platform\OrganizationCapabilities;
 use App\Platform\Scopes\ScopeRegistry;
+use App\ServiceConnections\WorkspaceConnections;
 use Cbox\Id\OAuthServer\Dpop\DpopResourceGuard;
 use Cbox\Id\Platform\Contracts\OrganizationApiKeys;
 use Closure;
@@ -52,6 +54,7 @@ final class AuthenticateOrganizationApi
         private readonly OrganizationApiContext $context,
         private readonly RootDelegatedAccess $root,
         private readonly DpopResourceGuard $dpop,
+        private readonly WorkspaceConnections $connections,
     ) {}
 
     /**
@@ -63,7 +66,11 @@ final class AuthenticateOrganizationApi
         $token = $this->dpop->bearer($request);
 
         if (is_string($token) && $token !== '' && ! str_starts_with($token, AuthenticateMcp::KEY_PREFIX)) {
-            return $this->asMember($request, $next, $scope);
+            $connection = $this->connections->principal($token);
+
+            return $connection !== null
+                ? $this->asConnection($connection, $request, $next, $scope)
+                : $this->asMember($request, $next, $scope);
         }
 
         $key = $token !== null ? $this->keys->resolve($token) : null;
@@ -130,6 +137,39 @@ final class AuthenticateOrganizationApi
         }
 
         $this->context->setPerson($person);
+
+        try {
+            return $next($request);
+        } finally {
+            $this->context->clear();
+        }
+    }
+
+    /**
+     * The same two checks for another Cbox service through a connection an administrator
+     * approved ({@see ServiceConnectionPrincipal}).
+     *
+     * @param  Closure(Request): Response  $next
+     */
+    private function asConnection(ServiceConnectionPrincipal $connection, Request $request, Closure $next, ?string $scope): Response
+    {
+        $selected = $request->header('Cbox-Organization');
+        if ($selected !== null && $selected !== $connection->organizationId()) {
+            return $this->deny('forbidden', 'The selected organization does not match this connection.', 403);
+        }
+
+        if ($scope !== null) {
+            if (! OrganizationScopes::knows($scope)
+                || ! OrganizationScopes::holds($connection->capabilities(), OrganizationScopes::capability($scope))) {
+                return $this->deny('forbidden', 'A service connection may not '.(OrganizationScopes::capability($scope) ?? 'use '.$scope).'.', 403);
+            }
+
+            if (! $connection->grants($scope)) {
+                return $this->deny('forbidden', "This connection was not granted the required scope: {$scope}.", 403);
+            }
+        }
+
+        $this->context->setConnection($connection);
 
         try {
             return $next($request);

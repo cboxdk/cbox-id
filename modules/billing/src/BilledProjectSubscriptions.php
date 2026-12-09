@@ -42,6 +42,18 @@ final readonly class BilledProjectSubscriptions implements ProjectSubscriptions
         return ($subscription['cancel_at_period_end'] ?? false) !== true;
     }
 
+    public function startOnFree(string $organizationId, string $projectId): bool
+    {
+        if (config('billing.enabled') !== true || ! $this->configured()) {
+            return false;
+        }
+
+        $plan = config('billing.free_plan');
+        $this->payments->perform('subscribe', $organizationId, $projectId, ['plan' => is_string($plan) && $plan !== '' ? $plan : 'id-free'], 'cbox-id:free-platform:'.$projectId);
+
+        return true;
+    }
+
     private function configured(): bool
     {
         $url = config('billing-client.base_url');

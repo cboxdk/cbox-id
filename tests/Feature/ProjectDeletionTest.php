@@ -52,6 +52,11 @@ function projectPlan(bool $renews, bool $reachable = true): void
         {
             return $this->reachable ? $this->renews : throw new RuntimeException('Billing is down.');
         }
+
+        public function startOnFree(string $organizationId, string $projectId): bool
+        {
+            return false;
+        }
     });
 }
 
