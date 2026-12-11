@@ -10441,7 +10441,7 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         429:
           $ref: '#/components/responses/TooManyRequests'
-  /members:
+  /memberships:
     get:
       operationId: members_find
       x-action: members.find

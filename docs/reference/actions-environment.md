@@ -2732,7 +2732,7 @@ Find the active organization memberships of the person with exactly this verifie
 
 | | |
 |---|---|
-| REST | `GET /v1/members` → `200`; was `GET /api/v1/members` |
+| REST | `GET /v1/memberships` → `200`; was `GET /api/v1/memberships` |
 | Scope | `members:read` — required of the key or token. |
 | Danger | `read` |
 | MCP tool | `members_find` |

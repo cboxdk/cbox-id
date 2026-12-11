@@ -40,7 +40,7 @@ use Cbox\Id\Organization\Models\Organization;
     danger: Danger::Read,
     schema: 'Member',
     tag: 'Members',
-    rest: ['GET', '/members'],
+    rest: ['GET', '/memberships'],
 )]
 final readonly class FindMembershipsByEmail implements Action
 {

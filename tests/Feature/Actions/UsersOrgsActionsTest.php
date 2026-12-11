@@ -193,7 +193,7 @@ it('finds the active organizations of the person with exactly a verified address
     app(Subjects::class)->markEmailVerified($lookalike, 'xada@acme.test');
     app(Memberships::class)->add(uoaOrg('Lookalike')->id, $lookalike, MembershipRole::Admin);
 
-    $found = $this->withToken($key)->getJson('/api/v1/members?email=ADA@acme.test')->assertOk()->json('data');
+    $found = $this->withToken($key)->getJson('/api/v1/memberships?email=ADA@acme.test')->assertOk()->json('data');
     expect(collect($found)->pluck('organization_id')->sort()->values()->all())->toBe(collect([$acme->id, $beta->id])->sort()->values()->all())
         ->and(collect($found)->pluck('user_id')->unique()->all())->toBe([$ada])
         ->and(collect($found)->firstWhere('organization_id', $acme->id)['role'])->toBe('admin');
@@ -201,15 +201,15 @@ it('finds the active organizations of the person with exactly a verified address
     // An unverified address names nobody, nor does an unknown one or a deactivated person.
     $eve = uoaUser('eve@acme.test');
     app(Memberships::class)->add($acme->id, $eve, MembershipRole::Admin);
-    $this->withToken($key)->getJson('/api/v1/members?email=eve@acme.test')->assertOk()->assertJsonCount(0, 'data');
-    $this->withToken($key)->getJson('/api/v1/members?email=nobody@acme.test')->assertOk()->assertJsonCount(0, 'data');
+    $this->withToken($key)->getJson('/api/v1/memberships?email=eve@acme.test')->assertOk()->assertJsonCount(0, 'data');
+    $this->withToken($key)->getJson('/api/v1/memberships?email=nobody@acme.test')->assertOk()->assertJsonCount(0, 'data');
     app(Subjects::class)->deactivate($ada);
-    $this->withToken($key)->getJson('/api/v1/members?email=ada@acme.test')->assertOk()->assertJsonCount(0, 'data');
+    $this->withToken($key)->getJson('/api/v1/memberships?email=ada@acme.test')->assertOk()->assertJsonCount(0, 'data');
 
     // members:read is the scope; the address is required.
     [$noScope] = uoaKey($environment, ['users:read']);
-    $this->withToken($noScope)->getJson('/api/v1/members?email=bob@acme.test')->assertForbidden();
-    $this->withToken($key)->getJson('/api/v1/members')->assertUnprocessable();
+    $this->withToken($noScope)->getJson('/api/v1/memberships?email=bob@acme.test')->assertForbidden();
+    $this->withToken($key)->getJson('/api/v1/memberships')->assertUnprocessable();
 });
 
 /*
