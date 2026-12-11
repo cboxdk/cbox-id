@@ -174,6 +174,44 @@ it('lists organizations by search and status, and an organization\'s members wit
         ->assertJsonPath('data.0.role', 'admin');
 });
 
+it('finds the active organizations of the person with exactly a verified address, and no one else\'s', function (): void {
+    ['environment' => $environment] = uoaTenant();
+    [$key] = uoaKey($environment, ['members:read']);
+
+    $acme = uoaOrg('Acme Shipping');
+    $beta = uoaOrg('Beta Freight');
+    $gone = uoaOrg('Gone Ltd');
+    $ada = uoaUser('ada@acme.test', 'Ada');
+    app(Subjects::class)->markEmailVerified($ada, 'ada@acme.test');
+    app(Memberships::class)->add($acme->id, $ada, MembershipRole::Admin);
+    app(Memberships::class)->add($beta->id, $ada, MembershipRole::Member);
+    app(Memberships::class)->add($gone->id, $ada, MembershipRole::Admin);
+    app(Organizations::class)->suspend($gone->id, 'someone');
+    // Another person in Ada's organization, and one whose address only contains hers.
+    app(Memberships::class)->add($acme->id, uoaUser('bob@acme.test'), MembershipRole::Admin);
+    $lookalike = uoaUser('xada@acme.test');
+    app(Subjects::class)->markEmailVerified($lookalike, 'xada@acme.test');
+    app(Memberships::class)->add(uoaOrg('Lookalike')->id, $lookalike, MembershipRole::Admin);
+
+    $found = $this->withToken($key)->getJson('/api/v1/memberships?email=ADA@acme.test')->assertOk()->json('data');
+    expect(collect($found)->pluck('organization_id')->sort()->values()->all())->toBe(collect([$acme->id, $beta->id])->sort()->values()->all())
+        ->and(collect($found)->pluck('user_id')->unique()->all())->toBe([$ada])
+        ->and(collect($found)->firstWhere('organization_id', $acme->id)['role'])->toBe('admin');
+
+    // An unverified address names nobody, nor does an unknown one or a deactivated person.
+    $eve = uoaUser('eve@acme.test');
+    app(Memberships::class)->add($acme->id, $eve, MembershipRole::Admin);
+    $this->withToken($key)->getJson('/api/v1/memberships?email=eve@acme.test')->assertOk()->assertJsonCount(0, 'data');
+    $this->withToken($key)->getJson('/api/v1/memberships?email=nobody@acme.test')->assertOk()->assertJsonCount(0, 'data');
+    app(Subjects::class)->deactivate($ada);
+    $this->withToken($key)->getJson('/api/v1/memberships?email=ada@acme.test')->assertOk()->assertJsonCount(0, 'data');
+
+    // members:read is the scope; the address is required.
+    [$noScope] = uoaKey($environment, ['users:read']);
+    $this->withToken($noScope)->getJson('/api/v1/memberships?email=bob@acme.test')->assertForbidden();
+    $this->withToken($key)->getJson('/api/v1/memberships')->assertUnprocessable();
+});
+
 /*
 |--------------------------------------------------------------------------
 | Every write, from the API and from the console: the same entry, as whoever asked
