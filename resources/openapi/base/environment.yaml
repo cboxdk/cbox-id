@@ -699,6 +699,39 @@ paths:
         "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+  /members:
+    get:
+      operationId: members_find
+      x-action: members.find
+      tags: [Members]
+      summary: Find a person's memberships by email address
+      description: |
+        Requires scope `members:read`. The active memberships, in active organizations, of the
+        active person whose verified address is exactly `email` (case-insensitive), oldest
+        first. No such person, an unverified address or a deactivated account is an empty
+        list, the same as a person in no organization.
+      parameters:
+        - name: email
+          in: query
+          required: true
+          schema: { type: string, maxLength: 190 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Member" }
+        "202": { $ref: "#/components/responses/ApprovalRequired" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
   /organizations/{organization_id}/members:
     get:
       operationId: members_list
