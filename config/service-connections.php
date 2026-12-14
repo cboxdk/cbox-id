@@ -31,11 +31,15 @@ return [
             'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
         ],
         // Cbox Commerce as a provider, like Assets (cbox-commerce ADR-0030). Never organization:admin.
+        // events:subscribe registers the caller's own webhook endpoints, for kinds its read scopes
+        // cover (cbox-commerce ADR-0086). Grants approved before it keep exactly their scopes:
+        // consumers check a lease against the scopes they stored, so they are never widened here.
         'cbox_commerce' => [
             'client_id' => env('CBOX_COMMERCE_SERVICE_CLIENT_ID'),
             'audience' => env('CBOX_COMMERCE_CONNECTION_RESOURCE', 'https://api.cboxcommerce.com'),
             'scopes' => ['organization:read', 'business:read', 'business:write', 'catalog:read', 'catalog:write', 'inventory:read', 'inventory:write',
-                'checkout:read', 'checkout:write', 'orders:read', 'orders:write', 'shipping:read', 'shipping:write', 'customers:read', 'customers:write'],
+                'checkout:read', 'checkout:write', 'orders:read', 'orders:write', 'shipping:read', 'shipping:write', 'customers:read', 'customers:write',
+                'events:subscribe'],
         ],
         // Cbox ID's own organization API, so a consumer can stand up an identity platform for
         // the organization in one click (cbox-commerce ADR-0059). Cbox ID is the provider, so
