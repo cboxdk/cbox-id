@@ -642,8 +642,30 @@ it('leases a Commerce grant with exactly its catalog scopes and audience, never 
         ->and($token->claims['org'])->toBe($this->organization->id)
         ->and($token->claims['aud'])->toBe('https://api.cboxcommerce.com')
         ->and($token->scopes)->toBe(['organization:read', 'business:read', 'business:write', 'catalog:read', 'catalog:write', 'inventory:read', 'inventory:write',
-            'checkout:read', 'checkout:write', 'orders:read', 'orders:write', 'shipping:read', 'shipping:write', 'customers:read', 'customers:write'])
+            'checkout:read', 'checkout:write', 'orders:read', 'orders:write', 'shipping:read', 'shipping:write', 'customers:read', 'customers:write',
+            'events:subscribe'])
         ->and($token->scopes)->not->toContain('organization:admin');
+});
+
+it('keeps a Commerce grant approved before events:subscribe leasing exactly its fifteen scopes, and connects new ones with it', function (): void {
+    // The consumer's client library refuses a lease whose scopes differ from the ones it
+    // stored at connect, so a catalog scope added later must never reach an existing grant.
+    config(['service-connections.services.cbox_commerce.client_id' => 'billing-provider']);
+    $earlier = ['organization:read', 'business:read', 'business:write', 'catalog:read', 'catalog:write', 'inventory:read', 'inventory:write',
+        'checkout:read', 'checkout:write', 'orders:read', 'orders:write', 'shipping:read', 'shipping:write', 'customers:read', 'customers:write'];
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_commerce', ['scopes' => $earlier])->assertOk()->json('id');
+    $lease = fn (): array => $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'))->scopes;
+
+    expect($lease())->toBe($earlier);
+    $this->withToken('provider')->postJson('/api/v1/service-connections/'.$id.'/inspect')->assertOk()->assertJsonPath('active', true)->assertJsonPath('scopes', $earlier);
+    // Connecting again without scopes returns the same grant, still without the new scope.
+    $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_commerce')->assertOk()->assertJsonPath('id', $id);
+    expect($lease())->toBe($earlier);
+
+    // Revoking and connecting again is how an organization takes the new scope.
+    $this->withToken('admin')->deleteJson('/api/v1/service-connections/'.$id)->assertOk();
+    $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_commerce')->assertOk()->assertJsonPath('id', $id);
+    expect($lease())->toBe([...$earlier, 'events:subscribe']);
 });
 
 it('enqueues service_connection.revoked to subscribed webhooks at revocation, without waiting for the relay', function (): void {

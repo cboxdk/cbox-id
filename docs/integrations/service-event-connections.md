@@ -34,9 +34,15 @@ with `id:service-connections:read`. The audience is `https://api.cboxcommerce.co
 (`CBOX_COMMERCE_CONNECTION_RESOURCE` overrides it). A grant carries exactly
 `organization:read`, `business:read`/`write`, `catalog:read`/`write`,
 `inventory:read`/`write`, `checkout:read`/`write`, `orders:read`/`write`,
-`shipping:read`/`write` and `customers:read`/`write`, never `organization:admin`.
-An administrator connects it with `service_connections.manage`; there is no automatic
-provisioning for it.
+`shipping:read`/`write`, `customers:read`/`write` and `events:subscribe`, never
+`organization:admin`. `events:subscribe` lets the consumer register its own Commerce
+webhook endpoints for the kinds of events its read scopes cover, as Cbox Flow does for
+its triggers (cbox-commerce ADR-0086). An administrator connects it with
+`service_connections.manage`; there is no automatic provisioning for it.
+
+A grant approved before `events:subscribe` was offered keeps exactly its fifteen scopes:
+ID never widens it, because a consumer refuses a lease whose scopes differ from the ones
+it stored. To add the scope, revoke the connection and connect again.
 
 ### Least-privilege grants
 
