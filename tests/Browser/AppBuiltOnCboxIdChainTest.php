@@ -220,8 +220,15 @@ it('walks sign-up, a second team and an invitation back to the app, page by page
     $bo->assertPathIs('/cboxtax/welcome');
 
     $bo->navigate(browserChainAuthorize($world, ['scope' => 'openid profile']));
-    $bo->assertPathIs('/settings/accounts')
-        ->click('button:has-text("bo@nordic-survey.test")');
+
+    // The invitation made his account with no password: he chooses one before the app is
+    // answered, and the sign-in carries on to the app from there.
+    $bo->assertPathIs('/password/change')
+        ->assertSee('Choose a password')
+        ->fill('password', 'bos-own-first-passphrase')
+        ->fill('password_confirmation', 'bos-own-first-passphrase')
+        ->click('button[type=submit]');
+
     $bo->assertPathIs('/cboxtax/callback');
 
     $claims = browserChainRedeem($world, $bo->url());
