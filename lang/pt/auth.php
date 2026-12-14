@@ -144,6 +144,7 @@ return [
     'change_password' => [
         'first_title' => 'Escolha uma palavra-passe',
         'first_lead' => 'Entrou através do link do seu convite. Escolha uma palavra-passe para poder iniciar sessão novamente mais tarde.',
+        'first_submit' => 'Guardar palavra-passe',
         'title' => 'Escolha uma nova palavra-passe',
         'lead' => 'A palavra-passe com que iniciou sessão foi definida por um administrador. Antes de continuar, escolha uma que só conheça.',
         'submit' => 'Atualizar a palavra-passe',

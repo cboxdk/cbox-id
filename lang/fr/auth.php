@@ -144,6 +144,7 @@ return [
     'change_password' => [
         'first_title' => 'Choisissez un mot de passe',
         'first_lead' => 'Vous avez rejoint via le lien de votre invitation. Choisissez un mot de passe pour pouvoir vous reconnecter plus tard.',
+        'first_submit' => 'Enregistrer le mot de passe',
         'title' => 'Choisissez un nouveau mot de passe',
         'lead' => 'Le mot de passe que vous avez utilisé pour vous connecter a été attribué par un administrateur. Avant de continuer, choisissez-en un que personne d’autre ne connaît.',
         'submit' => 'Mettre à jour le mot de passe',

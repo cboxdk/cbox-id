@@ -144,6 +144,7 @@ return [
     'change_password' => [
         'first_title' => 'Kies een wachtwoord',
         'first_lead' => 'Je bent lid geworden via de link in je uitnodiging. Kies een wachtwoord zodat je later weer kunt inloggen.',
+        'first_submit' => 'Wachtwoord opslaan',
         'title' => 'Kies een nieuw wachtwoord',
         'lead' => 'Een beheerder heeft het wachtwoord ingesteld waarmee je bent ingelogd. Kies een wachtwoord dat alleen jij kent voordat je verdergaat.',
         'submit' => 'Wachtwoord wijzigen',

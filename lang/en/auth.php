@@ -178,6 +178,7 @@ return [
     'change_password' => [
         'first_title' => 'Choose a password',
         'first_lead' => 'You joined with the link in your invitation. Choose a password so you can sign in again later.',
+        'first_submit' => 'Save password',
         'title' => 'Choose a new password',
         'lead' => 'The password you signed in with was issued by an administrator. Choose one only you know before continuing.',
         'submit' => 'Update password',

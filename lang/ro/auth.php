@@ -144,6 +144,7 @@ return [
     'change_password' => [
         'first_title' => 'Alegeți o parolă',
         'first_lead' => 'V-ați alăturat prin linkul din invitație. Alegeți o parolă ca să vă puteți conecta din nou mai târziu.',
+        'first_submit' => 'Salvați parola',
         'title' => 'Alegeți o nouă parolă',
         'lead' => 'Parola cu care v-ați autentificat a fost stabilită de un administrator. Înainte de a continua, alegeți una pe care o cunoașteți doar dumneavoastră.',
         'submit' => 'Actualizați parola',

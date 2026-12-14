@@ -227,7 +227,7 @@ it('walks sign-up, a second team and an invitation back to the app, page by page
         ->assertSee('Choose a password')
         ->fill('password', 'bos-own-first-passphrase')
         ->fill('password_confirmation', 'bos-own-first-passphrase')
-        ->click('button[type=submit]');
+        ->click('button:has-text("Save password")');
 
     $bo->assertPathIs('/cboxtax/callback');
 

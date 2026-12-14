@@ -144,6 +144,7 @@ return [
     'change_password' => [
         'first_title' => 'Wybierz hasło',
         'first_lead' => 'Dołączyłeś przez link z zaproszenia. Wybierz hasło, aby móc później zalogować się ponownie.',
+        'first_submit' => 'Zapisz hasło',
         'title' => 'Wybierz nowe hasło',
         'lead' => 'Hasło użyte do logowania zostało ustawione przez administratora. Zanim przejdziesz dalej, wybierz hasło znane tylko Tobie.',
         'submit' => 'Zaktualizuj hasło',

@@ -144,6 +144,7 @@ return [
     'change_password' => [
         'first_title' => 'Scegli una password',
         'first_lead' => 'Ti sei unito tramite il link del tuo invito. Scegli una password per poter accedere di nuovo in seguito.',
+        'first_submit' => 'Salva password',
         'title' => 'Scegli una nuova password',
         'lead' => 'La password con cui hai effettuato l\'accesso è stata rilasciata da un amministratore. Scegli una password che conosci solo tu prima di continuare.',
         'submit' => 'Aggiorna password',
