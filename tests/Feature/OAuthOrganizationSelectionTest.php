@@ -620,6 +620,9 @@ it('binds the app\'s next authorization to the organization an invitation just j
     ['subjectId' => $subjectId, 'acme' => $acme] = orgSelectionPerson();
     $clientId = orgSelectionClient();
     $initech = app(Organizations::class)->create(new NewOrganization('Initech', 'initech-invite'));
+    // A confirmed account keeps its password when it accepts; an unconfirmed one is handed to
+    // the link's holder with nothing to sign in with, and is asked to choose a password first.
+    app(Subjects::class)->markEmailVerified($subjectId, 'pat@acme.test');
 
     app(OrganizationInvitations::class)->send(new NewInvitation(
         organizationId: $initech->id,

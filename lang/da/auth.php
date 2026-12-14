@@ -142,6 +142,8 @@ return [
         'done' => 'Din adgangskode er nulstillet. Log ind med din nye adgangskode.',
     ],
     'change_password' => [
+        'first_title' => 'Vælg en adgangskode',
+        'first_lead' => 'Du blev medlem via linket i din invitation. Vælg en adgangskode, så du kan logge ind igen senere.',
         'title' => 'Vælg en ny adgangskode',
         'lead' => 'Du loggede ind med en adgangskode fra en administrator. Vælg en ny som kun du kender, inden du fortsætter.',
         'submit' => 'Opdater adgangskode',

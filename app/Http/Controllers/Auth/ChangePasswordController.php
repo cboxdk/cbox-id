@@ -10,6 +10,7 @@ use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Platform\CurrentUser;
 use App\Platform\IntendedUrl;
 use App\Platform\Lifecycle\EndOtherSessions;
+use App\Platform\SignInHolds;
 use App\Platform\Surfaces\ReturnUrl;
 use Cbox\Id\Identity\Contracts\AdminPasswords;
 use Cbox\Id\Identity\Contracts\PasswordExpiry;
@@ -41,7 +42,7 @@ use Inertia\Response;
  */
 final readonly class ChangePasswordController extends PageController
 {
-    public function edit(Request $request, CurrentUser $me, ReturnUrl $returns): Response
+    public function edit(Request $request, CurrentUser $me, ReturnUrl $returns, SignInHolds $holds): Response
     {
         // The console sent them here in the middle of opening a page (`return_to`): kept,
         // validated, for the redirect that ends the change.
@@ -51,6 +52,8 @@ final readonly class ChangePasswordController extends PageController
             // For the password manager, so it updates the credential it already holds
             // rather than saving a second one nobody asked for.
             'email' => $me->email(),
+            // Arrived by invitation with no password at all: choosing one, not replacing one.
+            'first' => $holds->mustChooseFirstPassword($me->id(), array_values($me->session()->amr ?? [])),
         ]);
     }
 
@@ -61,18 +64,22 @@ final readonly class ChangePasswordController extends PageController
         PasswordExpiry $expiry,
         CurrentUser $me,
         EndOtherSessions $sessions,
+        SignInHolds $holds,
     ): RedirectResponse {
         /*
          * Only somebody the middleware is actually HOLDING here may set a password here.
          *
-         * Both of its reasons count — an administrator imposed the change, or the tenant's
-         * maximum age ran out. Guarding on the administrative one alone locks out everyone
-         * held by rotation: the middleware sends them to this page and the page refuses to
-         * let them leave it. Two conditions, one hold, and the guard has to mirror the
-         * hold exactly.
+         * All of its reasons count — an administrator imposed the change, the tenant's
+         * maximum age ran out, or an invitation signed in somebody with no password yet
+         * ({@see SignInHolds::mustChooseFirstPassword()}). Guarding on the administrative
+         * one alone locked out everyone held by rotation: the middleware sends them to this
+         * page and the page refuses to let them leave it. Three conditions, one hold, and
+         * the guard has to mirror the hold exactly.
          */
+        $first = $holds->mustChooseFirstPassword($me->id(), array_values($me->session()->amr ?? []));
+
         abort_unless(
-            $admin->requiresChange($me->id()) || $expiry->hasExpired($me->id()),
+            $first || $admin->requiresChange($me->id()) || $expiry->hasExpired($me->id()),
             403,
         );
 
@@ -85,7 +92,10 @@ final readonly class ChangePasswordController extends PageController
         // A changed password ends every other session and the apps they signed in to, as it
         // does on the account page: a session opened with the old password must not outlive
         // it. The one making the change stays ({@see EndOtherSessions}).
-        $sessions->handle($me->id(), $me->session()?->id);
+        // A FIRST password ends nothing: no session was opened with a password.
+        if (! $first) {
+            $sessions->handle($me->id(), $me->session()?->id);
+        }
 
         // On to where they were going when the hold caught them: an app's authorization
         // (`/oauth/authorize` holds for this too, and waits in the session), else the

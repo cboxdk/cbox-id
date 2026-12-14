@@ -5,7 +5,7 @@ import type { PageProps } from '@/types';
 import { Button, PasswordField, PasswordManagerIdentity } from '@/ui';
 import { update as changePassword } from '@routes/password/change';
 
-type Props = PageProps<{ email: string | null }>;
+type Props = PageProps<{ email: string | null; first: boolean }>;
 
 /**
  * THE FORCED PASSWORD CHANGE.
@@ -13,16 +13,21 @@ type Props = PageProps<{ email: string | null }>;
  * The current password is deliberately not asked for: the person just proved it to reach
  * this session, and asking again would only tempt somebody who was handed a password by
  * their administrator into writing it down.
+ *
+ * `first` is the same page for somebody an invitation link signed in with no password at
+ * all: they are choosing one, so it says so instead of talking about an administrator.
  */
-export default function ChangePassword({ email }: Props) {
+export default function ChangePassword({ email, first }: Props) {
     const form = useForm({ password: '', password_confirmation: '' });
     const { t } = useTranslator();
 
     return (
         <>
-            <h1 className="auth-title">{t('auth.change_password.title')}</h1>
+            <h1 className="auth-title">
+                {t(first ? 'auth.change_password.first_title' : 'auth.change_password.title')}
+            </h1>
             <p className="mt-2 text-sm" style={{ color: 'var(--muted-foreground)' }}>
-                {t('auth.change_password.lead')}
+                {t(first ? 'auth.change_password.first_lead' : 'auth.change_password.lead')}
             </p>
 
             <form

@@ -142,6 +142,8 @@ return [
         'done' => 'Ihr Passwort wurde zurückgesetzt – melden Sie sich mit Ihrem neuen Passwort an.',
     ],
     'change_password' => [
+        'first_title' => 'Passwort festlegen',
+        'first_lead' => 'Sie sind über den Link in Ihrer Einladung beigetreten. Legen Sie ein Passwort fest, damit Sie sich später wieder anmelden können.',
         'title' => 'Neues Passwort festlegen',
         'lead' => 'Das Passwort, mit dem Sie sich angemeldet haben, wurde von einem Administrator vergeben. Legen Sie ein Passwort fest, das nur Sie kennen, bevor Sie fortfahren.',
         'submit' => 'Passwort ändern',

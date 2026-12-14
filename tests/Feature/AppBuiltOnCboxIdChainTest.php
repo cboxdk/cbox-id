@@ -355,6 +355,14 @@ it('runs the whole app-on-Cbox-ID scenario as one chain', function (): void {
 
     $bo = Subject::query()->where('email', 'bo@nordic-survey.test')->sole();
 
+    // The invitation made Bo's account with no password: he chooses one before an app is
+    // answered on the strength of the link alone.
+    test()->get(route('dashboard'))->assertRedirect(route('password.change'));
+    test()->post(route('password.change.update'), [
+        'password' => 'bos-own-first-passphrase',
+        'password_confirmation' => 'bos-own-first-passphrase',
+    ])->assertRedirect(route('dashboard'));
+
     $boTokens = chainRedeem($clientId, $secret, chainCallback(
         chainAuthorize($clientId, ['scope' => 'openid profile tax.quote tax.assess']),
     )['code']);

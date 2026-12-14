@@ -142,6 +142,8 @@ return [
         'done' => 'Vaša je lozinka promijenjena — prijavite se novom lozinkom.',
     ],
     'change_password' => [
+        'first_title' => 'Odaberite lozinku',
+        'first_lead' => 'Pridružili ste se putem poveznice iz pozivnice. Odaberite lozinku kako biste se kasnije mogli ponovno prijaviti.',
         'title' => 'Odaberite novu lozinku',
         'lead' => 'Lozinku kojom ste se prijavili dodijelio je administrator. Prije nastavka odaberite lozinku koju znate samo vi.',
         'submit' => 'Promijeni lozinku',

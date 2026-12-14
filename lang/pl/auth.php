@@ -142,6 +142,8 @@ return [
         'done' => 'Twoje hasło zostało zresetowane – zaloguj się używając nowego hasła.',
     ],
     'change_password' => [
+        'first_title' => 'Wybierz hasło',
+        'first_lead' => 'Dołączyłeś przez link z zaproszenia. Wybierz hasło, aby móc później zalogować się ponownie.',
         'title' => 'Wybierz nowe hasło',
         'lead' => 'Hasło użyte do logowania zostało ustawione przez administratora. Zanim przejdziesz dalej, wybierz hasło znane tylko Tobie.',
         'submit' => 'Zaktualizuj hasło',

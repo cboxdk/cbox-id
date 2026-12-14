@@ -181,8 +181,17 @@ it('resumes a pending authorization when an invitation is accepted in the same b
 
     $this->post(route('invitation.accept.store', $token))->assertRedirect($resume);
 
-    expect(session(IntendedUrl::KEY))->toBeNull()
-        ->and(leftFor($this->get($resume)))->toStartWith(RESUME_CALLBACK.'?code=');
+    expect(session(IntendedUrl::KEY))->toBeNull();
+
+    // The invitation made the account with no password, so one is chosen before the app
+    // is answered, and the app's authorization carries on from there.
+    $this->get($resume)->assertRedirect(route('password.change'));
+    $this->post(route('password.change.update'), [
+        'password' => 'a-first-passphrase-of-my-own',
+        'password_confirmation' => 'a-first-passphrase-of-my-own',
+    ])->assertRedirect($resume);
+
+    expect(leftFor($this->get($resume)))->toStartWith(RESUME_CALLBACK.'?code=');
 });
 
 it('lands a cold invitation in the app it was sent for when it carries a return address', function (): void {

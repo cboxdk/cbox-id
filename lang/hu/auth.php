@@ -142,6 +142,8 @@ return [
         'done' => 'Visszaállítottuk a jelszavadat. Jelentkezz be az új jelszóval.',
     ],
     'change_password' => [
+        'first_title' => 'Válasszon jelszót',
+        'first_lead' => 'A meghívó linkjén keresztül csatlakozott. Válasszon jelszót, hogy később újra bejelentkezhessen.',
         'title' => 'Válassz egy új jelszót',
         'lead' => 'A bejelentkezéshez használt jelszót egy rendszergazda adta ki. A folytatás előtt válassz olyat, amelyet csak te ismersz.',
         'submit' => 'Jelszó frissítése',
