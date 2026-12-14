@@ -142,6 +142,8 @@ return [
         'done' => 'A sua palavra-passe foi alterada – inicie sessão com a sua nova palavra-passe.',
     ],
     'change_password' => [
+        'first_title' => 'Escolha uma palavra-passe',
+        'first_lead' => 'Entrou através do link do seu convite. Escolha uma palavra-passe para poder iniciar sessão novamente mais tarde.',
         'title' => 'Escolha uma nova palavra-passe',
         'lead' => 'A palavra-passe com que iniciou sessão foi definida por um administrador. Antes de continuar, escolha uma que só conheça.',
         'submit' => 'Atualizar a palavra-passe',

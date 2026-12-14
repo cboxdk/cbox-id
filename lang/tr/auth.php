@@ -142,6 +142,8 @@ return [
         'done' => 'Şifreniz sıfırlandı. Yeni şifrenizle giriş yapın.',
     ],
     'change_password' => [
+        'first_title' => 'Bir parola seçin',
+        'first_lead' => 'Davetinizdeki bağlantıyla katıldınız. Daha sonra yeniden oturum açabilmek için bir parola seçin.',
         'title' => 'Yeni bir şifre seçin',
         'lead' => 'Giriş yaparken kullandığınız şifre bir yönetici tarafından verildi. Devam etmeden önce yalnızca sizin bildiğiniz bir şifre belirleyin.',
         'submit' => 'Şifreyi güncelle',

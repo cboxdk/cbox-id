@@ -10,6 +10,7 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ### Fixed
 
+- **Somebody an invitation link signs in with no password is asked to choose one first.** Accepting an organization invitation creates the account without a password and signs the person in on the link alone. They then had nothing to sign in with next time, and setting a password on My account asked them to "confirm it's you" with the password they never had. Such a session, with no password, passkey or linked account, is now held on `/password/change` (worded "Choose a password") on every door that holds for a forced change: the console, app authorization and the SAML IdP. Choosing one lets an app's sign-in carry on and ends no other session. A person who already has a password or passkey is not asked. No migration. `InvitationTest`.
 - A resource server granted in `CBOX_ID_INTROSPECTION_RESOURCE_SERVERS` can introspect the API tokens of an OIDC client. Those tokens carry `aud = [resource, issuer]`, and introspection answered inactive for them (Cbox Sites iOS got 401 from `api.cboxsites.com`). Comes with `laravel-id` 2.10.2 (cboxdk/laravel-id#53); no migration.
 
 ### Added

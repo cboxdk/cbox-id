@@ -142,6 +142,8 @@ return [
         'done' => 'Passordet ditt er tilbakestilt – logg inn med det nye passordet.',
     ],
     'change_password' => [
+        'first_title' => 'Velg et passord',
+        'first_lead' => 'Du ble med via lenken i invitasjonen. Velg et passord så du kan logge inn igjen senere.',
         'title' => 'Velg et nytt passord',
         'lead' => 'Passordet du logget inn med, ble angitt av en administrator. Velg et passord som bare du kjenner, før du fortsetter.',
         'submit' => 'Oppdater passord',

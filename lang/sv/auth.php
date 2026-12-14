@@ -142,6 +142,8 @@ return [
         'done' => 'Ditt lösenord har återställts — logga in med ditt nya lösenord.',
     ],
     'change_password' => [
+        'first_title' => 'Välj ett lösenord',
+        'first_lead' => 'Du gick med via länken i din inbjudan. Välj ett lösenord så att du kan logga in igen senare.',
         'title' => 'Välj ett nytt lösenord',
         'lead' => 'Lösenordet du loggade in med har tilldelats av en administratör. Välj ett som bara du känner till innan du fortsätter.',
         'submit' => 'Uppdatera lösenord',

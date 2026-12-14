@@ -142,6 +142,8 @@ return [
         'done' => 'Tu contraseña se ha restablecido. Inicia sesión con la nueva contraseña.',
     ],
     'change_password' => [
+        'first_title' => 'Elige una contraseña',
+        'first_lead' => 'Te has unido con el enlace de tu invitación. Elige una contraseña para poder volver a iniciar sesión más tarde.',
         'title' => 'Elige una nueva contraseña',
         'lead' => 'Un administrador estableció la contraseña con la que has iniciado sesión. Antes de continuar, elige una que solo tú conozcas.',
         'submit' => 'Actualizar contraseña',

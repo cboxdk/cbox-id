@@ -142,6 +142,8 @@ return [
         'done' => 'Salasanasi on vaihdettu. Kirjaudu sisään uudella salasanallasi.',
     ],
     'change_password' => [
+        'first_title' => 'Valitse salasana',
+        'first_lead' => 'Liityit kutsusi linkin kautta. Valitse salasana, jotta voit kirjautua myöhemmin uudelleen.',
         'title' => 'Valitse uusi salasana',
         'lead' => 'Ylläpitäjä on asettanut salasanan, jolla kirjauduit sisään. Valitse ennen jatkamista salasana, jonka vain sinä tiedät.',
         'submit' => 'Päivitä salasana',

@@ -216,7 +216,8 @@ final class Authenticate
             return SignedInPage::serve($request, $next);
         }
 
-        if ($this->mustChangePassword($request, $subject->id)) {
+        if ($this->mustChangePassword($request, $subject->id)
+            || app(SignInHolds::class)->mustChooseFirstPassword($subject->id, array_values($session->amr))) {
             // A person's own security pages live with the SSO session: on the login host
             // in login-host mode, where the console does not serve them.
             // The page they were opening goes along (`return_to`), so the change ends there

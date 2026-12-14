@@ -12,6 +12,9 @@ use Cbox\Id\Identity\Contracts\AdminPasswords;
 use Cbox\Id\Identity\Contracts\MfaMandate;
 use Cbox\Id\Identity\Contracts\MfaVerification;
 use Cbox\Id\Identity\Contracts\PasswordExpiry;
+use Cbox\Id\Identity\Contracts\Subjects;
+use Cbox\Id\Identity\Models\WebAuthnCredential;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * What a signed-in person still owes before a session may be USED: one answer for every
@@ -58,6 +61,31 @@ final class SignInHolds
             || app(PasswordExpiry::class)->hasExpired($subjectId);
     }
 
+    /**
+     * Whether a session opened by an invitation link belongs to somebody with no way back in.
+     *
+     * Accepting an organization invitation creates the account without a password and signs
+     * the person in on the mailbox alone. Left there, they had nothing to sign in with next
+     * time, and setting a password from My account asked them to "confirm it's you" with the
+     * password they never had. The link just proved the mailbox, so they choose one now.
+     * Somebody who already has a passkey or a linked account is not asked.
+     *
+     * @param  list<mixed>  $amr
+     */
+    public function mustChooseFirstPassword(string $subjectId, array $amr): bool
+    {
+        if (! in_array('invitation', $amr, true)) {
+            return false;
+        }
+
+        $model = config('cbox-id.models.user');
+
+        return is_string($model) && is_a($model, Model::class, true)
+            && $model::query()->whereKey($subjectId)->value('password') === null
+            && ! WebAuthnCredential::query()->where('user_id', $subjectId)->exists()
+            && app(Subjects::class)->linkedIdentities($subjectId) === [];
+    }
+
     public function mustEnrol(string $subjectId): bool
     {
         return app(MfaMandate::class)->requiresEnrolment($subjectId);
@@ -71,7 +99,8 @@ final class SignInHolds
     public function pending(string $subjectId, array $amr): ?SignInHold
     {
         return match (true) {
-            $this->mustChangePassword($subjectId) => SignInHold::PasswordChange,
+            $this->mustChangePassword($subjectId),
+            $this->mustChooseFirstPassword($subjectId, $amr) => SignInHold::PasswordChange,
             $this->mustVerify($subjectId, $amr) => SignInHold::Verification,
             $this->mustEnrol($subjectId) => SignInHold::Enrolment,
             default => null,
