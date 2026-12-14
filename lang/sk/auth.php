@@ -144,6 +144,7 @@ return [
     'change_password' => [
         'first_title' => 'Zvoľte heslo',
         'first_lead' => 'Pripojili ste sa cez odkaz v pozvánke. Zvoľte heslo, aby ste sa mohli neskôr znova prihlásiť.',
+        'first_submit' => 'Uložiť heslo',
         'title' => 'Vyberte si nové heslo',
         'lead' => 'Heslo, ktorým ste sa prihlásili, vám pridelil správca. Pred pokračovaním si vyberte vlastné heslo, ktoré poznáte iba vy.',
         'submit' => 'Zmeniť heslo',

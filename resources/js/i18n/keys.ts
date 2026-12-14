@@ -19,6 +19,7 @@ export type MessageKey =
     | 'auth.accounts.lead'
     | 'auth.accounts.title'
     | 'auth.change_password.first_lead'
+    | 'auth.change_password.first_submit'
     | 'auth.change_password.first_title'
     | 'auth.change_password.lead'
     | 'auth.change_password.mismatch'

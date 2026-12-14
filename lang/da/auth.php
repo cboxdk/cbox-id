@@ -144,6 +144,7 @@ return [
     'change_password' => [
         'first_title' => 'Vælg en adgangskode',
         'first_lead' => 'Du blev medlem via linket i din invitation. Vælg en adgangskode, så du kan logge ind igen senere.',
+        'first_submit' => 'Gem adgangskode',
         'title' => 'Vælg en ny adgangskode',
         'lead' => 'Du loggede ind med en adgangskode fra en administrator. Vælg en ny som kun du kender, inden du fortsætter.',
         'submit' => 'Opdater adgangskode',

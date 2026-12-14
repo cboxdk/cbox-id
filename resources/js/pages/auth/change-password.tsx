@@ -70,7 +70,7 @@ export default function ChangePassword({ email, first }: Props) {
                     className="w-full"
                     loading={form.processing}
                 >
-                    {t('auth.change_password.submit')}
+                    {t(first ? 'auth.change_password.first_submit' : 'auth.change_password.submit')}
                 </Button>
             </form>
         </>
