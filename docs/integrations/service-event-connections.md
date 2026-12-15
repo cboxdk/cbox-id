@@ -26,6 +26,16 @@ consumer. Central revocation or removing consumer trust stops existing leases
 at the read endpoint. Platform events and other organizations are not returned.
 The same contract is available to registered external consumers.
 
+## Groceries API connections
+
+`cbox_groceries` makes Cbox Groceries a provider, so a household connects it from Cbox
+Hverdag in one click. Set `CBOX_GROCERIES_SERVICE_CLIENT_ID` to Groceries' confidential
+client; it inspects with `service_connections.inspect`. The audience is
+`https://api.cboxgroceries.com` (`CBOX_GROCERIES_CONNECTION_RESOURCE` overrides it). A
+grant carries exactly `groceries:products:read`, `groceries:stores:read`,
+`groceries:stores:write` and `groceries:baskets:write`, never
+`groceries:organization:admin`. Groceries mirrors the household on the first leased call.
+
 ## Commerce API connections
 
 `cbox_commerce` makes Cbox Commerce a provider like Assets (cbox-commerce ADR-0030).

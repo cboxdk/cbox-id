@@ -15,6 +15,8 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ### Added
 
+- **`cbox_groceries` service connections.** Cbox Groceries can be a provider, so a household connects it from Cbox Hverdag in one click: audience `https://api.cboxgroceries.com`, scopes `groceries:products:read`, `groceries:stores:read`, `groceries:stores:write` and `groceries:baskets:write`, never `groceries:organization:admin`. Set `CBOX_GROCERIES_SERVICE_CLIENT_ID`. No migration. `ServiceConnectionsTest`.
+
 - **`cbox_commerce` connections offer `events:subscribe`** (cbox-commerce ADR-0086). A consumer such as Cbox Flow can register its own Commerce webhook endpoints, for the kinds its read scopes cover, without an access key. New connections grant it. Existing grants keep leasing exactly the fifteen scopes they were approved for, since consumers check a lease against the scopes they stored; an organization adds the scope by revoking and connecting again. No migration. `ServiceConnectionsTest`.
 
 - **Find a person's memberships by email address** (`members.find`, `GET /api/v1/memberships?email=…`, scope `members:read`). Answers the active memberships, in active organizations, of the active person whose verified address is exactly that one; anyone else is an empty list. For a support inbox that has only a mail's sender, such as Cbox Assistant answering billing@ with the sender's own invoices.

@@ -647,6 +647,16 @@ it('leases a Commerce grant with exactly its catalog scopes and audience, never 
         ->and($token->scopes)->not->toContain('organization:admin');
 });
 
+it('leases a Groceries grant with exactly its household scopes and audience, never organization:admin', function (): void {
+    config(['service-connections.services.cbox_groceries.client_id' => 'groceries-provider']);
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_groceries')->assertOk()->json('id');
+    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
+    expect($token->active)->toBeTrue()
+        ->and($token->claims['org'])->toBe($this->organization->id)
+        ->and($token->claims['aud'])->toBe('https://api.cboxgroceries.com')
+        ->and($token->scopes)->toBe(['groceries:products:read', 'groceries:stores:read', 'groceries:stores:write', 'groceries:baskets:write']);
+});
+
 it('keeps a Commerce grant approved before events:subscribe leasing exactly its fifteen scopes, and connects new ones with it', function (): void {
     // The consumer's client library refuses a lease whose scopes differ from the ones it
     // stored at connect, so a catalog scope added later must never reach an existing grant.
