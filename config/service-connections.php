@@ -49,6 +49,13 @@ return [
             'audience' => env('CBOX_ID_WORKSPACE_CONNECTION_RESOURCE', 'https://api.cboxid.com'),
             'scopes' => ['id:organization:read', 'id:projects:write', 'id:environments:write'],
         ],
+        // Cbox Groceries as a provider, so a household connects it from Cbox Hverdag in one click: search,
+        // offers, matching, its own store logins and baskets. Never groceries:organization:admin.
+        'cbox_groceries' => [
+            'client_id' => env('CBOX_GROCERIES_SERVICE_CLIENT_ID'),
+            'audience' => env('CBOX_GROCERIES_CONNECTION_RESOURCE', 'https://api.cboxgroceries.com'),
+            'scopes' => ['groceries:products:read', 'groceries:stores:read', 'groceries:stores:write', 'groceries:baskets:write'],
+        ],
         'cbox_telemetry' => ['client_id' => env('CBOX_TELEMETRY_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_TELEMETRY_CONNECTION_RESOURCE', 'https://app.cboxtelemetry.com/api/v1/service-connections'), 'scopes' => ['telemetry:engage:sync']],
     ],
 ];

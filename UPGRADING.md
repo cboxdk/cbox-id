@@ -14,6 +14,12 @@ package's own breaking changes are in
 this file covers what an **operator of this deployment** has to do, and repeats the
 package changes that need action here rather than in a client.
 
+## Groceries service connections (2026-12-15)
+
+Set `CBOX_GROCERIES_SERVICE_CLIENT_ID` to Groceries' confidential client to enable the
+`cbox_groceries` catalog entry. Without it, connecting answers 404 as before. Nothing to
+migrate.
+
 ## Commerce service connections (2026-12-03)
 
 Set `CBOX_COMMERCE_SERVICE_CLIENT_ID` to Commerce's confidential client to enable the
