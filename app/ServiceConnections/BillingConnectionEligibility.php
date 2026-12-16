@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Http;
 /** Read both product-bound admission decisions; never enroll, buy or borrow a person's grant. */
 final class BillingConnectionEligibility implements ChecksConnectionEligibility
 {
-    public function allows(string $organization, string $consumer): bool
+    public function allows(string $organization, string $consumer, array $products): bool
     {
         $url = config('service-access.billing_url');
         $parts = is_string($url) ? parse_url($url) : false;
@@ -20,7 +20,9 @@ final class BillingConnectionEligibility implements ChecksConnectionEligibility
             && ! isset($parts['user']) && ! isset($parts['pass']) && ! isset($parts['query']) && ! isset($parts['fragment'])
             && in_array($parts['path'] ?? '', ['', '/'], true), 503, 'Connection eligibility is not configured.');
 
-        foreach (['cbox-sites', 'cbox-assets'] as $service) {
+        abort_unless($products !== [], 503, 'Connection eligibility is not configured.');
+        foreach ($products as $service) {
+            abort_unless(preg_match('/\A[a-z0-9-]+\z/', $service) === 1, 503, 'Connection eligibility is not configured.');
             $token = config('service-connections.admission_tokens.'.$service);
             abort_unless(is_string($token) && trim($token) !== '', 503, 'Connection eligibility is not configured.');
             try {

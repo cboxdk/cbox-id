@@ -110,6 +110,7 @@ describe('automatic Sites connections', function (): void {
             return [$sites, $assets, app(Organizations::class)->create(new NewOrganization('Automatic', 'automatic'))];
         });
         config(['service-connections.sites_consumer_client_id' => $this->sites->client_id,
+            'service-connections.automatic.0.consumer_client_id' => $this->sites->client_id,
             'service-connections.consumers' => [$this->sites->client_id],
             'service-connections.services.cbox_assets.client_id' => $this->assets->client_id,
             'service-access.billing_url' => 'https://billing.example.test',
@@ -119,7 +120,7 @@ describe('automatic Sites connections', function (): void {
         $this->admission = fn (string $key): array => ['allowed' => true, 'reason' => 'granted', 'program' => ['key' => $key, 'kind' => 'service', 'scope' => 'organization']];
         Http::preventStrayRequests();
         $this->billingResponse = fn ($request) => Http::response(
-            ($this->admission)(str_contains($request->url(), '/cbox-sites/') ? 'cbox-sites' : 'cbox-assets'),
+            ($this->admission)(preg_match('~/access/services/([a-z-]+)/check$~', $request->url(), $m) === 1 ? $m[1] : 'unknown'),
         );
         Http::fake(fn ($request) => ($this->billingResponse)($request));
     });
@@ -143,6 +144,46 @@ describe('automatic Sites connections', function (): void {
         Http::assertSent(fn ($request) => $request->url() === 'https://billing.example.test/api/v1/access/services/cbox-sites/check'
             && $request->hasHeader('Authorization', 'Bearer sites-check') && $request->data() === ['subject' => $this->sites->client_id, 'organization' => $this->autoOrg->id]);
         Http::assertSent(fn ($request) => str_contains($request->url(), '/cbox-assets/check') && $request->hasHeader('Authorization', 'Bearer assets-check'));
+    });
+
+    it('provisions Groceries for Hverdag on Hverdag and Groceries admission, and keeps each consumer to its own pair', function (): void {
+        [$hverdag, $groceries] = app(PlatformRoot::class)->run(fn (): array => [
+            app(ClientRegistry::class)->register(new NewClient(name: 'Hverdag', type: ClientType::Confidential,
+                grantTypes: ['client_credentials'], scopes: ['id:service-connection-provisions:write', 'service_connections.lease']))->client,
+            app(ClientRegistry::class)->register(new NewClient(name: 'Groceries', type: ClientType::Confidential,
+                grantTypes: ['client_credentials'], scopes: ['service_connections.inspect']))->client,
+        ]);
+        config(['service-connections.automatic.1.consumer_client_id' => $hverdag->client_id,
+            'service-connections.consumers' => [$this->sites->client_id, $hverdag->client_id],
+            'service-connections.services.cbox_groceries.client_id' => $groceries->client_id,
+            'service-connections.admission_tokens.cbox-hverdag' => 'hverdag-check',
+            'service-connections.admission_tokens.cbox-groceries' => 'groceries-check']);
+        $issue = fn ($client, array $scopes): string => app(PlatformRoot::class)->run(fn () => app(TokenIssuer::class)->issueClientCredentials($client, $scopes)->token);
+        $groceriesUrl = 'http://'.ApiHost::name().'/v1/service-connections/cbox_groceries/provision';
+
+        // Neither consumer reaches the other's service.
+        $this->withToken($issue($hverdag, ['id:service-connection-provisions:write']))->postJson($this->autoUrl, ['organization_id' => $this->autoOrg->id])->assertForbidden();
+        $this->withToken($this->autoToken)->postJson($groceriesUrl, ['organization_id' => $this->autoOrg->id])->assertForbidden();
+        Http::assertNothingSent();
+
+        $id = $this->withToken($issue($hverdag, ['id:service-connection-provisions:write']))->postJson($groceriesUrl, ['organization_id' => 'org_'.$this->autoOrg->id])
+            ->assertOk()->assertJsonPath('service', 'cbox_groceries')->assertJsonMissingPath('client_secret')->json('id');
+        Http::assertSent(fn ($request) => $request->url() === 'https://billing.example.test/api/v1/access/services/cbox-hverdag/check'
+            && $request->hasHeader('Authorization', 'Bearer hverdag-check') && $request->data() === ['subject' => $hverdag->client_id, 'organization' => $this->autoOrg->id]);
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/cbox-groceries/check') && $request->hasHeader('Authorization', 'Bearer groceries-check'));
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/cbox-sites/') || str_contains($request->url(), '/cbox-assets/'));
+
+        $lease = $this->withToken($issue($hverdag, ['service_connections.lease']))->postJson('http://'.ApiHost::name().'/v1/service-connections/'.$id.'/lease')->assertOk();
+        $claims = app(PlatformRoot::class)->run(fn () => $this->realIntrospector->introspect($lease->json('access_token')));
+        expect($claims->claims['org'])->toBe($this->autoOrg->id)->and($claims->claims['aud'])->toBe('https://api.cboxgroceries.com')
+            ->and($claims->scopes)->toBe(['groceries:products:read', 'groceries:stores:read', 'groceries:stores:write', 'groceries:baskets:write']);
+
+        // A household Groceries does not admit gets nothing.
+        $this->billingResponse = fn ($request) => Http::response(['allowed' => ! str_contains($request->url(), '/cbox-groceries/'), 'reason' => 'granted',
+            'program' => ['key' => str_contains($request->url(), '/cbox-groceries/') ? 'cbox-groceries' : 'cbox-hverdag', 'kind' => 'service', 'scope' => 'organization']]);
+        $other = app(PlatformRoot::class)->run(fn () => app(Organizations::class)->create(new NewOrganization('Other', 'other-household')));
+        $this->withToken($issue($hverdag, ['id:service-connection-provisions:write']))->postJson($groceriesUrl, ['organization_id' => $other->id])->assertForbidden();
+        expect(app(PlatformRoot::class)->run(fn () => ServiceConnection::query()->count()))->toBe(1);
     });
 
     it('stops a grant with the retired consumer scopes and refuses to upgrade it implicitly', function (): void {
