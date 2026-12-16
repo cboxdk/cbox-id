@@ -47,7 +47,7 @@ final class ErasedTables
 
     private const APPS = [
         'oauth_clients', 'oauth_client_secrets', 'native_product_clients', 'app_manifests', 'oauth_apis', 'oauth_api_scopes',
-        'oauth_service_accounts', 'frontend_api_keys', 'environment_api_keys', 'service_connections', 'app_catalog_entries',
+        'oauth_service_accounts', 'frontend_api_keys', 'environment_api_keys', 'service_connections', 'service_apps', 'app_catalog_entries',
         'legacy_login_declarations', 'saml_service_providers', 'roles', 'permissions', 'role_assignments',
         'environment_role_assignments', 'role_grant_subject_locks',
     ];

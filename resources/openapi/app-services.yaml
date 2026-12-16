@@ -115,6 +115,13 @@ paths:
                     type: string
                   description: A subset of the service's catalog scopes. Anything outside the
                     catalog is refused with 422.
+                consumer_client_id:
+                  type: string
+                  description: Installs a third-party app the service registered (see
+                    /service-apps). Only the service's own provider client may send it, signed
+                    in as the installing owner or admin, and it must name the consented `scopes`.
+                    The connection's consumer is then the app, which leases with its own
+                    client credentials.
       responses:
         '200':
           description: Success. Responses must not be cached.
@@ -160,6 +167,182 @@ paths:
           description: Missing scope or insufficient current authority.
         '404':
           description: The requested resource is unavailable in this scope.
+        '422':
+          description: The request is invalid.
+        '429':
+          description: Rate limit exceeded.
+  /service-apps:
+    post:
+      operationId: registerServiceApp
+      summary: Register a third-party app as a consumer of the service's connections
+      description: Called by a provider service (its configured `client_id`) as a machine. Creates
+        a machine client owned by the developer's organization (confidential, client_credentials
+        only, scope service_connections.lease). The secret is returned once. Merchants install the
+        app with POST /service-connections/{service} and `consumer_client_id`.
+      security:
+      - AppAccessToken: []
+      x-required-scope: id:service-apps:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [service, organization_id, name, registered_by]
+              properties:
+                service: { type: string, description: "The caller's own service catalog key." }
+                organization_id: { type: string, description: "The developer's organization." }
+                name: { type: string, maxLength: 120 }
+                registered_by: { type: string, description: "The developer person's subject, for audit." }
+      responses:
+        '201':
+          description: Registered; includes `client_secret` once.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  client_id: { type: string }
+                  service: { type: string }
+                  organization_id: { type: string }
+                  name: { type: string }
+                  status: { type: string, enum: [active, suspended] }
+                  registered_by: { type: string }
+                  client_secret: { type: string }
+        '401':
+          description: Missing or invalid machine token or issuer audience.
+        '403':
+          description: Caller is not the service's provider client, or lacks the scope.
+        '404':
+          description: Unknown service or app.
+        '422':
+          description: The request is invalid.
+        '429':
+          description: Rate limit exceeded.
+  /service-apps/{id}:
+    parameters:
+    - { name: id, in: path, required: true, schema: { type: string }, description: "The app's client id." }
+    get:
+      operationId: getServiceApp
+      summary: Read one of the service's apps
+      security:
+      - AppAccessToken: []
+      x-required-scope: id:service-apps:write
+      responses:
+        '200':
+          description: The app.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  client_id: { type: string }
+                  service: { type: string }
+                  organization_id: { type: string }
+                  name: { type: string }
+                  status: { type: string, enum: [active, suspended] }
+                  registered_by: { type: string }
+        '401':
+          description: Missing or invalid machine token or issuer audience.
+        '403':
+          description: Caller is not the service's provider client, or lacks the scope.
+        '404':
+          description: Unknown service or app.
+        '422':
+          description: The request is invalid.
+        '429':
+          description: Rate limit exceeded.
+    patch:
+      operationId: setServiceAppStatus
+      summary: Suspend or resume an app for every merchant
+      description: A suspended app leases nothing, its installs inspect inactive, and it cannot be installed.
+      security:
+      - AppAccessToken: []
+      x-required-scope: id:service-apps:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [active, suspended] }
+      responses:
+        '200':
+          description: The app.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  client_id: { type: string }
+                  service: { type: string }
+                  organization_id: { type: string }
+                  name: { type: string }
+                  status: { type: string, enum: [active, suspended] }
+                  registered_by: { type: string }
+        '401':
+          description: Missing or invalid machine token or issuer audience.
+        '403':
+          description: Caller is not the service's provider client, or lacks the scope.
+        '404':
+          description: Unknown service or app.
+        '422':
+          description: The request is invalid.
+        '429':
+          description: Rate limit exceeded.
+    delete:
+      operationId: deleteServiceApp
+      summary: Delete an app, revoking every install and retiring its client
+      security:
+      - AppAccessToken: []
+      x-required-scope: id:service-apps:write
+      responses:
+        '200':
+          description: Deleted.
+          content:
+            application/json:
+              schema: { type: object, properties: { deleted: { type: boolean } } }
+        '401':
+          description: Missing or invalid machine token or issuer audience.
+        '403':
+          description: Caller is not the service's provider client, or lacks the scope.
+        '404':
+          description: Unknown service or app.
+        '422':
+          description: The request is invalid.
+        '429':
+          description: Rate limit exceeded.
+  /service-apps/{id}/rotate-secret:
+    parameters:
+    - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: rotateServiceAppSecret
+      summary: Issue a new secret for an app; the old one lasts `grace_seconds`
+      security:
+      - AppAccessToken: []
+      x-required-scope: id:service-apps:write
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                grace_seconds: { type: integer, minimum: 0, maximum: 604800 }
+      responses:
+        '200':
+          description: The new secret, shown once.
+          content:
+            application/json:
+              schema: { type: object, properties: { client_id: { type: string }, client_secret: { type: string } } }
+        '401':
+          description: Missing or invalid machine token or issuer audience.
+        '403':
+          description: Caller is not the service's provider client, or lacks the scope.
+        '404':
+          description: Unknown service or app.
         '422':
           description: The request is invalid.
         '429':

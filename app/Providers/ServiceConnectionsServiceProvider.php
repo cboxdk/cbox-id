@@ -26,7 +26,7 @@ class ServiceConnectionsServiceProvider extends ServiceProvider
         config(['cbox-id.oauth.reserved_scopes' => array_values(array_unique([
             ...array_filter(config()->array('cbox-id.oauth.reserved_scopes', []), is_string(...)),
             'id:service-connections:write', 'service_connections.manage',
-            'id:service-connection-provisions:write',
+            'id:service-connection-provisions:write', 'id:service-apps:write',
         ]))]);
         $resources = config()->array('cbox-id.oauth.protected_resources', []);
         foreach ($resources as $key => $resource) {

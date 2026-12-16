@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ConnectionEventsController;
 use App\Http\Controllers\Api\Environment\ActionApprovalController;
 use App\Http\Controllers\Api\OnboardingEligibilityController;
 use App\Http\Controllers\Api\PipeTokenController;
+use App\Http\Controllers\Api\ServiceAppController;
 use App\Http\Controllers\Api\ServiceConnectionController;
 use App\Http\Controllers\Api\SignalsSourceController;
 use App\Http\Controllers\Api\VaultController;
@@ -191,6 +192,15 @@ Route::middleware([ResolveEnvironment::class, 'throttle:api-vault'])->prefix('v1
     Route::post('/{id}/inspect', [ServiceConnectionController::class, 'inspect'])->middleware('scope:service_connections.inspect');
     Route::post('/{id}/token', [ServiceConnectionController::class, 'token'])->middleware('scope:service_connections.lease');
     Route::get('/{id}/events', ConnectionEventsController::class)->middleware('scope:signals:events:read');
+});
+
+// Third-party apps a provider service registers as consumers of its own connections.
+Route::middleware([ResolveEnvironment::class, 'throttle:api-vault'])->prefix('v1/service-apps')->group(function (): void {
+    Route::post('/', [ServiceAppController::class, 'store'])->middleware('scope:id:service-apps:write');
+    Route::get('/{id}', [ServiceAppController::class, 'show'])->middleware('scope:id:service-apps:write');
+    Route::patch('/{id}', [ServiceAppController::class, 'update'])->middleware('scope:id:service-apps:write');
+    Route::post('/{id}/rotate-secret', [ServiceAppController::class, 'rotate'])->middleware('scope:id:service-apps:write');
+    Route::delete('/{id}', [ServiceAppController::class, 'destroy'])->middleware('scope:id:service-apps:write');
 });
 
 // Dedicated read-only service credential; no cookies, CSRF or customer access token.

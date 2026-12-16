@@ -54,6 +54,20 @@ A grant approved before `events:subscribe` was offered keeps exactly its fifteen
 ID never widens it, because a consumer refuses a lease whose scopes differ from the ones
 it stored. To add the scope, revoke the connection and connect again.
 
+### Third-party apps
+
+A provider can let third-party apps consume its connections
+([ADR-0001](../decisions/0001-third-party-apps-as-service-connection-consumers.md)). Its
+provider client, holding `id:service-apps:write`, registers an app with
+`POST /v1/service-apps` (`service`, the developer's `organization_id`, `name`,
+`registered_by`) and gets back the app's `client_id` and, once, its `client_secret`. To
+install it for a merchant, the provider, signed in as the merchant's owner or admin through
+its own client, connects with `{"scopes": [...], "consumer_client_id": "<app>"}`. The app
+then leases tokens for that connection with its own credentials. `PATCH
+/v1/service-apps/{id}` with `status` suspends or resumes an app everywhere,
+`POST /v1/service-apps/{id}/rotate-secret` rotates its secret with an overlap, and `DELETE`
+revokes every install and retires the client.
+
 ### Least-privilege grants
 
 Any person-managed connection can grant fewer scopes than its catalog entry. Send a

@@ -155,6 +155,7 @@ final class FlipTables
             'frontend_api_origins' => self::keep('Follow their key by id.'),
             'user_api_tokens' => self::move('Personal access tokens are credentials a machine holds: carried, re-keyed to the realm account.', $ou),
             'service_connections' => self::move('An organization\'s grant for one app to call a Cbox service: re-keyed.', [...$o, 'user' => ['created_by']]),
+            'service_apps' => self::move('A third-party app a service registered: follows its client, re-keyed to the developer organization.', [...$o, ...$client]),
             'app_catalog_entries' => self::move('App-switcher tiles. The realm\'s tile of the same key wins; ids listed inside a tile are re-keyed in every environment.', ['inside' => ['organization_ids', 'user_ids']]),
             'legacy_login_declarations' => self::move('Carried; the approver is re-pointed.', ['user' => ['approved_by'], ...$client]),
 
