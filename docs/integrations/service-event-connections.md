@@ -103,6 +103,19 @@ Assets scopes under another API: registered APIs take precedence and would
 change the existing MCP or lease grants. This needs no engine upgrade or data
 migration; deploy the host change and rebuild its configuration cache normally.
 
+Automatic provisioning is limited to the pairs in `service-connections.automatic`. Each
+names the consumer client, the service, the exact audience and scopes it gets, and the two
+Billing products that must both admit the organization. Today there are two:
+
+| Consumer (env) | Service | Billing products | Admission tokens |
+| --- | --- | --- | --- |
+| `CBOX_SITES_SERVICE_CLIENT_ID` | `cbox_assets` | `cbox-sites`, `cbox-assets` | `CBOX_SITES_CONNECTION_ADMISSION_TOKEN`, `CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN` |
+| `CBOX_HVERDAG_SERVICE_CLIENT_ID` | `cbox_groceries` | `cbox-hverdag`, `cbox-groceries` | `CBOX_HVERDAG_CONNECTION_ADMISSION_TOKEN`, `CBOX_GROCERIES_CONNECTION_ADMISSION_TOKEN` |
+
+The consumer must also be in `CBOX_SERVICE_CONNECTION_CLIENTS` and hold
+`id:service-connection-provisions:write` with `client_credentials`. A pair whose
+consumer is unset never matches, and a consumer can provision only its own service.
+
 Sites calls `POST /v1/service-connections/cbox_assets/provision` with
 `{"organization_id":"org_<ULID>"}` (a bare ULID also works). Its client-credentials
 token uses the issuer audience and the separate provisioning scope. No person

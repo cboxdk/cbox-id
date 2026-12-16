@@ -10,10 +10,28 @@ return [
     'sites_assets_migration' => json_decode((string) env('CBOX_SITES_ASSETS_MIGRATION', ''), true),
     // Separately attested, one-time replacement of the existing pilot's backing client.
     'sites_assets_transition' => json_decode((string) env('CBOX_SITES_ASSETS_TRANSITION', ''), true),
+    // The only consumer-service pairs a machine may connect with no person, each with the grant it
+    // gets and the two Billing products that must both admit the organization. The audience and
+    // scopes are pinned here: a catalog entry that drifts from them refuses provisioning.
+    'automatic' => [
+        [
+            'consumer_client_id' => env('CBOX_SITES_SERVICE_CLIENT_ID'), 'service' => 'cbox_assets',
+            'audience' => 'https://api.cboxassets.com', 'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
+            'products' => ['cbox-sites', 'cbox-assets'],
+        ],
+        // Groceries is Hverdag's internal service: every household has it, nobody connects it (decision mem_JbCIgzcPM7bLvFGzt4ZRxw).
+        [
+            'consumer_client_id' => env('CBOX_HVERDAG_SERVICE_CLIENT_ID'), 'service' => 'cbox_groceries',
+            'audience' => 'https://api.cboxgroceries.com', 'scopes' => ['groceries:products:read', 'groceries:stores:read', 'groceries:stores:write', 'groceries:baskets:write'],
+            'products' => ['cbox-hverdag', 'cbox-groceries'],
+        ],
+    ],
     // Separate product-bound read credentials. Missing credentials fail automatic provisioning closed.
     'admission_tokens' => [
         'cbox-sites' => env('CBOX_SITES_CONNECTION_ADMISSION_TOKEN'),
         'cbox-assets' => env('CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN'),
+        'cbox-hverdag' => env('CBOX_HVERDAG_CONNECTION_ADMISSION_TOKEN'),
+        'cbox-groceries' => env('CBOX_GROCERIES_CONNECTION_ADMISSION_TOKEN'),
     ],
     'services' => [
         'cbox_billing_events' => ['client_id' => env('CBOX_BILLING_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_BILLING_CONNECTION_RESOURCE', 'https://app.cboxbilling.com/api/v1/service-connections'), 'scopes' => ['billing:financial-events:read']],

@@ -36,15 +36,16 @@ class OrganizationConnections implements Connections
     public function provision(Introspection $caller, string $organization, string $service): ServiceConnection
     {
         abort_unless($caller->isMachine() && $caller->clientId !== null
-            && $caller->hasScope('id:service-connection-provisions:write')
-            && $caller->clientId === config('service-connections.sites_consumer_client_id') && $service === 'cbox_assets', 403);
+            && $caller->hasScope('id:service-connection-provisions:write'), 403);
+        $pair = $this->automaticPair($caller->clientId, $service);
+        abort_unless($pair !== null, 403);
         $root = app(PlatformRoot::class)->model();
         abort_unless($root !== null && $root->status === EnvironmentStatus::Active
             && app(EnvironmentContext::class)->current()?->environmentKey() === $root->id, 403);
         $this->consumer($caller);
-        $definition = config('service-connections.services.cbox_assets');
-        $scopes = ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'];
-        abort_unless(is_array($definition) && ($definition['audience'] ?? null) === 'https://api.cboxassets.com'
+        $definition = config('service-connections.services.'.$service);
+        $scopes = $pair['scopes'];
+        abort_unless(is_array($definition) && ($definition['audience'] ?? null) === $pair['audience']
             && ($definition['scopes'] ?? null) === $scopes && is_string($definition['client_id'] ?? null), 503);
         foreach ([$caller->clientId, $definition['client_id']] as $clientId) {
             $client = Client::query()->where('client_id', $clientId)->first();
@@ -52,7 +53,7 @@ class OrganizationConnections implements Connections
                 && ! $client->isDynamicallyRegistered() && in_array('client_credentials', $client->grant_types, true), 403);
         }
 
-        return DB::transaction(function () use ($caller, $organization, $service, $scopes, $definition): ServiceConnection {
+        return DB::transaction(function () use ($caller, $organization, $service, $scopes, $definition, $pair): ServiceConnection {
             $org = Organization::query()->whereKey($organization)->lockForUpdate()->first();
             abort_unless($org !== null && $org->status === OrganizationStatus::Active, 403);
             // Serialize with connect even when no connection exists. Lock an existing
@@ -67,7 +68,7 @@ class OrganizationConnections implements Connections
                     && in_array('client_credentials', $backing->grant_types, true), 409, 'The existing connection cannot be provisioned.');
             }
             // Billing owns admission. No person membership, enrollment or purchase is inferred.
-            abort_unless(app(ChecksConnectionEligibility::class)->allows($organization, $caller->clientId), 403, 'The organization is not admitted to both services.');
+            abort_unless(app(ChecksConnectionEligibility::class)->allows($organization, $caller->clientId, $pair['products']), 403, 'The organization is not admitted to both services.');
             if ($connection !== null) {
                 return $connection;
             }
@@ -201,6 +202,37 @@ class OrganizationConnections implements Connections
         }
 
         return $connection;
+    }
+
+    /**
+     * The configured pair for this consumer and service, or null. A pair whose consumer is not set
+     * in this deployment, or whose shape is wrong, never matches.
+     *
+     * @return array{audience: string, scopes: list<string>, products: array{string, string}}|null
+     */
+    private function automaticPair(string $consumer, string $service): ?array
+    {
+        foreach (config()->array('service-connections.automatic') as $pair) {
+            if (! is_array($pair) || ! is_string($pair['consumer_client_id'] ?? null) || $pair['consumer_client_id'] === ''
+                || $pair['consumer_client_id'] !== $consumer || ($pair['service'] ?? null) !== $service) {
+                continue;
+            }
+            $scopes = $pair['scopes'] ?? null;
+            $products = $pair['products'] ?? null;
+            if (! is_string($pair['audience'] ?? null) || ! is_array($scopes) || $scopes === [] || ! array_is_list($scopes)
+                || ! is_array($products) || ! array_is_list($products) || count($products) !== 2) {
+                return null;
+            }
+            $strings = array_values(array_filter($scopes, is_string(...)));
+            [$first, $second] = $products;
+            if (count($strings) !== count($scopes) || ! is_string($first) || ! is_string($second)) {
+                return null;
+            }
+
+            return ['audience' => $pair['audience'], 'scopes' => $strings, 'products' => [$first, $second]];
+        }
+
+        return null;
     }
 
     private function consumer(Introspection $caller): void
