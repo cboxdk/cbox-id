@@ -299,7 +299,7 @@ final class ScopeRegistry
 
         // New capabilities have no retired spelling: never alias person management
         // or operator migration grants to machine provisioning.
-        $map = ['id:service-connection-provisions:write' => []];
+        $map = ['id:service-connection-provisions:write' => [], 'id:service-apps:write' => []];
         foreach (self::RENAMED as $old => $new) {
             foreach ($new as $name) {
                 $map[$name][] = $old;

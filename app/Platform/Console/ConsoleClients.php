@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platform\Console;
 
+use App\ServiceConnections\ServiceApp;
 use App\ServiceConnections\ServiceConnection;
 use Cbox\Id\OAuthServer\Models\Client;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,7 +90,7 @@ final readonly class ConsoleClients
         // configured consumer, behind that method's checks and audit. Rotating its secret
         // from a console handed the administrator provider-audience tokens that skipped
         // every one of them (audit finding #54). Not manageable here, on either plane.
-        if (ServiceConnection::backs($client->client_id)) {
+        if (ServiceConnection::backs($client->client_id) || ServiceApp::registers($client->client_id)) {
             return false;
         }
 

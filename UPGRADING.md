@@ -20,6 +20,12 @@ Set `CBOX_GROCERIES_SERVICE_CLIENT_ID` to Groceries' confidential client to enab
 `cbox_groceries` catalog entry. Without it, connecting answers 404 as before. Nothing to
 migrate.
 
+## Third-party apps (2026-12-16)
+
+Migration `2026_12_16_120000_create_service_apps_table` adds a table only, so it is safe
+for the release before. Before a provider can register apps, add `id:service-apps:write`
+to its client's scopes; nothing else changes until it does.
+
 ## Commerce service connections (2026-12-03)
 
 Set `CBOX_COMMERCE_SERVICE_CLIENT_ID` to Commerce's confidential client to enable the

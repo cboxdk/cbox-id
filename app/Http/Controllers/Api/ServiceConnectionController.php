@@ -17,10 +17,12 @@ class ServiceConnectionController
     public function store(Request $request, string $id): JsonResponse
     {
         $caller = $this->caller($request);
-        $request->validate(['scopes' => ['sometimes', 'array', 'list', 'min:1'], 'scopes.*' => ['string', 'distinct']]);
+        $request->validate(['scopes' => ['sometimes', 'array', 'list', 'min:1'], 'scopes.*' => ['string', 'distinct'],
+            'consumer_client_id' => ['sometimes', 'string', 'max:255']]);
         $scopes = $request->has('scopes') ? $request->collect('scopes')->all() : null;
+        $app = $request->has('consumer_client_id') ? $request->string('consumer_client_id')->toString() : null;
 
-        return $this->response($this->present($this->connections->connect($caller, $id, $scopes)));
+        return $this->response($this->present($this->connections->connect($caller, $id, $scopes, $app)));
     }
 
     public function provision(Request $request, string $id): JsonResponse

@@ -86,12 +86,23 @@ class OrganizationConnections implements Connections
         });
     }
 
-    public function connect(Introspection $caller, string $service, ?array $scopes = null): ServiceConnection
+    public function connect(Introspection $caller, string $service, ?array $scopes = null, ?string $app = null): ServiceConnection
     {
         $organization = $this->administrator($caller);
-        $this->consumer($caller);
         $definition = config('service-connections.services.'.$service);
         abort_unless(is_array($definition) && is_string($definition['audience'] ?? null) && is_array($definition['scopes'] ?? null), 404);
+        if ($app === null) {
+            $this->consumer($caller);
+            $consumer = (string) $caller->clientId;
+        } else {
+            // An install: the service itself, signed in as the installing administrator
+            // through its own client, grants a third-party app it registered. The scopes are
+            // the ones its consent screen showed, so they are always named.
+            abort_unless(is_string($definition['client_id'] ?? null) && $definition['client_id'] !== '' && $caller->clientId === $definition['client_id'], 403);
+            abort_unless($scopes !== null, 422, 'An app install names the scopes the administrator consented to.');
+            abort_unless(ServiceApp::active($app, $service) && Client::query()->where('client_id', $app)->exists(), 404);
+            $consumer = $app;
+        }
         $offered = array_values(array_filter($definition['scopes'], is_string(...)));
         abort_if($offered === [], 503);
         $requested = null;
@@ -103,10 +114,10 @@ class OrganizationConnections implements Connections
         }
         $scopes = $requested === null ? $offered : array_values(array_filter($offered, fn (string $scope): bool => in_array($scope, $requested, true)));
 
-        return DB::transaction(function () use ($caller, $organization, $service, $definition, $scopes, $requested): ServiceConnection {
+        return DB::transaction(function () use ($caller, $organization, $service, $definition, $scopes, $requested, $consumer): ServiceConnection {
             // Lock the stable parent, including when no grant row exists yet.
             Organization::query()->whereKey($organization)->lockForUpdate()->firstOrFail();
-            $connection = ServiceConnection::query()->where('organization_id', $organization)->where('consumer_client_id', $caller->clientId)->where('service', $service)->first();
+            $connection = ServiceConnection::query()->where('organization_id', $organization)->where('consumer_client_id', $consumer)->where('service', $service)->first();
             if ($connection !== null && $connection->revoked_at === null) {
                 // An active grant is never widened or narrowed in place: a repeat without
                 // scopes, or with the same set, reuses it; a different set must revoke first.
@@ -122,7 +133,7 @@ class OrganizationConnections implements Connections
             );
             $connection ??= new ServiceConnection;
             $connection->fill([
-                'organization_id' => $organization, 'consumer_client_id' => $caller->clientId,
+                'organization_id' => $organization, 'consumer_client_id' => $consumer,
                 'service' => $service, 'service_client_id' => $registered->client->client_id,
                 'audience' => $definition['audience'], 'scopes' => $scopes,
                 'created_by' => $caller->subject, 'revoked_at' => null,
@@ -145,10 +156,21 @@ class OrganizationConnections implements Connections
         $organization = $this->administrator($caller);
         DB::transaction(function () use ($caller, $organization, $id): void {
             $connection = ServiceConnection::query()->where('organization_id', $organization)->whereKey($id)->lockForUpdate()->firstOrFail();
+            $this->end($caller, $connection);
+        });
+    }
+
+    /**
+     * Revoke one locked connection: retire its backing client, record it, and tell the
+     * provider at once. Nothing for a connection already revoked.
+     */
+    public function end(Introspection $caller, ServiceConnection $connection): void
+    {
+        DB::transaction(function () use ($caller, $connection): void {
             if ($connection->revoked_at !== null) {
                 return;
             }
-            $this->accounts->retire($organization, $connection->service_client_id);
+            $this->accounts->retire($connection->organization_id, $connection->service_client_id);
             $connection->update(['revoked_at' => now()]);
             $this->record('service_connection.revoked', $caller, $connection);
             // Providers cache a confirmed inspection (Assets: 30 s). The outbox relay runs
@@ -169,6 +191,8 @@ class OrganizationConnections implements Connections
 
         return DB::transaction(function () use ($caller, $id): IssuedToken {
             $connection = ServiceConnection::query()->whereKey($id)->where('consumer_client_id', $caller->clientId)->whereNull('revoked_at')->lockForUpdate()->firstOrFail();
+            // An app leases only for the service it was registered with, and not while suspended.
+            abort_unless($this->admitted($connection->consumer_client_id, $connection->service), 403);
             abort_unless(Organization::query()->whereKey($connection->organization_id)->where('status', OrganizationStatus::Active)->exists(), 403);
             // Changing the audience or removing a granted scope from the catalog immediately stops old grants.
             $definition = config('service-connections.services.'.$connection->service);
@@ -193,10 +217,9 @@ class OrganizationConnections implements Connections
         }
         $definition = config('service-connections.services.'.$connection->service);
         abort_unless(is_array($definition) && (($definition['client_id'] ?? null) === $caller->clientId || $connection->consumer_client_id === $caller->clientId), 403);
-        if ($connection->revoked_at !== null || ! in_array($connection->consumer_client_id, config()->array('service-connections.consumers'), true)
+        if ($connection->revoked_at !== null || ! $this->admitted($connection->consumer_client_id, $connection->service)
             || ! $connection->coveredBy($definition)
             || ! Client::query()->where('client_id', $connection->service_client_id)->exists()
-            || ! Client::query()->where('client_id', $connection->consumer_client_id)->exists()
             || ! Organization::query()->whereKey($connection->organization_id)->where('status', OrganizationStatus::Active)->exists()) {
             return null;
         }
@@ -237,9 +260,18 @@ class OrganizationConnections implements Connections
 
     private function consumer(Introspection $caller): void
     {
-        abort_unless($caller->clientId !== null && in_array($caller->clientId, config()->array('service-connections.consumers'), true), 403);
-        // Registration belongs to this environment. A deleted client never retains its grant.
-        abort_unless(Client::query()->where('client_id', $caller->clientId)->exists(), 403);
+        abort_unless($caller->clientId !== null && $this->admitted($caller->clientId), 403);
+    }
+
+    /**
+     * Whether a client may consume service connections: one the platform registered in its
+     * configuration, or an active third-party app (of `$service`, when named). Registration
+     * belongs to this environment, and a deleted client never retains its grant.
+     */
+    private function admitted(string $clientId, ?string $service = null): bool
+    {
+        return (in_array($clientId, config()->array('service-connections.consumers'), true) || ServiceApp::active($clientId, $service))
+            && Client::query()->where('client_id', $clientId)->exists();
     }
 
     private function administrator(Introspection $caller): string
@@ -257,6 +289,7 @@ class OrganizationConnections implements Connections
     {
         $this->audit->record(new AuditEvent(action: $action, actorType: $caller->subject === $caller->clientId ? ActorType::Service : ActorType::OrganizationMember, actorId: $caller->subject,
             organizationId: $connection->organization_id, targetType: 'service_connection', targetId: $connection->id,
-            context: ['consumer_client_id' => $caller->clientId, 'service' => $connection->service]));
+            context: ['consumer_client_id' => $connection->consumer_client_id, 'service' => $connection->service]
+                + ($caller->clientId !== $connection->consumer_client_id ? ['client_id' => $caller->clientId] : [])));
     }
 }

@@ -14,6 +14,7 @@ use App\Platform\Apps\AppScopes;
 use App\Platform\Console\ConsoleClients;
 use App\Platform\OAuth\PlatformRealmClients;
 use App\Platform\ScopeCatalog;
+use App\ServiceConnections\ServiceApp;
 use App\ServiceConnections\ServiceConnection;
 use Cbox\Id\OAuthServer\Exceptions\InvalidClientMetadata;
 use Cbox\Id\OAuthServer\Exceptions\ScopeNotGrantable;
@@ -79,7 +80,7 @@ final class AppFields
         // A service connection's backing client is the platform's to run, through
         // OrganizationConnections::lease() alone — never an app anybody changes or takes a
         // secret for through this door (audit finding #54; ConsoleClients::mayManage()).
-        if (ServiceConnection::backs($client->client_id)) {
+        if (ServiceConnection::backs($client->client_id) || ServiceApp::registers($client->client_id)) {
             throw ActionRefused::notFound('app');
         }
 
