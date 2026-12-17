@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:90b7b44f-5d17-4b30-a106-b6ad18a4bac6",
+    "serialNumber": "urn:uuid:863944bc-7297-4cfd-978c-a5d4fde5a34e",
     "version": 1,
     "metadata": {
         "tools": [
@@ -645,11 +645,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/guzzlehttp/guzzle@8.7.0",
+            "bom-ref": "pkg:composer/guzzlehttp/guzzle@8.8.1",
             "group": "guzzlehttp",
             "name": "guzzle",
-            "version": "8.7.0",
-            "purl": "pkg:composer/guzzlehttp/guzzle@8.7.0",
+            "version": "8.8.1",
+            "purl": "pkg:composer/guzzlehttp/guzzle@8.8.1",
             "description": "Guzzle is a PHP HTTP client library",
             "licenses": [
                 {
@@ -677,11 +677,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/guzzlehttp/psr7@3.6.1",
+            "bom-ref": "pkg:composer/guzzlehttp/psr7@3.7.0",
             "group": "guzzlehttp",
             "name": "psr7",
-            "version": "3.6.1",
-            "purl": "pkg:composer/guzzlehttp/psr7@3.6.1",
+            "version": "3.7.0",
+            "purl": "pkg:composer/guzzlehttp/psr7@3.7.0",
             "description": "PSR-7 message implementation that also provides common utility methods",
             "licenses": [
                 {
