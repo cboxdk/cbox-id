@@ -184,6 +184,18 @@ describe('automatic Sites connections', function (): void {
         $other = app(PlatformRoot::class)->run(fn () => app(Organizations::class)->create(new NewOrganization('Other', 'other-household')));
         $this->withToken($issue($hverdag, ['id:service-connection-provisions:write']))->postJson($groceriesUrl, ['organization_id' => $other->id])->assertForbidden();
         expect(app(PlatformRoot::class)->run(fn () => ServiceConnection::query()->count()))->toBe(1);
+
+        // Hverdag's own Assets pair (library recipe images in Cbox's organization) checks Hverdag and Assets, never Sites.
+        config(['service-connections.automatic.2.consumer_client_id' => $hverdag->client_id]);
+        $this->billingResponse = fn ($request) => Http::response(($this->admission)(preg_match('~/access/services/([a-z-]+)/check$~', $request->url(), $m) === 1 ? $m[1] : 'unknown'));
+        $assets = $this->withToken($issue($hverdag, ['id:service-connection-provisions:write']))->postJson($this->autoUrl, ['organization_id' => $this->autoOrg->id])
+            ->assertOk()->assertJsonPath('service', 'cbox_assets')->json('id');
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/cbox-hverdag/check') && $request->data() === ['subject' => $hverdag->client_id, 'organization' => $this->autoOrg->id]);
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/cbox-assets/check') && $request->hasHeader('Authorization', 'Bearer assets-check'));
+        $lease = $this->withToken($issue($hverdag, ['service_connections.lease']))->postJson('http://'.ApiHost::name().'/v1/service-connections/'.$assets.'/lease')->assertOk();
+        $claims = app(PlatformRoot::class)->run(fn () => $this->realIntrospector->introspect($lease->json('access_token')));
+        expect($claims->claims['aud'])->toBe('https://api.cboxassets.com')->and($claims->scopes)->toBe(['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write']);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/cbox-sites/'));
     });
 
     it('stops a grant with the retired consumer scopes and refuses to upgrade it implicitly', function (): void {
