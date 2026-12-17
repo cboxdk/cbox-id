@@ -25,6 +25,12 @@ return [
             'audience' => 'https://api.cboxgroceries.com', 'scopes' => ['groceries:products:read', 'groceries:stores:read', 'groceries:stores:write', 'groceries:baskets:write'],
             'products' => ['cbox-hverdag', 'cbox-groceries'],
         ],
+        // Hverdag keeps its library recipe images in Cbox's own Assets organization (decision mem_BvmrP6UKIKeDH5hLsHmYlR).
+        [
+            'consumer_client_id' => env('CBOX_HVERDAG_SERVICE_CLIENT_ID'), 'service' => 'cbox_assets',
+            'audience' => 'https://api.cboxassets.com', 'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
+            'products' => ['cbox-hverdag', 'cbox-assets'],
+        ],
     ],
     // Separate product-bound read credentials. Missing credentials fail automatic provisioning closed.
     'admission_tokens' => [
