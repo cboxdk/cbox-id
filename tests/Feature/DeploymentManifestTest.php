@@ -142,7 +142,7 @@ it('runs from the working copy on the base image the production image is built f
 
     expect($manifest['source'])->toBeTrue()
         ->and($manifest['image'])->toBe('ghcr.io/cboxdk/php-baseimages/php-fpm-nginx:8.5-trixie-v2')
-        ->and($dockerfile)->toContain("\nFROM {$manifest['image']}@sha256:e9ea34d5a7621627e02369c0dc20ef22b6942550a8b8cecbac14ce8a40853a47\n")
+        ->and($dockerfile)->toContain("\nFROM {$manifest['image']}@sha256:a2fc8abce976c7b08f82a1f7124e27ca68fadf9fc90ad9b2d1d2ea33e4312d90\n")
         ->and($manifest['env']['LOG_CHANNEL'])->toBe('stderr');
 });
 
