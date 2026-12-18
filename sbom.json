@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:863944bc-7297-4cfd-978c-a5d4fde5a34e",
+    "serialNumber": "urn:uuid:b4421eba-c17d-47b6-afb9-3298e9a1f18f",
     "version": 1,
     "metadata": {
         "tools": [
@@ -773,11 +773,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/laravel/reverb@v1.13.0",
+            "bom-ref": "pkg:composer/laravel/reverb@v1.15.0",
             "group": "laravel",
             "name": "reverb",
-            "version": "v1.13.0",
-            "purl": "pkg:composer/laravel/reverb@v1.13.0",
+            "version": "v1.15.0",
+            "purl": "pkg:composer/laravel/reverb@v1.15.0",
             "description": "Laravel Reverb provides a real-time WebSocket communication backend for Laravel applications.",
             "licenses": [
                 {
@@ -1601,11 +1601,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/console@v8.2.1",
+            "bom-ref": "pkg:composer/symfony/console@v8.2.2",
             "group": "symfony",
             "name": "console",
-            "version": "v8.2.1",
-            "purl": "pkg:composer/symfony/console@v8.2.1",
+            "version": "v8.2.2",
+            "purl": "pkg:composer/symfony/console@v8.2.2",
             "description": "Eases the creation of beautiful and testable command line interfaces",
             "licenses": [
                 {
@@ -2065,11 +2065,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/string@v8.2.1",
+            "bom-ref": "pkg:composer/symfony/string@v8.2.2",
             "group": "symfony",
             "name": "string",
-            "version": "v8.2.1",
-            "purl": "pkg:composer/symfony/string@v8.2.1",
+            "version": "v8.2.2",
+            "purl": "pkg:composer/symfony/string@v8.2.2",
             "description": "Provides an object-oriented API to strings and deals with bytes, UTF-8 code points and grapheme clusters in a unified way",
             "licenses": [
                 {
