@@ -14,6 +14,14 @@ package's own breaking changes are in
 this file covers what an **operator of this deployment** has to do, and repeats the
 package changes that need action here rather than in a client.
 
+## Telemetry API and Status service connections (2026-12-19)
+
+`cbox_telemetry_api` uses Telemetry's existing `CBOX_TELEMETRY_SERVICE_CLIENT_ID`, which may
+now also introspect `https://api.cboxtelemetry.com`. Set `CBOX_STATUS_SERVICE_CLIENT_ID` to
+Status's confidential client to let Status inspect `cbox_status` grants; without it Status
+cannot verify a lease. Consumers (Cbox Signage) must be in `CBOX_SERVICE_CONNECTION_CLIENTS`.
+Nothing to migrate.
+
 ## Groceries service connections (2026-12-15)
 
 Set `CBOX_GROCERIES_SERVICE_CLIENT_ID` to Groceries' confidential client to enable the

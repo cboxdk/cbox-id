@@ -97,5 +97,21 @@ return [
             'scopes' => ['hverdag:organization:read', 'hverdag:people:read', 'hverdag:calendar:read', 'hverdag:tasks:read', 'hverdag:webhooks:write'],
         ],
         'cbox_telemetry' => ['client_id' => env('CBOX_TELEMETRY_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_TELEMETRY_CONNECTION_RESOURCE', 'https://app.cboxtelemetry.com/api/v1/service-connections'), 'scopes' => ['telemetry:engage:sync']],
+        // Cbox Telemetry's public API as a provider, so an organization connects it from Cbox Signage in one
+        // click: its projects listed to choose from, read only, and telemetry:channels:write for the caller's
+        // own alert channel. The same client inspects as cbox_telemetry; never telemetry:organization:admin.
+        'cbox_telemetry_api' => [
+            'client_id' => env('CBOX_TELEMETRY_SERVICE_CLIENT_ID'),
+            'audience' => env('CBOX_TELEMETRY_API_CONNECTION_RESOURCE', 'https://api.cboxtelemetry.com'),
+            'scopes' => ['telemetry:projects:read', 'telemetry:channels:write'],
+        ],
+        // Cbox Status as a provider, so an organization connects it from Cbox Signage in one click: its status
+        // pages listed to choose from, read only, and status:subscribers:write for the caller's own webhook
+        // subscriber. Never status:organization:admin.
+        'cbox_status' => [
+            'client_id' => env('CBOX_STATUS_SERVICE_CLIENT_ID'),
+            'audience' => env('CBOX_STATUS_CONNECTION_RESOURCE', 'https://api.cboxstatus.com'),
+            'scopes' => ['status:pages:read', 'status:subscribers:write'],
+        ],
     ],
 ];

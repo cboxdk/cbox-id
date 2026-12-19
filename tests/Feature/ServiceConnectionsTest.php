@@ -753,6 +753,27 @@ it('leases a Hverdag grant with exactly its household read and own-webhook scope
         ->and($token->scopes)->toBe(['hverdag:organization:read', 'hverdag:people:read', 'hverdag:calendar:read', 'hverdag:tasks:read', 'hverdag:webhooks:write']);
 });
 
+it('leases a Telemetry API grant with exactly its project-read and own-channel scopes, never its Engage sync scope', function (): void {
+    config(['service-connections.services.cbox_telemetry_api.client_id' => 'telemetry-provider', 'service-connections.services.cbox_telemetry.client_id' => 'telemetry-provider']);
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_telemetry_api')->assertOk()->json('id');
+    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
+    expect($token->active)->toBeTrue()
+        ->and($token->claims['org'])->toBe($this->organization->id)
+        ->and($token->claims['aud'])->toBe('https://api.cboxtelemetry.com')
+        ->and($token->scopes)->toBe(['telemetry:projects:read', 'telemetry:channels:write'])
+        ->and($token->scopes)->not->toContain('telemetry:engage:sync');
+});
+
+it('leases a Status grant with exactly its page-read and own-subscriber scopes', function (): void {
+    config(['service-connections.services.cbox_status.client_id' => 'status-provider']);
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_status')->assertOk()->json('id');
+    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
+    expect($token->active)->toBeTrue()
+        ->and($token->claims['org'])->toBe($this->organization->id)
+        ->and($token->claims['aud'])->toBe('https://api.cboxstatus.com')
+        ->and($token->scopes)->toBe(['status:pages:read', 'status:subscribers:write']);
+});
+
 it('keeps a Commerce grant approved before events:subscribe leasing exactly its fifteen scopes, and connects new ones with it', function (): void {
     // The consumer's client library refuses a lease whose scopes differ from the ones it
     // stored at connect, so a catalog scope added later must never reach an existing grant.
