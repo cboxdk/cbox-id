@@ -131,7 +131,7 @@ migration; deploy the host change and rebuild its configuration cache normally.
 
 Automatic provisioning is limited to the pairs in `service-connections.automatic`. Each
 names the consumer client, the service, the exact audience and scopes it gets, and the two
-Billing products that must both admit the organization. Today there are four:
+Billing products that must both admit the organization. Today there are five:
 
 | Consumer (env) | Service | Billing products | Admission tokens |
 | --- | --- | --- | --- |
@@ -139,10 +139,13 @@ Billing products that must both admit the organization. Today there are four:
 | `CBOX_HVERDAG_SERVICE_CLIENT_ID` | `cbox_groceries` | `cbox-hverdag`, `cbox-groceries` | `CBOX_HVERDAG_CONNECTION_ADMISSION_TOKEN`, `CBOX_GROCERIES_CONNECTION_ADMISSION_TOKEN` |
 | `CBOX_HVERDAG_SERVICE_CLIENT_ID` | `cbox_assets` | `cbox-hverdag`, `cbox-assets` | `CBOX_HVERDAG_CONNECTION_ADMISSION_TOKEN`, `CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN` |
 | `CBOX_COMMERCE_SERVICE_CLIENT_ID` | `cbox_assets` | `cbox-commerce`, `cbox-assets` | `CBOX_COMMERCE_CONNECTION_ADMISSION_TOKEN`, `CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN` |
+| `CBOX_MINDER_SERVICE_CLIENT_ID` | `cbox_assets` | `cbox-minder`, `cbox-assets` | `CBOX_MINDER_CONNECTION_ADMISSION_TOKEN`, `CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN` |
 
 Hverdag's Assets pair holds the shared library's recipe images, and Commerce's holds its
 app marketplace's listing images (cbox-commerce ADR-0095). Both live in Cbox's own Assets
-organization, so Billing admits that organization to both products of the pair.
+organization, so Billing admits that organization to both products of the pair. Minder med
+liv's pair is per family: each family's photos and videos live in that family's own Assets
+organization, which Billing admits to both products.
 
 The consumer must also be in `CBOX_SERVICE_CONNECTION_CLIENTS` and hold
 `id:service-connection-provisions:write` with `client_credentials`. A pair whose

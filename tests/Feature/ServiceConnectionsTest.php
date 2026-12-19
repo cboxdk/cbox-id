@@ -231,6 +231,39 @@ describe('automatic Sites connections', function (): void {
             ->and($claims->scopes)->toBe(['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write']);
     });
 
+    it('provisions Assets for Minder med liv on Minder med liv and Assets admission, one connection per family', function (): void {
+        $minder = app(PlatformRoot::class)->run(fn () => app(ClientRegistry::class)->register(new NewClient(name: 'Minder med liv', type: ClientType::Confidential,
+            grantTypes: ['client_credentials'], scopes: ['id:service-connection-provisions:write', 'service_connections.lease']))->client);
+        config(['service-connections.automatic.4.consumer_client_id' => $minder->client_id,
+            'service-connections.consumers' => [$this->sites->client_id, $minder->client_id],
+            'service-connections.admission_tokens.cbox-minder' => 'minder-check']);
+        $issue = fn (array $scopes): string => app(PlatformRoot::class)->run(fn () => app(TokenIssuer::class)->issueClientCredentials($minder, $scopes)->token);
+
+        // Minder med liv has no Groceries pair.
+        $this->withToken($issue(['id:service-connection-provisions:write']))
+            ->postJson('http://'.ApiHost::name().'/v1/service-connections/cbox_groceries/provision', ['organization_id' => $this->autoOrg->id])->assertForbidden();
+        Http::assertNothingSent();
+
+        // A family Billing has not admitted to Minder med liv gets nothing.
+        $this->billingResponse = fn ($request) => Http::response(['allowed' => ! str_contains($request->url(), '/cbox-minder/'), 'reason' => 'granted',
+            'program' => ['key' => str_contains($request->url(), '/cbox-minder/') ? 'cbox-minder' : 'cbox-assets', 'kind' => 'service', 'scope' => 'organization']]);
+        $this->withToken($issue(['id:service-connection-provisions:write']))->postJson($this->autoUrl, ['organization_id' => $this->autoOrg->id])->assertForbidden();
+        expect(app(PlatformRoot::class)->run(fn () => ServiceConnection::query()->count()))->toBe(0);
+
+        $this->billingResponse = fn ($request) => Http::response(($this->admission)(preg_match('~/access/services/([a-z-]+)/check$~', $request->url(), $m) === 1 ? $m[1] : 'unknown'));
+        $id = $this->withToken($issue(['id:service-connection-provisions:write']))->postJson($this->autoUrl, ['organization_id' => 'org_'.$this->autoOrg->id])
+            ->assertOk()->assertJsonPath('service', 'cbox_assets')->assertJsonPath('consumer_client_id', $minder->client_id)->assertJsonMissingPath('client_secret')->json('id');
+        Http::assertSent(fn ($request) => $request->url() === 'https://billing.example.test/api/v1/access/services/cbox-minder/check'
+            && $request->hasHeader('Authorization', 'Bearer minder-check') && $request->data() === ['subject' => $minder->client_id, 'organization' => $this->autoOrg->id]);
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/cbox-assets/check') && $request->hasHeader('Authorization', 'Bearer assets-check'));
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/cbox-sites/') || str_contains($request->url(), '/cbox-commerce/'));
+
+        $lease = $this->withToken($issue(['service_connections.lease']))->postJson('http://'.ApiHost::name().'/v1/service-connections/'.$id.'/lease')->assertOk();
+        $claims = app(PlatformRoot::class)->run(fn () => $this->realIntrospector->introspect($lease->json('access_token')));
+        expect($claims->claims['org'])->toBe($this->autoOrg->id)->and($claims->claims['aud'])->toBe('https://api.cboxassets.com')
+            ->and($claims->scopes)->toBe(['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write']);
+    });
+
     it('stops a grant with the retired consumer scopes and refuses to upgrade it implicitly', function (): void {
         // The pilot's shape before its transition: the retired lease scopes on their own backing client.
         $connection = app(PlatformRoot::class)->run(function (): ServiceConnection {
