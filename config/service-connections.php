@@ -31,6 +31,13 @@ return [
             'audience' => 'https://api.cboxassets.com', 'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
             'products' => ['cbox-hverdag', 'cbox-assets'],
         ],
+        // Commerce keeps its app marketplace's listing images in Cbox's own Assets organization:
+        // dogfooding, with Commerce's server client as the consumer (cbox-commerce ADR-0095).
+        [
+            'consumer_client_id' => env('CBOX_COMMERCE_SERVICE_CLIENT_ID'), 'service' => 'cbox_assets',
+            'audience' => 'https://api.cboxassets.com', 'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
+            'products' => ['cbox-commerce', 'cbox-assets'],
+        ],
     ],
     // Separate product-bound read credentials. Missing credentials fail automatic provisioning closed.
     'admission_tokens' => [
@@ -38,6 +45,7 @@ return [
         'cbox-assets' => env('CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN'),
         'cbox-hverdag' => env('CBOX_HVERDAG_CONNECTION_ADMISSION_TOKEN'),
         'cbox-groceries' => env('CBOX_GROCERIES_CONNECTION_ADMISSION_TOKEN'),
+        'cbox-commerce' => env('CBOX_COMMERCE_CONNECTION_ADMISSION_TOKEN'),
     ],
     'services' => [
         'cbox_billing_events' => ['client_id' => env('CBOX_BILLING_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_BILLING_CONNECTION_RESOURCE', 'https://app.cboxbilling.com/api/v1/service-connections'), 'scopes' => ['billing:financial-events:read']],

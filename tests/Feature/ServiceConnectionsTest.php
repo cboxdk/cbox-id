@@ -198,6 +198,39 @@ describe('automatic Sites connections', function (): void {
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '/cbox-sites/'));
     });
 
+    it('provisions Assets for Commerce on Commerce and Assets admission, for the marketplace listing images in Cbox\'s organization', function (): void {
+        $commerce = app(PlatformRoot::class)->run(fn () => app(ClientRegistry::class)->register(new NewClient(name: 'Commerce', type: ClientType::Confidential,
+            grantTypes: ['client_credentials'], scopes: ['id:service-connection-provisions:write', 'service_connections.lease']))->client);
+        config(['service-connections.automatic.3.consumer_client_id' => $commerce->client_id,
+            'service-connections.consumers' => [$this->sites->client_id, $commerce->client_id],
+            'service-connections.admission_tokens.cbox-commerce' => 'commerce-check']);
+        $issue = fn (array $scopes): string => app(PlatformRoot::class)->run(fn () => app(TokenIssuer::class)->issueClientCredentials($commerce, $scopes)->token);
+
+        // Commerce has no Groceries pair.
+        $this->withToken($issue(['id:service-connection-provisions:write']))
+            ->postJson('http://'.ApiHost::name().'/v1/service-connections/cbox_groceries/provision', ['organization_id' => $this->autoOrg->id])->assertForbidden();
+        Http::assertNothingSent();
+
+        // An organization Billing has not admitted to Commerce gets nothing.
+        $this->billingResponse = fn ($request) => Http::response(['allowed' => ! str_contains($request->url(), '/cbox-commerce/'), 'reason' => 'granted',
+            'program' => ['key' => str_contains($request->url(), '/cbox-commerce/') ? 'cbox-commerce' : 'cbox-assets', 'kind' => 'service', 'scope' => 'organization']]);
+        $this->withToken($issue(['id:service-connection-provisions:write']))->postJson($this->autoUrl, ['organization_id' => $this->autoOrg->id])->assertForbidden();
+        expect(app(PlatformRoot::class)->run(fn () => ServiceConnection::query()->count()))->toBe(0);
+
+        $this->billingResponse = fn ($request) => Http::response(($this->admission)(preg_match('~/access/services/([a-z-]+)/check$~', $request->url(), $m) === 1 ? $m[1] : 'unknown'));
+        $id = $this->withToken($issue(['id:service-connection-provisions:write']))->postJson($this->autoUrl, ['organization_id' => 'org_'.$this->autoOrg->id])
+            ->assertOk()->assertJsonPath('service', 'cbox_assets')->assertJsonPath('consumer_client_id', $commerce->client_id)->assertJsonMissingPath('client_secret')->json('id');
+        Http::assertSent(fn ($request) => $request->url() === 'https://billing.example.test/api/v1/access/services/cbox-commerce/check'
+            && $request->hasHeader('Authorization', 'Bearer commerce-check') && $request->data() === ['subject' => $commerce->client_id, 'organization' => $this->autoOrg->id]);
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/cbox-assets/check') && $request->hasHeader('Authorization', 'Bearer assets-check'));
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/cbox-sites/') || str_contains($request->url(), '/cbox-hverdag/'));
+
+        $lease = $this->withToken($issue(['service_connections.lease']))->postJson('http://'.ApiHost::name().'/v1/service-connections/'.$id.'/lease')->assertOk();
+        $claims = app(PlatformRoot::class)->run(fn () => $this->realIntrospector->introspect($lease->json('access_token')));
+        expect($claims->claims['org'])->toBe($this->autoOrg->id)->and($claims->claims['aud'])->toBe('https://api.cboxassets.com')
+            ->and($claims->scopes)->toBe(['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write']);
+    });
+
     it('stops a grant with the retired consumer scopes and refuses to upgrade it implicitly', function (): void {
         // The pilot's shape before its transition: the retired lease scopes on their own backing client.
         $connection = app(PlatformRoot::class)->run(function (): ServiceConnection {
