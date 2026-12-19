@@ -45,6 +45,13 @@ return [
             'audience' => 'https://api.cboxassets.com', 'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
             'products' => ['cbox-minder', 'cbox-assets'],
         ],
+        // Commerce issues Minder med liv plates for a merchant's paid orders (the plates arrive linked to
+        // the buyer): Commerce's server client provisions the merchant's cbox_minder connection.
+        [
+            'consumer_client_id' => env('CBOX_COMMERCE_SERVICE_CLIENT_ID'), 'service' => 'cbox_minder',
+            'audience' => 'https://api.mindermedliv.dk', 'scopes' => ['minder:plates:issue', 'minder:plates:read', 'minder:webhooks:write'],
+            'products' => ['cbox-commerce', 'cbox-minder'],
+        ],
     ],
     // Separate product-bound read credentials. Missing credentials fail automatic provisioning closed.
     'admission_tokens' => [
@@ -103,6 +110,13 @@ return [
             'client_id' => env('CBOX_HVERDAG_SERVICE_CLIENT_ID'),
             'audience' => env('CBOX_HVERDAG_CONNECTION_RESOURCE', 'https://api.hverdag.app'),
             'scopes' => ['hverdag:organization:read', 'hverdag:people:read', 'hverdag:calendar:read', 'hverdag:tasks:read', 'hverdag:webhooks:write'],
+        ],
+        // Minder med liv as a provider: a merchant's Cbox Commerce issues and reads plates for paid orders
+        // and registers its own webhook endpoints. Never minder:organization:admin.
+        'cbox_minder' => [
+            'client_id' => env('CBOX_MINDER_SERVICE_CLIENT_ID'),
+            'audience' => env('CBOX_MINDER_CONNECTION_RESOURCE', 'https://api.mindermedliv.dk'),
+            'scopes' => ['minder:plates:issue', 'minder:plates:read', 'minder:webhooks:write'],
         ],
         'cbox_telemetry' => ['client_id' => env('CBOX_TELEMETRY_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_TELEMETRY_CONNECTION_RESOURCE', 'https://app.cboxtelemetry.com/api/v1/service-connections'), 'scopes' => ['telemetry:engage:sync']],
         // Cbox Telemetry's public API as a provider, so an organization connects it from Cbox Signage in one
