@@ -88,6 +88,14 @@ return [
             'audience' => env('CBOX_GROCERIES_CONNECTION_RESOURCE', 'https://api.cboxgroceries.com'),
             'scopes' => ['groceries:products:read', 'groceries:stores:read', 'groceries:stores:write', 'groceries:baskets:write'],
         ],
+        // Cbox Hverdag as a provider, so a household connects it from Cbox Signage in one click: the family
+        // calendar, people and tasks on a big screen. hverdag:webhooks:write registers the caller's own
+        // endpoints, for kinds its read scopes cover. Never hverdag:organization:admin.
+        'cbox_hverdag' => [
+            'client_id' => env('CBOX_HVERDAG_SERVICE_CLIENT_ID'),
+            'audience' => env('CBOX_HVERDAG_CONNECTION_RESOURCE', 'https://api.hverdag.app'),
+            'scopes' => ['hverdag:organization:read', 'hverdag:people:read', 'hverdag:calendar:read', 'hverdag:tasks:read', 'hverdag:webhooks:write'],
+        ],
         'cbox_telemetry' => ['client_id' => env('CBOX_TELEMETRY_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_TELEMETRY_CONNECTION_RESOURCE', 'https://app.cboxtelemetry.com/api/v1/service-connections'), 'scopes' => ['telemetry:engage:sync']],
     ],
 ];

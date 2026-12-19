@@ -743,6 +743,16 @@ it('leases a Groceries grant with exactly its household scopes and audience, nev
         ->and($token->scopes)->toBe(['groceries:products:read', 'groceries:stores:read', 'groceries:stores:write', 'groceries:baskets:write']);
 });
 
+it('leases a Hverdag grant with exactly its household read and own-webhook scopes, never organization:admin', function (): void {
+    config(['service-connections.services.cbox_hverdag.client_id' => 'hverdag-provider']);
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_hverdag')->assertOk()->json('id');
+    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
+    expect($token->active)->toBeTrue()
+        ->and($token->claims['org'])->toBe($this->organization->id)
+        ->and($token->claims['aud'])->toBe('https://api.hverdag.app')
+        ->and($token->scopes)->toBe(['hverdag:organization:read', 'hverdag:people:read', 'hverdag:calendar:read', 'hverdag:tasks:read', 'hverdag:webhooks:write']);
+});
+
 it('keeps a Commerce grant approved before events:subscribe leasing exactly its fifteen scopes, and connects new ones with it', function (): void {
     // The consumer's client library refuses a lease whose scopes differ from the ones it
     // stored at connect, so a catalog scope added later must never reach an existing grant.
