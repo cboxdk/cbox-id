@@ -36,6 +36,18 @@ grant carries exactly `groceries:products:read`, `groceries:stores:read`,
 `groceries:stores:write` and `groceries:baskets:write`, never
 `groceries:organization:admin`. Groceries mirrors the household on the first leased call.
 
+## Telemetry API and Status connections
+
+`cbox_telemetry_api` and `cbox_status` let a consumer such as Cbox Signage connect an
+organization's own Cbox Telemetry or Cbox Status in one click and then list what to choose.
+`cbox_telemetry_api` has the audience `https://api.cboxtelemetry.com`
+(`CBOX_TELEMETRY_API_CONNECTION_RESOURCE` overrides it) and grants exactly
+`telemetry:projects:read` and `telemetry:channels:write`; Telemetry's
+`CBOX_TELEMETRY_SERVICE_CLIENT_ID` inspects it, as it does `cbox_telemetry`. `cbox_status`
+has the audience `https://api.cboxstatus.com` (`CBOX_STATUS_CONNECTION_RESOURCE`) and grants
+exactly `status:pages:read` and `status:subscribers:write`; `CBOX_STATUS_SERVICE_CLIENT_ID`
+inspects it. An administrator connects them with `service_connections.manage`.
+
 ## Commerce API connections
 
 `cbox_commerce` makes Cbox Commerce a provider like Assets (cbox-commerce ADR-0030).

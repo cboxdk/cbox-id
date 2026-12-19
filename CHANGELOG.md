@@ -8,6 +8,10 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ## [Unreleased]
 
+### Added
+
+- **`cbox_telemetry_api` and `cbox_status` service connections.** Cbox Signage connects an organization's own Cbox Telemetry and Cbox Status in one click, with no key or id to paste. `cbox_telemetry_api` (audience `https://api.cboxtelemetry.com`, inspected by Telemetry's existing `CBOX_TELEMETRY_SERVICE_CLIENT_ID`) grants exactly `telemetry:projects:read` and `telemetry:channels:write`; `cbox_status` (audience `https://api.cboxstatus.com`, set `CBOX_STATUS_SERVICE_CLIENT_ID`) grants exactly `status:pages:read` and `status:subscribers:write`. Neither grants an organization admin scope. `ServiceConnectionsTest`.
+
 ### Fixed
 
 - **Somebody an invitation link signs in with no password is asked to choose one first.** Accepting an organization invitation creates the account without a password and signs the person in on the link alone. They then had nothing to sign in with next time, and setting a password on My account asked them to "confirm it's you" with the password they never had. Such a session, with no password, passkey or linked account, is now held on `/password/change` (worded "Choose a password", with a "Save password" button) on every door that holds for a forced change: the console, app authorization and the SAML IdP. Choosing one lets an app's sign-in carry on and ends no other session. A person who already has a password or passkey is not asked. No migration. `InvitationTest`.
