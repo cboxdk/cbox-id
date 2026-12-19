@@ -264,6 +264,41 @@ describe('automatic Sites connections', function (): void {
             ->and($claims->scopes)->toBe(['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write']);
     });
 
+    it('provisions Minder med liv for Commerce on Commerce and Minder med liv admission, so paid orders issue plates', function (): void {
+        [$commerce, $minder] = app(PlatformRoot::class)->run(fn () => [
+            app(ClientRegistry::class)->register(new NewClient(name: 'Commerce', type: ClientType::Confidential,
+                grantTypes: ['client_credentials'], scopes: ['id:service-connection-provisions:write', 'service_connections.lease']))->client,
+            app(ClientRegistry::class)->register(new NewClient(name: 'Minder med liv', type: ClientType::Confidential,
+                grantTypes: ['client_credentials'], scopes: ['service_connections.inspect']))->client,
+        ]);
+        config(['service-connections.automatic.5.consumer_client_id' => $commerce->client_id,
+            'service-connections.services.cbox_minder.client_id' => $minder->client_id,
+            'service-connections.consumers' => [$this->sites->client_id, $commerce->client_id],
+            'service-connections.admission_tokens.cbox-commerce' => 'commerce-check',
+            'service-connections.admission_tokens.cbox-minder' => 'minder-check']);
+        $issue = fn (array $scopes): string => app(PlatformRoot::class)->run(fn () => app(TokenIssuer::class)->issueClientCredentials($commerce, $scopes)->token);
+        $url = 'http://'.ApiHost::name().'/v1/service-connections/cbox_minder/provision';
+
+        // A merchant Billing has not admitted to Minder med liv gets nothing.
+        $this->billingResponse = fn ($request) => Http::response(['allowed' => ! str_contains($request->url(), '/cbox-minder/'), 'reason' => 'waitlist',
+            'program' => ['key' => str_contains($request->url(), '/cbox-minder/') ? 'cbox-minder' : 'cbox-commerce', 'kind' => 'service', 'scope' => 'organization']]);
+        $this->withToken($issue(['id:service-connection-provisions:write']))->postJson($url, ['organization_id' => $this->autoOrg->id])->assertForbidden();
+        expect(app(PlatformRoot::class)->run(fn () => ServiceConnection::query()->count()))->toBe(0);
+
+        $this->billingResponse = fn ($request) => Http::response(($this->admission)(preg_match('~/access/services/([a-z-]+)/check$~', $request->url(), $m) === 1 ? $m[1] : 'unknown'));
+        $id = $this->withToken($issue(['id:service-connection-provisions:write']))->postJson($url, ['organization_id' => 'org_'.$this->autoOrg->id])
+            ->assertOk()->assertJsonPath('service', 'cbox_minder')->assertJsonPath('consumer_client_id', $commerce->client_id)->assertJsonMissingPath('client_secret')->json('id');
+        Http::assertSent(fn ($request) => $request->url() === 'https://billing.example.test/api/v1/access/services/cbox-commerce/check'
+            && $request->hasHeader('Authorization', 'Bearer commerce-check'));
+        Http::assertSent(fn ($request) => $request->url() === 'https://billing.example.test/api/v1/access/services/cbox-minder/check'
+            && $request->hasHeader('Authorization', 'Bearer minder-check'));
+
+        $lease = $this->withToken($issue(['service_connections.lease']))->postJson('http://'.ApiHost::name().'/v1/service-connections/'.$id.'/lease')->assertOk();
+        $claims = app(PlatformRoot::class)->run(fn () => $this->realIntrospector->introspect($lease->json('access_token')));
+        expect($claims->claims['org'])->toBe($this->autoOrg->id)->and($claims->claims['aud'])->toBe('https://api.mindermedliv.dk')
+            ->and($claims->scopes)->toBe(['minder:plates:issue', 'minder:plates:read', 'minder:webhooks:write']);
+    });
+
     it('stops a grant with the retired consumer scopes and refuses to upgrade it implicitly', function (): void {
         // The pilot's shape before its transition: the retired lease scopes on their own backing client.
         $connection = app(PlatformRoot::class)->run(function (): ServiceConnection {
@@ -784,6 +819,16 @@ it('leases a Hverdag grant with exactly its household read and own-webhook scope
         ->and($token->claims['org'])->toBe($this->organization->id)
         ->and($token->claims['aud'])->toBe('https://api.hverdag.app')
         ->and($token->scopes)->toBe(['hverdag:organization:read', 'hverdag:people:read', 'hverdag:calendar:read', 'hverdag:tasks:read', 'hverdag:webhooks:write']);
+});
+
+it('leases a Minder med liv grant with exactly its plate and own-webhook scopes, never organization:admin', function (): void {
+    config(['service-connections.services.cbox_minder.client_id' => 'minder-provider']);
+    $id = $this->withToken('admin')->postJson('/api/v1/service-connections/cbox_minder')->assertOk()->json('id');
+    $token = $this->realIntrospector->introspect($this->withToken('machine')->postJson('/api/v1/service-connections/'.$id.'/token')->assertOk()->json('access_token'));
+    expect($token->active)->toBeTrue()
+        ->and($token->claims['org'])->toBe($this->organization->id)
+        ->and($token->claims['aud'])->toBe('https://api.mindermedliv.dk')
+        ->and($token->scopes)->toBe(['minder:plates:issue', 'minder:plates:read', 'minder:webhooks:write']);
 });
 
 it('leases a Telemetry API grant with exactly its project-read and own-channel scopes, never its Engage sync scope', function (): void {
