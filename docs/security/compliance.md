@@ -110,8 +110,8 @@ signs in to, and what becomes of each organization they belong to:
 |---|---|
 | They are its only member | Closed with the account, exactly as **Close organization** closes it: archived, and `organization.deleted` reaches the apps, which delete their copy. |
 | Somebody else also owns it, or they are not its owner | They leave it; `membership.deleted` reaches the apps. |
-| They are its only owner and others are in it | Deletion waits: they make someone else the owner, or close it, first. |
-| It owns identity-provider products | Deletion waits: it is closed from its own console. |
+| They are its only owner and others are in it | Closed too, for everybody in it: the others lose access to it and its apps, and their grants there are withdrawn. The row says so before the delete; to keep it, make someone else the owner first. |
+| It owns identity-provider products | Deletion waits until it is closed from its own console. This is the only case that blocks it. |
 
 The delete asks for a fresh sign-in, a ticked confirmation the server checks again, and is
 closed to a support session acting as the person. The closes and the erasure commit
