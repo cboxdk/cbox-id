@@ -198,6 +198,9 @@ return [
         'title' => 'Odhlášeno',
         'heading' => 'Jste odhlášeni',
         'lead' => 'Byli jste odhlášeni z tohoto zařízení i ze všech konzolí otevřených v rámci této relace. Chcete-li pokračovat, přihlaste se znovu.',
+        'deleted_title' => 'Účet smazán',
+        'deleted_heading' => 'Váš účet je smazán',
+        'deleted_lead' => 'Jste odhlášeni a všechny služby, se kterými jste ho používali, ví, že váš účet už neexistuje.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Nepodařilo se vás přihlásit',

@@ -236,6 +236,9 @@ return [
         'title' => 'Signed out',
         'heading' => 'You\'re signed out',
         'lead' => 'You have been signed out on this device, including every console you opened from this sign-in. Sign in again to continue.',
+        'deleted_title' => 'Account deleted',
+        'deleted_heading' => 'Your account is deleted',
+        'deleted_lead' => 'You\'re signed out, and every service you used it with has been told your account is gone.',
     ],
 
     'console_sign_in' => [

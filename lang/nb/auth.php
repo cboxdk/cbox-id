@@ -198,6 +198,9 @@ return [
         'title' => 'Logget ut',
         'heading' => 'Du er logget ut',
         'lead' => 'Du er logget ut på denne enheten, også fra alle konsollene du åpnet fra denne innloggingen. Logg inn igjen for å fortsette.',
+        'deleted_title' => 'Konto slettet',
+        'deleted_heading' => 'Kontoen din er slettet',
+        'deleted_lead' => 'Du er logget ut, og alle tjenester du brukte den med, har fått beskjed om at kontoen din er borte.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Vi kunne ikke logge deg inn',

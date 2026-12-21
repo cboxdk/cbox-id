@@ -198,6 +198,9 @@ return [
         'title' => 'Odjava',
         'heading' => 'Odjavljeni ste',
         'lead' => 'Odjavljeni ste s ovog uređaja, uključujući sve konzole otvorene ovom prijavom. Za nastavak se ponovno prijavite.',
+        'deleted_title' => 'Račun izbrisan',
+        'deleted_heading' => 'Vaš je račun izbrisan',
+        'deleted_lead' => 'Odjavljeni ste, a sve usluge s kojima ste ga koristili obaviještene su da vaš račun više ne postoji.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Nismo vas uspjeli prijaviti',

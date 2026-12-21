@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\PageController;
 use App\Platform\ConsoleSignIn\ConsoleSignIn;
 use App\Platform\OAuth\AppSignIns;
@@ -32,6 +33,13 @@ final readonly class SignedOutController extends PageController
     public const FROM_CONSOLE = 'console';
 
     /**
+     * Flashed by {@see AccountDeletionController} once the account is
+     * erased: the page then says the account is gone, not merely signed out. A flash and not
+     * a query parameter, so no link can tell somebody their account was deleted.
+     */
+    public const ACCOUNT_DELETED = 'signed_out.account_deleted';
+
+    /**
      * End the request that signed somebody out: here, on this same host, with the
      * browser's page history cleared, so Back cannot redraw a console page the server
      * would now refuse.
@@ -54,18 +62,36 @@ final readonly class SignedOutController extends PageController
         $door = app(ConsoleSignIn::class);
         $signIn = $door->active($request) ? $door->startUrl() : route('login');
 
-        $response = $this->page('auth/signed-out', __('auth.signed_out.title'), [
+        $deleted = $request->session()->get(self::ACCOUNT_DELETED);
+        $deleted = is_array($deleted) ? $deleted : null;
+
+        $response = $this->page('auth/signed-out', __($deleted !== null ? 'auth.signed_out.deleted_title' : 'auth.signed_out.title'), [
             'signInUrl' => $signIn,
+            'accountDeleted' => $deleted !== null,
             // Signed out from an app ({@see \App\Http\Controllers\HostedEndSessionController}):
             // the way back to it. Only an app the environment's administrators registered,
             // and only its own home, so the address of this page can send nobody anywhere.
-            'backToApp' => $this->backToApp($request),
+            // After a deletion, the app that sent the person to delete it, validated then.
+            'backToApp' => $this->backToApp($request) ?? $this->backAfterDeletion($deleted),
         ])->toResponse($request);
 
         $response->headers->set('Cache-Control', 'no-store');
         $response->headers->set('Pragma', 'no-cache');
 
         return $response;
+    }
+
+    /**
+     * @param  array<mixed>|null  $deleted
+     * @return array{url: string, label: string}|null
+     */
+    private function backAfterDeletion(?array $deleted): ?array
+    {
+        $back = $deleted['back'] ?? null;
+
+        return is_array($back) && is_string($back['url'] ?? null) && is_string($back['label'] ?? null)
+            ? ['url' => $back['url'], 'label' => __('oauth.failure.back', ['name' => $back['label']])]
+            : null;
     }
 
     /** @return array{url: string, label: string}|null */

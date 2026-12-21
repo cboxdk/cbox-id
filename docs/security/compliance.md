@@ -98,6 +98,28 @@ What it deliberately keeps, and you should document under Art. 17(3)(b)/(e):
 
 Deactivation (Users › Deactivate) remains the reversible off-switch: it removes nothing.
 
+### A person deletes their own account
+
+`/settings/delete-account` on the sign-in host (`https://login.cboxid.com/settings/delete-account`
+in the Cbox realm) is the same erasure, started by the person. Apps open it in an in-app
+browser for Apple's in-app account deletion (guideline 5.1.1(v)); the Security page links
+to it. The page says, before anything happens, that access ends in every app the person
+signs in to, and what becomes of each organization they belong to:
+
+| Organization | What happens |
+|---|---|
+| They are its only member | Closed with the account, exactly as **Close organization** closes it: archived, and `organization.deleted` reaches the apps, which delete their copy. |
+| Somebody else also owns it, or they are not its owner | They leave it; `membership.deleted` reaches the apps. |
+| They are its only owner and others are in it | Deletion waits: they make someone else the owner, or close it, first. |
+| It owns identity-provider products | Deletion waits: it is closed from its own console. |
+
+The delete asks for a fresh sign-in, a ticked confirmation the server checks again, and is
+closed to a support session acting as the person. The closes and the erasure commit
+together, so a refusal changes nothing. Afterwards the browser is signed out and lands on
+the signed-out page, which says the account is deleted. There is deliberately no API scope
+for it: a token cannot give a fresh sign-in, and a leaked one must not be able to erase
+anybody.
+
 ## What remains yours (organizational controls)
 
 No software supplies these — they're process, not code. They're listed in full in the

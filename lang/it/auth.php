@@ -198,6 +198,9 @@ return [
         'title' => 'Disconnessione effettuata',
         'heading' => 'Sei disconnesso',
         'lead' => 'Hai effettuato l’uscita da questo dispositivo e da tutte le console aperte durante questa sessione. Accedi di nuovo per continuare.',
+        'deleted_title' => 'Account eliminato',
+        'deleted_heading' => 'Il tuo account è stato eliminato',
+        'deleted_lead' => 'Sei disconnesso e tutti i servizi con cui lo usavi sono stati avvisati che il tuo account non esiste più.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Non siamo riusciti a farti accedere',

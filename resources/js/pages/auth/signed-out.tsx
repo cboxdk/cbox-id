@@ -5,6 +5,8 @@ import { Button } from '@/ui';
 
 type Props = PageProps<{
     signInUrl: string;
+    /** The person just deleted their account: say that, not merely "signed out". */
+    accountDeleted: boolean;
     backToApp: { url: string; label: string } | null;
 }>;
 
@@ -17,14 +19,16 @@ type Props = PageProps<{
  *
  * Signed out from an app the environment knows, it also offers the way back to that app.
  */
-export default function SignedOut({ signInUrl, backToApp }: Props) {
+export default function SignedOut({ signInUrl, accountDeleted, backToApp }: Props) {
     const { t } = useTranslator();
 
     return (
         <div className="w-full max-w-sm mx-auto">
-            <h1 className="auth-title">{t('auth.signed_out.heading')}</h1>
+            <h1 className="auth-title" data-test={accountDeleted ? 'account-deleted' : undefined}>
+                {t(accountDeleted ? 'auth.signed_out.deleted_heading' : 'auth.signed_out.heading')}
+            </h1>
             <p className="mt-2 text-sm" style={{ color: 'var(--muted-foreground)' }}>
-                {t('auth.signed_out.lead')}
+                {t(accountDeleted ? 'auth.signed_out.deleted_lead' : 'auth.signed_out.lead')}
             </p>
 
             <Button asChild variant="primary" size="lg" className="mt-7 w-full">

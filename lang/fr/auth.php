@@ -198,6 +198,9 @@ return [
         'title' => 'Déconnecté',
         'heading' => 'Vous êtes déconnecté',
         'lead' => 'Vous avez été déconnecté sur cet appareil, y compris de chaque console ouverte depuis cette connexion. Reconnectez-vous pour continuer.',
+        'deleted_title' => 'Compte supprimé',
+        'deleted_heading' => 'Votre compte est supprimé',
+        'deleted_lead' => 'Vous êtes déconnecté, et tous les services que vous utilisiez avec lui ont été informés que votre compte n’existe plus.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Nous n\'avons pas pu vous connecter',

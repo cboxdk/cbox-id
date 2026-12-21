@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:b4421eba-c17d-47b6-afb9-3298e9a1f18f",
+    "serialNumber": "urn:uuid:2a839a4d-d1b7-414b-af43-647c8a2b56f8",
     "version": 1,
     "metadata": {
         "tools": [
@@ -997,11 +997,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/mtdowling/jmespath.php@2.9.2",
+            "bom-ref": "pkg:composer/mtdowling/jmespath.php@2.11.0",
             "group": "mtdowling",
             "name": "jmespath.php",
-            "version": "2.9.2",
-            "purl": "pkg:composer/mtdowling/jmespath.php@2.9.2",
+            "version": "2.11.0",
+            "purl": "pkg:composer/mtdowling/jmespath.php@2.11.0",
             "description": "Declaratively specify how to extract elements from a JSON document",
             "licenses": [
                 {
@@ -1153,11 +1153,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/phpseclib/phpseclib@3.0.59",
+            "bom-ref": "pkg:composer/phpseclib/phpseclib@3.0.60",
             "group": "phpseclib",
             "name": "phpseclib",
-            "version": "3.0.59",
-            "purl": "pkg:composer/phpseclib/phpseclib@3.0.59",
+            "version": "3.0.60",
+            "purl": "pkg:composer/phpseclib/phpseclib@3.0.60",
             "description": "PHP Secure Communications Library - Pure-PHP implementations of RSA, AES, SSH2, SFTP, X.509 etc.",
             "licenses": [
                 {

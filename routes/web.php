@@ -6,6 +6,7 @@ use App\Http\Controllers\AccountActivityController;
 use App\Http\Controllers\AccountApiKeyController;
 use App\Http\Controllers\AccountAppsController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\AccountPreferencesController;
 use App\Http\Controllers\AdminPortalController;
 use App\Http\Controllers\Api\CliBootstrapController;
@@ -931,6 +932,19 @@ Route::middleware(['plane:console', EnforceImpersonationWindow::class, 'platform
             ->middleware(BlockDuringImpersonation::class)
             ->name('account.sign-in-methods.connect');
     });
+
+    /*
+     * DELETE MY ACCOUNT — the address apps open for Apple's in-app account deletion
+     * (5.1.1(v)), so a contract: the path stays. Translated (`locale`), because the people
+     * who land here are an app's own users. The delete is behind a fresh sign-in and closed
+     * to a support session acting as the person ({@see AccountDeletionController}).
+     */
+    Route::get('/settings/delete-account', [AccountDeletionController::class, 'show'])
+        ->middleware('locale')
+        ->name('account.delete');
+    Route::delete('/settings/delete-account', [AccountDeletionController::class, 'destroy'])
+        ->middleware(['locale', 'sudo', BlockDuringImpersonation::class, 'throttle:5,1'])
+        ->name('account.delete.destroy');
 
     // WHERE YOU ARE SIGNED IN, AND WHAT CAN ACT AS YOU. Its own page rather than a fourth
     // section on `/account`: that page is about the credentials you hold — password,

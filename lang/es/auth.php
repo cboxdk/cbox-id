@@ -198,6 +198,9 @@ return [
         'title' => 'Sesión cerrada',
         'heading' => 'Has cerrado sesión',
         'lead' => 'Se ha cerrado tu sesión en este dispositivo, incluidas todas las consolas que abriste desde ella. Vuelve a iniciar sesión para continuar.',
+        'deleted_title' => 'Cuenta eliminada',
+        'deleted_heading' => 'Tu cuenta se ha eliminado',
+        'deleted_lead' => 'Se ha cerrado tu sesión y todos los servicios con los que la usabas saben que tu cuenta ya no existe.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'No hemos podido iniciar tu sesión',

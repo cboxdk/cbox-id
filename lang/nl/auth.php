@@ -198,6 +198,9 @@ return [
         'title' => 'Uitgelogd',
         'heading' => 'Je bent uitgelogd',
         'lead' => 'Je bent uitgelogd op dit apparaat en bij alle consoles die je vanuit deze sessie hebt geopend. Log opnieuw in om verder te gaan.',
+        'deleted_title' => 'Account verwijderd',
+        'deleted_heading' => 'Je account is verwijderd',
+        'deleted_lead' => 'Je bent uitgelogd en elke dienst waarmee je het gebruikte, weet dat je account weg is.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'We konden u niet aanmelden',

@@ -198,6 +198,9 @@ return [
         'title' => 'Kirjautunut ulos',
         'heading' => 'Olet kirjautunut ulos',
         'lead' => 'Olet kirjautunut ulos tästä laitteesta, mukaan lukien kaikki konsolit, jotka olet avannut tämän kirjautumisen yhteydessä. Kirjaudu uudelleen jatkaaksesi.',
+        'deleted_title' => 'Tili poistettu',
+        'deleted_heading' => 'Tilisi on poistettu',
+        'deleted_lead' => 'Sinut on kirjattu ulos, ja kaikille palveluille, joissa käytit sitä, on kerrottu tilisi poistamisesta.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Emme voineet kirjata sinua sisään',

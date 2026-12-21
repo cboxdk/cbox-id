@@ -198,6 +198,9 @@ return [
         'title' => 'Utloggad',
         'heading' => 'Du är utloggad',
         'lead' => 'Du har loggats ut på den här enheten, även från alla konsoler du öppnade från den här inloggningen. Logga in igen för att fortsätta.',
+        'deleted_title' => 'Konto raderat',
+        'deleted_heading' => 'Ditt konto är raderat',
+        'deleted_lead' => 'Du är utloggad, och alla tjänster du använde det med har fått veta att ditt konto är borta.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Vi kunde inte logga in dig',

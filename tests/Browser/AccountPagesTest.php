@@ -150,6 +150,7 @@ function fullAccount(): string
 const ACCOUNT_PAGES = [
     'apps' => ['/settings/apps', 'Recently used'],
     'security' => ['/settings', 'Sign-in methods'],
+    'delete-account' => ['/settings/delete-account', 'What happens when you delete your account'],
     'activity' => ['/settings/activity', 'Sessions'],
     'devices' => ['/settings/devices', 'Trusted devices'],
     'preferences' => ['/settings/preferences', 'Time zone'],

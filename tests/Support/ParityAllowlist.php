@@ -60,6 +60,10 @@ final class ParityAllowlist
             'account.mfa.sms.enrol',
             // A password is only ever typed by its owner.
             'account.password.update',
+            // Deleting your own account: behind a fresh sign-in in this browser, which a
+            // token cannot give, and irreversible. As a scope, a leaked app token could erase
+            // the person; apps send them to `/settings/delete-account` instead.
+            'account.delete.destroy',
             // The person's own answer to an agent asking to act as them (CIBA): approving IS
             // their consent, and the redeemed token is minted for them — so only they give it,
             // on their device or this page. An administrator's denial is `approvals.deny`.
