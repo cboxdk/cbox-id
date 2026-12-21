@@ -14,23 +14,24 @@ use App\Platform\Actions\ConsoleGate;
 use App\Platform\Actions\Danger;
 use App\Platform\Actions\Input\Field;
 use App\Platform\Actions\Input\InputSchema;
+use App\Platform\Lifecycle\OrganizationClosing;
 use Cbox\Id\Organization\Contracts\Organizations;
 use Cbox\Id\Platform\Contracts\OrganizationProjects;
 use Cbox\Id\Platform\PlatformRoot;
 
 /**
- * Archive an organization — {@see Organizations::archive()}, the framework's verb: the soft,
- * terminal state that keeps the rows for the audit trail, refuses every member from the next
- * request, forgets the organization's cached environment resolution and announces
- * `organization.deleted`. Idempotent: archiving an archived organization answers with it as
- * it is and records nothing further.
+ * Close an organization through {@see OrganizationClosing}: every member is refused from the
+ * next request, and once Cbox Billing has collected what it owes it is archived
+ * ({@see Organizations::archive()}, the soft, terminal state that keeps the rows for the audit
+ * trail and announces `organization.deleted`). One that owes nothing is archived at once.
+ * Idempotent: closing a closing or archived organization changes nothing further.
  *
  * An organization that owns identity-provider PRODUCTS is a customer of this platform, with
  * projects, environments and a bill; closing one is not done here (`owns_products`).
  */
 #[AsAction(
     name: 'organizations.delete',
-    summary: 'Archive an organization: everyone in it loses access at once. The records are kept for the audit trail.',
+    summary: 'Close an organization: everyone in it loses access at once, and it is archived once Cbox Billing has collected what it owes. The records are kept for the audit trail.',
     scope: 'organizations:write',
     danger: Danger::Destructive,
     schema: 'Organization',
@@ -42,7 +43,7 @@ use Cbox\Id\Platform\PlatformRoot;
 final readonly class DeleteOrganization implements Action
 {
     public function __construct(
-        private Organizations $organizations,
+        private OrganizationClosing $closing,
         private OrganizationProjects $projects,
         private PlatformRoot $platformRoot,
     ) {}
@@ -70,8 +71,8 @@ final readonly class DeleteOrganization implements Action
             );
         }
 
-        $archived = $this->organizations->archive($organization->id, (string) $context->actor()->id);
+        $closed = $this->closing->begin($organization->id, (string) $context->actor()->id);
 
-        return ActionResult::item($archived, OrganizationFields::present($archived));
+        return ActionResult::item($closed, OrganizationFields::present($closed));
     }
 }

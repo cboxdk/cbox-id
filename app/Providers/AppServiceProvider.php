@@ -19,8 +19,10 @@ use App\Platform\Actions\Principal\OAuthDelegatedTokens;
 use App\Platform\Agents\ApprovalMail;
 use App\Platform\Agents\MailingBackchannelAuthentication;
 use App\Platform\AuthoritativeDnsResolver;
+use App\Platform\Billing\NoOrganizationSettlement;
 use App\Platform\Billing\NoPlanOffers;
 use App\Platform\Billing\NoProjectSubscriptions;
+use App\Platform\Billing\OrganizationSettlement;
 use App\Platform\Billing\PlanOffers;
 use App\Platform\Billing\ProjectSubscriptions;
 use App\Platform\ClaimingPasswordReset;
@@ -33,6 +35,7 @@ use App\Platform\EnvironmentApiContext;
 use App\Platform\EnvironmentKeyAuditLog;
 use App\Platform\Environments\ReservedEnvironmentSlugs;
 use App\Platform\Erasure\AppErasureSteps;
+use App\Platform\Erasure\ClosingMembershipsErasureStep;
 use App\Platform\Health\LoginHostHealthCheck;
 use App\Platform\Health\ProductionConfigDoctorCheck;
 use App\Platform\Health\SchedulerDoctorCheck;
@@ -69,6 +72,7 @@ use Cbox\Id\Identity\Contracts\MailboxProof;
 use Cbox\Id\Identity\Contracts\Passkeys;
 use Cbox\Id\Identity\Contracts\PasswordReset;
 use Cbox\Id\Identity\Contracts\Subjects;
+use Cbox\Id\Identity\Erasure\Steps\MembershipsErasureStep;
 use Cbox\Id\Kernel\Audit\Contracts\AuditLog;
 use Cbox\Id\Kernel\Tenancy\Contracts\IssuerResolver;
 use Cbox\Id\OAuthServer\Contracts\AudienceResolver;
@@ -110,6 +114,7 @@ class AppServiceProvider extends ServiceProvider
         // A deployment without the billing module has no per-project plans; the module
         // binds its own answer over this one.
         $this->app->bindIf(ProjectSubscriptions::class, NoProjectSubscriptions::class);
+        $this->app->bindIf(OrganizationSettlement::class, NoOrganizationSettlement::class);
         $this->app->bindIf(PlanOffers::class, NoPlanOffers::class);
 
         // Where a phone approval was asked from — city, country, browser, the app being
@@ -162,6 +167,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ActionRegistry::class);
         // Which console page hosts which action, worked out once per route table.
         $this->app->singleton(ActionSnippets::class);
+
+        // The last owner of a CLOSING organization may be erased, as of an archived one.
+        $this->app->bind(MembershipsErasureStep::class, ClosingMembershipsErasureStep::class);
 
         // The tables this app adds that name a person, so erasing one reaches them too —
         // in the framework's transaction, after the framework's own steps.

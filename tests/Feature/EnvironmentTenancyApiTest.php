@@ -250,12 +250,13 @@ it('renames through the framework, announcing organization.updated and keeping t
     expect(AuditEntry::query()->where('action', 'organization.renamed')->count())->toBe(1);
 });
 
-it('archives an organization on DELETE, idempotently, and never one from another environment', function (): void {
+it('closes an organization on DELETE, idempotently, and never one from another environment', function (): void {
     [$key, $row] = tenancyKey([EnvironmentApiScope::OrganizationsWrite, EnvironmentApiScope::OrganizationsRead]);
     $org = tenancyOrg('Acme');
 
+    // Suspended in the request; archived once it commits, as Billing has nothing to collect.
     $this->withToken($key)->deleteJson("/api/v1/organizations/{$org->id}")
-        ->assertOk()->assertJsonPath('data.status', 'deleted');
+        ->assertOk()->assertJsonPath('data.status', 'suspended');
 
     $this->withToken($key)->deleteJson("/api/v1/organizations/{$org->id}")
         ->assertOk()->assertJsonPath('data.status', 'deleted');

@@ -108,10 +108,20 @@ signs in to, and what becomes of each organization they belong to:
 
 | Organization | What happens |
 |---|---|
-| They are its only member | Closed with the account, exactly as **Close organization** closes it: archived, and `organization.deleted` reaches the apps, which delete their copy. |
+| They are its only member | Closed with the account, exactly as **Close organization** closes it: archived once its bill is settled (below), and `organization.deleted` reaches the apps, which delete their copy. |
 | Somebody else also owns it, or they are not its owner | They leave it; `membership.deleted` reaches the apps. |
 | They are its only owner and others are in it | Closed too, for everybody in it: the others lose access to it and its apps, and their grants there are withdrawn. The row says so before the delete; to keep it, make someone else the owner first. |
 | It owns identity-provider products | Deletion waits until it is closed from its own console. This is the only case that blocks it. |
+
+**Closing waits for the bill.** An organization closes in two steps, whether its owner closes
+it, an environment admin deletes it, or it closes with an account. Access ends at once: it is
+suspended, and its members' grants there are withdrawn. Cbox Billing is then asked to settle
+it: every plan ends now, and what it still owes, accumulated usage included, is invoiced and
+charged. Only once Billing has nothing left to collect is the organization archived and
+`organization.deleted` sent; `organizations:finish-closing` asks again every fifteen minutes.
+An organization Billing never billed is archived right away. The account itself is erased at
+once; its owner membership of a still-closing organization stays, pointing at the
+pseudonymised subject, until the archive removes it.
 
 The delete asks for a fresh sign-in, a ticked confirmation the server checks again, and is
 closed to a support session acting as the person. The closes and the erasure commit

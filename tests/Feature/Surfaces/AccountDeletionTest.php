@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Auth\SignedOutController;
+use App\Platform\Billing\OrganizationSettlement;
 use App\Platform\Sudo;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Identity\Models\User;
@@ -158,4 +159,40 @@ it('asks for the confirmation and a fresh sign-in before anything is deleted', f
     $this->from(adtUrl())->delete(adtUrl(), ['confirmed' => true])->assertRedirect();
 
     expect(app(PlatformRoot::class)->run(fn () => User::query()->whereKey($me)->value('email')))->toBe('me@realm.example');
+});
+
+it('deletes the account at once while an organization it closes still owes Billing, and closes that once paid', function (): void {
+    loginHostMode();
+    $me = adtPerson('me@realm.example');
+    $other = adtPerson('other@realm.example');
+    $shared = adtOrganization('Shared', [$me => MembershipRole::Owner, $other => MembershipRole::Member]);
+    $billing = new class implements OrganizationSettlement
+    {
+        public bool $paid = false;
+
+        public function settle(string $organizationId): bool
+        {
+            return $this->paid;
+        }
+    };
+    app()->instance(OrganizationSettlement::class, $billing);
+    adtSignIn($me);
+
+    $this->from(adtUrl())->delete(adtUrl(), ['confirmed' => true])->assertRedirect(route('signed-out'));
+
+    // The account is gone now; the organization is closed to everyone and waits for its bill.
+    app(PlatformRoot::class)->run(function () use ($me, $other, $shared): void {
+        expect(User::query()->whereKey($me)->value('email'))->not->toBe('me@realm.example')
+            ->and(app(Organizations::class)->find($shared)->status)->toBe(OrganizationStatus::Suspended)
+            ->and(app(Memberships::class)->of($shared, $other))->not->toBeNull();
+    });
+
+    $billing->paid = true;
+    $this->artisan('organizations:finish-closing')->assertSuccessful();
+
+    // Paid: closed for good, and the erased owner's membership, kept while it was closing, is gone.
+    app(PlatformRoot::class)->run(function () use ($me, $shared): void {
+        expect(app(Organizations::class)->find($shared)->status)->toBe(OrganizationStatus::Deleted)
+            ->and(app(Memberships::class)->forUser($me))->toHaveCount(0);
+    });
 });

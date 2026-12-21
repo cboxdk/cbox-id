@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platform\Membership;
 
+use App\Platform\Lifecycle\OrganizationClosing;
 use Cbox\Id\Kernel\Audit\Contracts\AuditLog;
 use Cbox\Id\Kernel\Audit\Enums\ActorType;
 use Cbox\Id\Kernel\Audit\ValueObjects\AuditEvent;
@@ -12,7 +13,6 @@ use Cbox\Id\Organization\Contracts\Organizations;
 use Cbox\Id\Organization\Enums\MembershipRole;
 use Cbox\Id\Organization\Enums\OwnershipTransferRefusal;
 use Cbox\Id\Organization\Exceptions\LastOwner;
-use Cbox\Id\Organization\Exceptions\NotOrganizationOwner;
 use Cbox\Id\Organization\Exceptions\OwnershipTransferRefused;
 use Cbox\Id\Organization\Models\Organization;
 use Cbox\Id\Platform\Contracts\OrganizationProjects;
@@ -49,6 +49,7 @@ final readonly class MembershipLifecycle
         private OrganizationProjects $projects,
         private PlatformRoot $platformRoot,
         private AuditLog $audit,
+        private OrganizationClosing $closing,
     ) {}
 
     /**
@@ -146,10 +147,9 @@ final readonly class MembershipLifecycle
     /**
      * Close an organization — its OWNER's decision, confirmed by typing its name.
      *
-     * Archived rather than erased ({@see Organizations::archiveAsOwner()}): the rows stay for
-     * the audit trail and any regulatory hold, and every member loses access at once. The
-     * framework re-checks the active owner membership under a row lock, so a transfer
-     * racing this cannot close an organization its sender no longer owns.
+     * Closed through {@see OrganizationClosing}: every member loses access at once, and it is
+     * archived (kept for the audit trail, never erased) once Cbox Billing has collected what
+     * it owes.
      *
      * An organization that owns identity-provider PRODUCTS is a customer of this platform,
      * with projects, environments and a bill hanging off it; closing one of those is not a
@@ -178,10 +178,6 @@ final readonly class MembershipLifecycle
             throw MembershipRefused::ownsProducts();
         }
 
-        try {
-            return $this->organizations->archiveAsOwner($organizationId, $ownerId);
-        } catch (NotOrganizationOwner) {
-            throw MembershipRefused::notTheOwner();
-        }
+        return DB::transaction(fn (): Organization => $this->closing->begin($organizationId, $ownerId));
     }
 }

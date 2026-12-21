@@ -42,6 +42,17 @@ final class HttpProjectPayments implements ProjectPayments
             ->post($path, ['org' => $organization, 'reference' => $project] + $input));
     }
 
+    public function closeOrganization(string $organization): ?array
+    {
+        $response = $this->request()->withHeaders(['Idempotency-Key' => 'cbox-id:close-organization:'.$organization])
+            ->post('/api/v1/organizations/'.rawurlencode($organization).'/close');
+        if ($response->status() === 404 && is_string($response->json('error'))) {
+            return null;
+        }
+
+        return $this->body($response);
+    }
+
     private function request(): PendingRequest
     {
         $url = config('billing-client.base_url');

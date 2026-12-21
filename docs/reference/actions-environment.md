@@ -2836,7 +2836,7 @@ Create an organization in this environment, optionally with an existing user as 
 
 ### <a id="organizations.delete"></a>organizations.delete
 
-Archive an organization: everyone in it loses access at once. The records are kept for the audit trail.
+Close an organization: everyone in it loses access at once, and it is archived once Cbox Billing has collected what it owes. The records are kept for the audit trail.
 
 | | |
 |---|---|
