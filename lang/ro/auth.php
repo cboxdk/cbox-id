@@ -198,6 +198,9 @@ return [
         'title' => 'Deconectat',
         'heading' => 'Sunteți deconectat',
         'lead' => 'Contul dumneavoastră a fost deconectat de pe acest dispozitiv, inclusiv toate consolele deschise de la această autentificare. Autentificați-vă din nou pentru a continua.',
+        'deleted_title' => 'Cont șters',
+        'deleted_heading' => 'Contul dvs. a fost șters',
+        'deleted_lead' => 'Sunteți deconectat, iar toate serviciile cu care l-ați folosit au fost anunțate că contul dvs. nu mai există.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Nu v-am putut autentifica',

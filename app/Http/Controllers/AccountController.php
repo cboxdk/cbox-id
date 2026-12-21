@@ -203,6 +203,7 @@ final readonly class AccountController extends PageController
                 'signOutOthers' => route('account.sessions.revoke-others'),
                 'logout' => route('logout'),
                 'activity' => route('account.activity'),
+                'deleteAccount' => route('account.delete'),
             ],
         ]);
     }

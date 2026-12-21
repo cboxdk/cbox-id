@@ -198,6 +198,9 @@ return [
         'title' => 'Kijelentkezve',
         'heading' => 'Kijelentkeztél',
         'lead' => 'Kijelentkeztettünk ezen az eszközön, az ebből a bejelentkezésből megnyitott összes konzolból is. A folytatáshoz jelentkezz be újra.',
+        'deleted_title' => 'Fiók törölve',
+        'deleted_heading' => 'A fiókja törölve',
+        'deleted_lead' => 'Kijelentkezett, és minden szolgáltatás, amellyel használta, értesült arról, hogy a fiókja megszűnt.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Nem sikerült bejelentkeztetni',

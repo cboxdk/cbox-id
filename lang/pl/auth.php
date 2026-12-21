@@ -198,6 +198,9 @@ return [
         'title' => 'Wylogowano',
         'heading' => 'Wylogowano',
         'lead' => 'Nastąpiło wylogowanie na tym urządzeniu, również ze wszystkich konsol otwartych w ramach tej sesji. Zaloguj się ponownie, aby kontynuować.',
+        'deleted_title' => 'Konto usunięte',
+        'deleted_heading' => 'Twoje konto zostało usunięte',
+        'deleted_lead' => 'Zostałeś wylogowany, a wszystkie usługi, z których z nim korzystałeś, wiedzą, że twojego konta już nie ma.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Nie udało się Cię zalogować',

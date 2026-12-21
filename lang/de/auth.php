@@ -198,6 +198,9 @@ return [
         'title' => 'Abgemeldet',
         'heading' => 'Sie sind abgemeldet',
         'lead' => 'Sie wurden auf diesem Gerät abgemeldet, auch von jeder Konsole, die Sie mit dieser Anmeldung geöffnet haben. Melden Sie sich erneut an, um fortzufahren.',
+        'deleted_title' => 'Konto gelöscht',
+        'deleted_heading' => 'Ihr Konto ist gelöscht',
+        'deleted_lead' => 'Sie sind abgemeldet, und alle Dienste, die Sie damit genutzt haben, wurden informiert, dass Ihr Konto nicht mehr besteht.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Wir konnten Sie nicht anmelden',

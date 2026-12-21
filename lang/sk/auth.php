@@ -198,6 +198,9 @@ return [
         'title' => 'Odhlásené',
         'heading' => 'Ste odhlásení',
         'lead' => 'Z tohto zariadenia ste odhlásení, vrátane všetkých konzol otvorených týmto prihlásením. Ak chcete pokračovať, znova sa prihláste.',
+        'deleted_title' => 'Účet odstránený',
+        'deleted_heading' => 'Váš účet je odstránený',
+        'deleted_lead' => 'Ste odhlásení a všetky služby, s ktorými ste ho používali, vedia, že váš účet už neexistuje.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Nepodarilo sa vás prihlásiť',

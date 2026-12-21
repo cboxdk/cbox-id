@@ -198,6 +198,9 @@ return [
         'title' => 'Çıkış yapıldı',
         'heading' => 'Çıkış yaptınız',
         'lead' => 'Bu oturumla açtığınız tüm konsollar dahil, bu cihazdan çıkış yaptınız. Devam etmek için tekrar giriş yapın.',
+        'deleted_title' => 'Hesap silindi',
+        'deleted_heading' => 'Hesabınız silindi',
+        'deleted_lead' => 'Oturumunuz kapatıldı ve hesabı kullandığınız tüm hizmetlere hesabınızın artık olmadığı bildirildi.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Oturumunuzu açamadık',

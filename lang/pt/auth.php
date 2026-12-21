@@ -198,6 +198,9 @@ return [
         'title' => 'Sessão terminada',
         'heading' => 'A sua sessão terminou',
         'lead' => 'A sua sessão foi terminada neste dispositivo, incluindo todas as consolas que abriu a partir dela. Inicie sessão novamente para continuar.',
+        'deleted_title' => 'Conta eliminada',
+        'deleted_heading' => 'A sua conta foi eliminada',
+        'deleted_lead' => 'A sessão foi terminada e todos os serviços com que a usava foram informados de que a sua conta deixou de existir.',
     ],
     'console_sign_in' => [
         'failed_heading' => 'Não foi possível iniciar a sua sessão',

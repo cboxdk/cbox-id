@@ -159,6 +159,7 @@ type Props = PageProps<{
         signOutOthers: string;
         logout: string;
         activity: string;
+        deleteAccount: string;
     };
 }>;
 
@@ -233,6 +234,19 @@ export default function Security({
             {(organizations.length > 0 || invitations.length > 0) && (
                 <OrganizationsPanel organizations={organizations} invitations={invitations} />
             )}
+
+            {/* The way to `/settings/delete-account`, the page apps open for it too. */}
+            <Panel
+                id="delete-account"
+                flush
+                title={tc('console.account_delete_title')}
+                description={tc('console.account_delete_panel_description')}
+                action={
+                    <Button asChild variant="danger" size="sm">
+                        <Link href={urls.deleteAccount}>{tc('console.account_delete_title')}</Link>
+                    </Button>
+                }
+            />
         </div>
     );
 }
