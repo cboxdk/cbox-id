@@ -52,6 +52,13 @@ return [
             'audience' => 'https://api.mindermedliv.dk', 'scopes' => ['minder:plates:issue', 'minder:plates:read', 'minder:webhooks:write'],
             'products' => ['cbox-commerce', 'cbox-minder'],
         ],
+        // Cbox Foderplan keeps each organization's horse photos in that organization's own Assets
+        // organization: one connection per organization, provisioned when Billing admits it to both.
+        [
+            'consumer_client_id' => env('CBOX_FODERPLAN_SERVICE_CLIENT_ID'), 'service' => 'cbox_assets',
+            'audience' => 'https://api.cboxassets.com', 'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
+            'products' => ['cbox-foderplan', 'cbox-assets'],
+        ],
     ],
     // Separate product-bound read credentials. Missing credentials fail automatic provisioning closed.
     'admission_tokens' => [
@@ -61,6 +68,7 @@ return [
         'cbox-groceries' => env('CBOX_GROCERIES_CONNECTION_ADMISSION_TOKEN'),
         'cbox-commerce' => env('CBOX_COMMERCE_CONNECTION_ADMISSION_TOKEN'),
         'cbox-minder' => env('CBOX_MINDER_CONNECTION_ADMISSION_TOKEN'),
+        'cbox-foderplan' => env('CBOX_FODERPLAN_CONNECTION_ADMISSION_TOKEN'),
     ],
     'services' => [
         'cbox_billing_events' => ['client_id' => env('CBOX_BILLING_SERVICE_CLIENT_ID'), 'audience' => env('CBOX_BILLING_CONNECTION_RESOURCE', 'https://app.cboxbilling.com/api/v1/service-connections'), 'scopes' => ['billing:financial-events:read']],

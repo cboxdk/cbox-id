@@ -141,6 +141,7 @@ Billing products that must both admit the organization. Today there are six:
 | `CBOX_COMMERCE_SERVICE_CLIENT_ID` | `cbox_assets` | `cbox-commerce`, `cbox-assets` | `CBOX_COMMERCE_CONNECTION_ADMISSION_TOKEN`, `CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN` |
 | `CBOX_MINDER_SERVICE_CLIENT_ID` | `cbox_assets` | `cbox-minder`, `cbox-assets` | `CBOX_MINDER_CONNECTION_ADMISSION_TOKEN`, `CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN` |
 | `CBOX_COMMERCE_SERVICE_CLIENT_ID` | `cbox_minder` | `cbox-commerce`, `cbox-minder` | `CBOX_COMMERCE_CONNECTION_ADMISSION_TOKEN`, `CBOX_MINDER_CONNECTION_ADMISSION_TOKEN` |
+| `CBOX_FODERPLAN_SERVICE_CLIENT_ID` | `cbox_assets` | `cbox-foderplan`, `cbox-assets` | `CBOX_FODERPLAN_CONNECTION_ADMISSION_TOKEN`, `CBOX_ASSETS_CONNECTION_ADMISSION_TOKEN` |
 
 Hverdag's Assets pair holds the shared library's recipe images, and Commerce's holds its
 app marketplace's listing images (cbox-commerce ADR-0095). Both live in Cbox's own Assets
@@ -148,6 +149,8 @@ organization, so Billing admits that organization to both products of the pair. 
 liv's pair is per family: each family's photos and videos live in that family's own Assets
 organization, which Billing admits to both products. Commerce's `cbox_minder` pair lets a
 merchant's paid orders issue Minder med liv plates; the merchant is admitted to both products.
+Cbox Foderplan's pair is per organization, like Minder med liv's: its horse photos live in the
+organization's own Assets organization.
 
 The consumer must also be in `CBOX_SERVICE_CONNECTION_CLIENTS` and hold
 `id:service-connection-provisions:write` with `client_credentials`. A pair whose
