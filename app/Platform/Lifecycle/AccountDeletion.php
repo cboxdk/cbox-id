@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platform\Lifecycle;
 
 use App\Actions\Members\TenantRoster;
+use App\Listeners\WithdrawAccessOnOrganizationClosed;
 use Cbox\Id\Identity\Contracts\SubjectEraser;
 use Cbox\Id\Identity\Exceptions\ErasureRefused;
 use Cbox\Id\Identity\ValueObjects\ErasureReceipt;
@@ -17,8 +18,8 @@ use Cbox\Id\Organization\Enums\OrganizationStatus;
 use Illuminate\Support\Facades\DB;
 
 /**
- * A person deletes their OWN account: the organizations nobody else is in close with it,
- * and the account is erased through the same {@see SubjectEraser} the operator's
+ * A person deletes their OWN account: the organizations they are the only owner of close
+ * with it, and the account is erased through the same {@see SubjectEraser} the operator's
  * `users.erase` runs.
  *
  * ONE ERASURE, NOT TWO. The eraser revokes every session and grant (each app gets its
@@ -33,14 +34,15 @@ use Illuminate\Support\Facades\DB;
  *    organization every app sign-up gets. Archived as its owner, like Close organization.
  *  - `leave`: somebody else owns it too, or the person is not its owner. Their membership
  *    goes; the organization stays.
- *  - `transfer`: they are its only owner and other people are in it. Deleting would leave
- *    those people with an organization nobody can run, so deletion waits until ownership is
- *    handed over or the organization is closed.
+ *  - `close_shared`: they are its only owner and other people are in it. Closed too, for
+ *    everybody in it: left open, it would be an organization nobody can run. The page says the others lose access, and the
+ *    closing withdraws their grants there ({@see WithdrawAccessOnOrganizationClosed}).
+ *    Whoever wants to keep it makes somebody else the owner first.
  *  - `managed`: it owns identity-provider products — a customer of this platform with
  *    projects and a bill — and is closed from its own console, never as a side effect.
  *
- * Asked again inside the transaction, so a member who joined after the page was drawn
- * blocks the deletion instead of losing their organization.
+ * Asked again inside the transaction, so what is closed is what is true when the delete
+ * arrives, not when the page was drawn.
  */
 final readonly class AccountDeletion
 {
@@ -48,7 +50,7 @@ final readonly class AccountDeletion
 
     public const string LEAVE = 'leave';
 
-    public const string TRANSFER = 'transfer';
+    public const string CLOSE_SHARED = 'close_shared';
 
     public const string MANAGED = 'managed';
 
@@ -61,7 +63,7 @@ final readonly class AccountDeletion
     /**
      * Every live organization the person belongs to, with what deletion does to it.
      *
-     * @return list<array{id: string, name: string, outcome: 'close'|'leave'|'transfer'|'managed'}>
+     * @return list<array{id: string, name: string, outcome: 'close'|'leave'|'close_shared'|'managed'}>
      */
     public function organizations(string $subjectId): array
     {
@@ -111,7 +113,7 @@ final readonly class AccountDeletion
             }
 
             foreach ($organizations as $organization) {
-                if ($organization['outcome'] === self::CLOSE) {
+                if ($organization['outcome'] === self::CLOSE || $organization['outcome'] === self::CLOSE_SHARED) {
                     $this->organizations->archiveAsOwner($organization['id'], $subjectId);
                 }
             }
@@ -123,10 +125,10 @@ final readonly class AccountDeletion
     /** Whether this outcome stands in the way of deleting the account. */
     public static function blocks(string $outcome): bool
     {
-        return $outcome === self::TRANSFER || $outcome === self::MANAGED;
+        return $outcome === self::MANAGED;
     }
 
-    /** @return 'close'|'leave'|'transfer'|'managed' */
+    /** @return 'close'|'leave'|'close_shared'|'managed' */
     private function outcome(string $organizationId, string $subjectId, MembershipRole $role): string
     {
         if ($role !== MembershipRole::Owner || count($this->memberships->owners($organizationId)) > 1) {
@@ -139,6 +141,6 @@ final readonly class AccountDeletion
 
         $others = array_diff($this->memberships->userIdsForOrganization($organizationId), [$subjectId]);
 
-        return $others === [] ? self::CLOSE : self::TRANSFER;
+        return $others === [] ? self::CLOSE : self::CLOSE_SHARED;
     }
 }

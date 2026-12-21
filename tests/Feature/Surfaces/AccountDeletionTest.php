@@ -19,8 +19,8 @@ uses(RefreshDatabase::class);
 
 /**
  * DELETE MY ACCOUNT, `/settings/delete-account`: the page apps open for in-app deletion.
- * The organization the person is alone in closes with the account, one somebody else is in
- * blocks it, and the erasure is the operator's own (`user.erased`).
+ * Organizations the person is the only owner of close with the account, for everybody in
+ * them; one that owns products blocks it; the erasure is the operator's own (`user.erased`).
  */
 
 /** An organization in the realm, with these people in it. */
@@ -105,7 +105,7 @@ it('deletes the account: closes the organization they are alone in, leaves the r
     $this->get(adtUrl())->assertRedirect();
 });
 
-it('refuses while an organization they solely own still has other people in it', function (): void {
+it('closes an organization they solely own for everybody in it, and says so first', function (): void {
     loginHostMode();
     $me = adtPerson('me@realm.example');
     $other = adtPerson('other@realm.example');
@@ -113,17 +113,36 @@ it('refuses while an organization they solely own still has other people in it',
     adtSignIn($me);
 
     $this->get(adtUrl())->assertOk()->assertInertia(fn ($page) => $page
+        ->where('blocked', false)
+        ->where('organizations.0.outcome', 'close_shared'));
+
+    $this->from(adtUrl())->delete(adtUrl(), ['confirmed' => true])->assertRedirect(route('signed-out'));
+
+    app(PlatformRoot::class)->run(function () use ($me, $other, $shared): void {
+        expect(app(Organizations::class)->find($shared)->status)->toBe(OrganizationStatus::Deleted)
+            // The other member's account is untouched; only the organization is gone.
+            ->and(User::query()->whereKey($other)->value('email'))->toBe('other@realm.example')
+            ->and(User::query()->whereKey($me)->value('email'))->not->toBe('me@realm.example');
+    });
+});
+
+it('refuses while they are the only owner of an organization that owns products', function (): void {
+    loginHostMode();
+    $account = provisionAccount('me@acme.example');
+    adtSignIn($account['subjectId']);
+
+    $this->get(adtUrl())->assertOk()->assertInertia(fn ($page) => $page
         ->where('blocked', true)
-        ->where('organizations.0.outcome', 'transfer'));
+        ->where('organizations.0.outcome', 'managed'));
 
     // The server asks again: a crafted request changes nothing.
     $this->from(adtUrl())->delete(adtUrl(), ['confirmed' => true])
         ->assertRedirect(adtUrl())
         ->assertSessionHasErrors('account');
 
-    app(PlatformRoot::class)->run(function () use ($me, $shared): void {
-        expect(app(Organizations::class)->find($shared)->status)->toBe(OrganizationStatus::Active)
-            ->and(User::query()->whereKey($me)->value('email'))->toBe('me@realm.example');
+    app(PlatformRoot::class)->run(function () use ($account): void {
+        expect(app(Organizations::class)->find($account['organization']->id)->status)->toBe(OrganizationStatus::Active)
+            ->and(User::query()->whereKey($account['subjectId'])->value('email'))->toBe('me@acme.example');
     });
 });
 

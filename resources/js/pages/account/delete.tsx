@@ -7,14 +7,14 @@ import type { PageProps } from '@/types';
 import { Button, Checkbox, Icon, PageHeader, Panel, Pill, type PillTone } from '@/ui';
 
 /** What deleting the account does to one organization the person belongs to. */
-type Outcome = 'close' | 'leave' | 'transfer' | 'managed';
+type Outcome = 'close' | 'leave' | 'close_shared' | 'managed';
 
 type Props = PageProps<{
     email: string | null;
     /** What the person signs in with: "Cbox ID", or a customer's own name on theirs. */
     product: string;
     organizations: { id: string; name: string; outcome: Outcome }[];
-    /** An organization still needs a new owner, or has to be closed in its own console. */
+    /** An organization owns products and has to be closed in its own console first. */
     blocked: boolean;
     destroyUrl: string;
     securityUrl: string;
@@ -23,21 +23,21 @@ type Props = PageProps<{
 const TONE: Record<Outcome, PillTone> = {
     close: 'destructive',
     leave: 'neutral',
-    transfer: 'warning',
+    close_shared: 'destructive',
     managed: 'warning',
 };
 
 const PILL = {
     close: 'console.account_delete_pill_close',
     leave: 'console.account_delete_pill_leave',
-    transfer: 'console.account_delete_pill_transfer',
+    close_shared: 'console.account_delete_pill_close_shared',
     managed: 'console.account_delete_pill_managed',
 } as const satisfies Record<Outcome, string>;
 
 const OUTCOME = {
     close: 'console.account_delete_outcome_close',
     leave: 'console.account_delete_outcome_leave',
-    transfer: 'console.account_delete_outcome_transfer',
+    close_shared: 'console.account_delete_outcome_close_shared',
     managed: 'console.account_delete_outcome_managed',
 } as const satisfies Record<Outcome, string>;
 
@@ -45,9 +45,10 @@ const OUTCOME = {
  * DELETE MY ACCOUNT — the page apps open for in-app account deletion.
  *
  * Everything that happens is said before the button: access ends everywhere, the data
- * goes, and what becomes of each organization. When an organization would be left with
- * people and no owner, the page says so on its row and the button is not offered; the
- * server asks the same question again when the delete arrives.
+ * goes, and what becomes of each organization, including the ones that close for everybody
+ * in them. When an organization owns products it is closed from its own console first: the
+ * page says so on its row and the button is not offered; the server asks again when the
+ * delete arrives.
  *
  * The button is behind the ticked box here and a fresh sign-in on the route, which the
  * page meets as the in-place "Confirm it's you" dialog.

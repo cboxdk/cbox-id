@@ -8,6 +8,10 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ## [Unreleased]
 
+### Changed
+
+- **Deleting your account now also closes organizations you are the only owner of when other people are in them**, for everybody in them; the delete-account page says so on each such organization. Only an organization that owns products still blocks the delete. No migration. `Surfaces/AccountDeletionTest`.
+
 ### Added
 
 - **A person can delete their own account** at `/settings/delete-account`, linked from the Security page; apps open it for Apple's in-app account deletion (5.1.1(v)). It runs the same erasure as `users.erase` (`user.erased` to webhooks and SCIM), behind a fresh sign-in and a confirmation, and is closed to support sessions. Organizations the person is the only member of are closed with the account (`organization.deleted`); others they leave. Being the only owner of an organization with other people in it, or of one that owns products, blocks it until ownership moves or the organization is closed. Not an API scope, by design. No migration. `Surfaces/AccountDeletionTest`.
