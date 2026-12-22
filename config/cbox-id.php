@@ -312,6 +312,18 @@ return [
          * it on. Customer environments and single-tenant installs never read it.
          */
         'personal_organization' => (bool) env('CBOX_ID_SIGNUP_PERSONAL_ORGANIZATION', false),
+
+        /*
+         * The realm's own apps granted a personal organization WITHOUT the "no organization"
+         * screen (docs/decisions/0002): `/oauth/authorize` founds it in the person's session,
+         * named the app's way. JSON keyed by client id, an operator's grant per app:
+         *
+         *   {"<client_id>": {"name": "{first_name_possessive} stald", "fallback": "Min stald"}}
+         *
+         * Honoured only for a platform-owned, operator-registered first-party client in the
+         * realm. Empty by default: every app meets the screen.
+         */
+        'personal_organization_apps' => json_decode((string) env('CBOX_ID_PERSONAL_ORGANIZATION_APPS', '{}'), true) ?: [],
     ],
 
     /*

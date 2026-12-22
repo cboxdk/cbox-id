@@ -11,6 +11,7 @@ use App\Platform\IntendedUrl;
 use App\Platform\Locale\MailLocale;
 use App\Platform\MailLinks;
 use App\Platform\OAuth\AppSignIns;
+use App\Platform\Organizations\AppPersonalOrganizations;
 use App\Platform\Organizations\PersonalOrganizations;
 use App\Platform\PlatformAuth;
 use App\Platform\RiskGuard;
@@ -172,8 +173,10 @@ final readonly class SignupController extends PageController
         } elseif ($personal->enabled()) {
             // In the Cbox realm nobody is left without an organization: this form is the
             // signup that does NOT come from an invitation (an invitation creates its
-            // person where it is accepted), so the person gets one of their own.
-            $personal->ensureFor($subject);
+            // person where it is accepted), so the person gets one of their own. Named the
+            // app's way when the form was opened for an app granted that (docs/decisions/0002).
+            $app = app(AppSignIns::class)->pending($request);
+            $personal->ensureFor($subject, $app === null ? null : app(AppPersonalOrganizations::class)->nameFor($app->clientId, $subject));
         }
 
         // The account is usable immediately; verification confirms the address out of
