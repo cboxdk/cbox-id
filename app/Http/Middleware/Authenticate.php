@@ -9,7 +9,6 @@ use App\Platform\CurrentUser;
 use App\Platform\IntendedUrl;
 use App\Platform\OperatorMfa;
 use App\Platform\OrganizationAccess;
-use App\Platform\Organizations\PersonalOrganizations;
 use App\Platform\PlatformAuth;
 use App\Platform\SessionMetadata;
 use App\Platform\SignedInPage;
@@ -164,19 +163,17 @@ final class Authenticate
          * A CLOSED ORGANIZATION IS NOBODY'S PLACE TO STAND. Its memberships outlive the
          * closing, so a session still pointing at it would be refused on every page, the
          * authorize endpoint included, and the person could never get past it to another
-         * organization or a new one. In the Cbox realm, on a request that only reads, it
-         * is dropped and the session falls back as if nothing had been chosen: to another
-         * live organization, else to none, where the realm asks for one (or founds a
-         * personal one for an app granted that, docs/decisions/0002).
+         * organization or a new one. On a request that only reads, it is dropped and the
+         * session falls back as if nothing had been chosen: to another live organization,
+         * else to none. In the Cbox realm "none" is where the realm asks for one, or founds
+         * a personal one for an app granted that (docs/decisions/0002); in a customer
+         * environment the person goes on in no organization, as one who never had one.
          *
-         * Kept as a refusal everywhere else: a write, so nothing in flight for the closed
-         * organization lands in another; a SUSPENDED organization, which may come back and
-         * whose suspension must stay visible; and a customer environment, which has no
-         * screen to send a person with no organization to.
+         * Still refused: a write, so nothing in flight for the closed organization lands
+         * in another; and a SUSPENDED organization, which may come back and whose
+         * suspension must stay visible.
          */
-        if ($organization?->status === OrganizationStatus::Deleted
-            && $request->isMethodSafe()
-            && app(PersonalOrganizations::class)->inRealm()) {
+        if ($organization?->status === OrganizationStatus::Deleted && $request->isMethodSafe()) {
             $request->session()->forget(PlatformAuth::ORG_KEY);
             $organization = null;
             $role = null;
