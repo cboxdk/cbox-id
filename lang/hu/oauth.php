@@ -80,6 +80,15 @@ return [
         'name_required' => 'Adjon nevet a szervezetének.',
         'not_offered' => 'Itt nem hozhat létre szervezetet. Kérjen meg egy rendszergazdát, hogy hívja meg egy meglévőbe.',
         'too_many' => 'Rövid időn belül több szervezetet hozott létre. Próbálja újra :count perc múlva.|Rövid időn belül több szervezetet hozott létre. Próbálja újra :count perc múlva.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Istálló létrehozása',
+                'lead' => 'Az Ön istállója a(z) :client alkalmazásban. Ön lesz az istálló tulajdonosa, és a belépés után másokat is meghívhat.',
+                'name_label' => 'Istálló neve',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Eszköz csatlakoztatása',

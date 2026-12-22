@@ -80,6 +80,15 @@ return [
         'name_required' => 'Gi organisasjonen din et navn.',
         'not_offered' => 'Det er ikke mulig å opprette en organisasjon her. Be en administrator om å invitere deg til en.',
         'too_many' => 'Du har opprettet flere organisasjoner på kort tid. Prøv igjen om :count minutt.|Du har opprettet flere organisasjoner på kort tid. Prøv igjen om :count minutter.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Opprett stallen din',
+                'lead' => 'Stallen din i :client. Du blir eier og kan invitere andre når du er inne.',
+                'name_label' => 'Stallens navn',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Koble til en enhet',

@@ -80,6 +80,15 @@ return [
         'name_required' => 'Dai un nome alla tua organizzazione.',
         'not_offered' => 'La creazione di un\'organizzazione non è disponibile qui. Chiedi a un amministratore di invitarti a una.',
         'too_many' => 'Hai creato diverse organizzazioni in poco tempo. Riprova tra :count minuto.|Hai creato diverse organizzazioni in poco tempo. Riprova tra :count minuti.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Crea la tua scuderia',
+                'lead' => 'La tua scuderia in :client. Ne diventerai proprietario e potrai invitare altre persone dopo la creazione.',
+                'name_label' => 'Nome della scuderia',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Connetti un dispositivo',

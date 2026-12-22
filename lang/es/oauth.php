@@ -80,6 +80,15 @@ return [
         'name_required' => 'Dale un nombre a tu organización.',
         'not_offered' => 'No se pueden crear organizaciones aquí. Pide a un administrador que te invite a una.',
         'too_many' => 'Has creado varias organizaciones en poco tiempo. Vuelve a intentarlo dentro de :count minuto.|Has creado varias organizaciones en poco tiempo. Vuelve a intentarlo dentro de :count minutos.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Crea tu cuadra',
+                'lead' => 'Tu cuadra en :client. Serás su propietario y podrás invitar a otras personas una vez dentro.',
+                'name_label' => 'Nombre de la cuadra',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Conectar un dispositivo',

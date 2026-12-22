@@ -15,6 +15,7 @@ use Cbox\Id\AccessControl\Enums\GrantSource;
 use Cbox\Id\AccessControl\Enums\RoleSource;
 use Cbox\Id\AccessControl\Models\Role;
 use Cbox\Id\AccessControl\Models\RoleAssignment;
+use Cbox\Id\Identity\Contracts\SessionManager;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Identity\ValueObjects\Subject;
 use Cbox\Id\Kernel\Audit\Models\AuditEntry;
@@ -32,6 +33,7 @@ use Cbox\Id\Organization\ValueObjects\NewOrganization;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia;
 
 /**
@@ -383,6 +385,36 @@ it('still founds one for a plain member whose only role is another app\'s', func
     leftFor(authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb']));
 
     expect(Organization::query()->where('name', 'Pats stald')->exists())->toBeTrue();
+});
+
+it('words the create step as the granted app\'s kind and prefills its name, and leaves other apps\' alone', function (): void {
+    noOrgRealm();
+    // Standing in an organization, the hosted page's shell reads the realm's product catalog.
+    syncNativeProductCatalog();
+    $person = noOrgPerson();
+    $acme = noOrgForeignMember($person);
+    // Signed in standing in Acme, as a sign-in into it leaves the session.
+    $session = app(SessionManager::class)->start($person->id, $acme->id, ['pwd']);
+    session([PlatformAuth::SESSION_KEY => $session->id]);
+    app(CurrentUser::class)->set($person, $session, $acme, MembershipRole::Member);
+    // The hosted page's shell links into the console, whose `org` the console's own middleware
+    // fills on a console request; this realm's test host never runs it.
+    URL::defaults(['org' => $acme->slug]);
+    $clientId = noOrgClient();
+    $other = noOrgClient();
+    config(['cbox-id.signup.personal_organization_apps' => [
+        $clientId => ['name' => '{first_name_possessive} heste', 'kind' => 'stable'],
+    ]]);
+
+    $step = fn (string $id) => test()->get(authorizeRequest(['client_id' => $id, 'redirect_uri' => 'https://app.test/cb', 'prompt' => 'create_organization'])->headers->get('Location'));
+
+    $step($clientId)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        ->component('oauth/create-organization')->where('kind', 'stable')->where('suggestedName', 'Pats heste'));
+    $step($other)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('kind', null)->where('suggestedName', null));
+
+    // Nothing was founded on the way: the step only asks.
+    expect(Organization::query()->where('name', 'Pats heste')->exists())->toBeFalse();
 });
 
 it('names the organization with the Danish genitive, and the fallback for a person without a name', function (): void {

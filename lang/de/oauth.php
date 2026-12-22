@@ -80,6 +80,15 @@ return [
         'name_required' => 'Geben Sie Ihrer Organisation einen Namen.',
         'not_offered' => 'Das Erstellen einer Organisation ist hier nicht möglich. Bitten Sie einen Administrator, Sie in eine Organisation einzuladen.',
         'too_many' => 'Sie haben in kurzer Zeit mehrere Organisationen erstellt. Versuchen Sie es in :count Minute erneut.|Sie haben in kurzer Zeit mehrere Organisationen erstellt. Versuchen Sie es in :count Minuten erneut.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Stall erstellen',
+                'lead' => 'Ihr Stall in :client. Sie werden Inhaber des Stalls und können anschließend weitere Personen einladen.',
+                'name_label' => 'Name des Stalls',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Gerät verbinden',

@@ -80,6 +80,15 @@ return [
         'name_required' => 'Anna organisaatiollesi nimi.',
         'not_offered' => 'Organisaatiota ei voi luoda täällä. Pyydä ylläpitäjää kutsumaan sinut organisaatioon.',
         'too_many' => 'Olet luonut useita organisaatioita lyhyessä ajassa. Yritä uudelleen :count minuutin kuluttua.|Olet luonut useita organisaatioita lyhyessä ajassa. Yritä uudelleen :count minuutin kuluttua.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Luo oma talli',
+                'lead' => 'Tallisi sovelluksessa :client. Sinusta tulee tallin omistaja, ja pääset kutsumaan muita mukaan tallin luomisen jälkeen.',
+                'name_label' => 'Tallin nimi',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Yhdistä laite',

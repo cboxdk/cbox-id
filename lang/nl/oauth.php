@@ -80,6 +80,15 @@ return [
         'name_required' => 'Geef je organisatie een naam.',
         'not_offered' => 'Hier kun je geen organisatie aanmaken. Vraag een beheerder om je uit te nodigen voor een organisatie.',
         'too_many' => 'Je hebt in korte tijd meerdere organisaties gemaakt. Probeer het over :count minuut opnieuw.|Je hebt in korte tijd meerdere organisaties gemaakt. Probeer het over :count minuten opnieuw.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Maak je stal aan',
+                'lead' => 'Je stal in :client. Je wordt de eigenaar en kunt anderen uitnodigen zodra je toegang hebt.',
+                'name_label' => 'Naam van de stal',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Verbind een apparaat',

@@ -7,6 +7,10 @@ import { Button, Field, Input } from '@/ui';
 
 type Props = PageProps<{
     client: { name: string; owner: string };
+    /** The kind an app granted a personal organization names ("stable"), for its wording; else null. */
+    kind: 'stable' | null;
+    /** That app's name for the person's organization ("Sofies heste"), prefilled; else null. */
+    suggestedName: string | null;
     me: { name: string; email: string | null; initial: string };
     storeHref: string;
     /** Back to the picker when the app asked for one; null when this step stands alone. */
@@ -21,16 +25,37 @@ type Props = PageProps<{
  * rules, its look) is set up later by its owner; asking for it here would stand between
  * somebody and the app they came to use.
  */
-export default function CreateOrganization({ client, me, storeHref, pickerHref, denyHref }: Props) {
-    const form = useForm({ name: '' });
+export default function CreateOrganization({
+    client,
+    kind,
+    suggestedName,
+    me,
+    storeHref,
+    pickerHref,
+    denyHref,
+}: Props) {
+    const form = useForm({ name: suggestedName ?? '' });
     const [cancelling, setCancelling] = useState(false);
     const { t, rich } = useTranslator();
 
     return (
         <div>
-            <h1 className="auth-title">{t('oauth.create_organization.heading')}</h1>
+            <h1 className="auth-title">
+                {t(
+                    kind === 'stable'
+                        ? 'oauth.create_organization.kinds.stable.heading'
+                        : 'oauth.create_organization.heading',
+                )}
+            </h1>
             <p className="mt-1.5 text-sm" style={{ color: 'var(--muted)' }}>
-                {rich('oauth.create_organization.lead', { client: <b>{client.name}</b> })}
+                {rich(
+                    kind === 'stable'
+                        ? 'oauth.create_organization.kinds.stable.lead'
+                        : 'oauth.create_organization.lead',
+                    {
+                        client: <b>{client.name}</b>,
+                    },
+                )}
             </p>
             <p className="mt-1 text-xs" style={{ color: 'var(--muted-foreground)' }}>
                 {t('oauth.signed_in_as', { account: me.email ?? me.name })}
@@ -43,12 +68,19 @@ export default function CreateOrganization({ client, me, storeHref, pickerHref, 
                     form.post(storeHref);
                 }}
             >
-                <Field label={t('oauth.create_organization.name_label')} error={form.errors.name}>
+                <Field
+                    label={t(
+                        kind === 'stable'
+                            ? 'oauth.create_organization.kinds.stable.name_label'
+                            : 'oauth.create_organization.name_label',
+                    )}
+                    error={form.errors.name}
+                >
                     <Input
                         name="name"
                         scale="lg"
                         autoComplete="organization"
-                        placeholder="Acme Inc."
+                        placeholder={suggestedName ?? 'Acme Inc.'}
                         maxLength={120}
                         value={form.data.name}
                         onChange={(event) => form.setData('name', event.target.value)}
