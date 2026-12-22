@@ -46,7 +46,7 @@ final class HttpProjectPayments implements ProjectPayments
     {
         $response = $this->request()->withHeaders(['Idempotency-Key' => 'cbox-id:close-organization:'.$organization])
             ->post('/api/v1/organizations/'.rawurlencode($organization).'/close');
-        if ($response->status() === 404 && is_string($response->json('error'))) {
+        if ($response->status() === 404 && $response->json('error') === 'unknown_organization') {
             return null;
         }
 
