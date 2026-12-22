@@ -592,6 +592,31 @@ final readonly class OAuthConsentController extends PageController
             return $this->interrupt($request, $authorization, $required->url());
         }
 
+        /*
+         * IN ORGANIZATIONS, BUT IN NONE THIS APP LETS THEM INTO (docs/decisions/0002): a plain
+         * member of another product's organization, owner of nothing and holding none of the
+         * app's roles, would be bound to an organization where the app shows them nothing. An
+         * app granted the click founds their own instead, under the same exceptions: not when
+         * the app named an organization or asked for an organization step, not silently, and
+         * not when the grant declines (an invitation waiting, over its limit). Then the grant
+         * carries the session's organization as before, and the app answers for it.
+         */
+        $apps = app(AppPersonalOrganizations::class);
+        $subject = $me->subject();
+
+        if (! $silent && $subject !== null && $authorization->organizationId === null
+            && ! $authorization->asks(AuthorizationPrompt::CreateOrganization)
+            && ! $authorization->asks(AuthorizationPrompt::SelectOrganization)
+            && $apps->grantedTo($client) && ! $apps->usableSomewhere($client, $me->id())) {
+            $founded = $apps->foundFor($client, $subject, $request->ip());
+
+            if ($founded !== null) {
+                app(PlatformAuth::class)->switchOrganization($request, $founded->id);
+
+                return $this->proceed($request, $authorization->boundTo($founded->id), $client, $clients, $codes, $pending, $silent, redirectToScreen: false);
+            }
+        }
+
         if ($authorization->organizationId !== null) {
             if (app(AuthorizationOrganizations::class)->usableBy($me->id(), $authorization->organizationId) === null) {
                 return $this->redirectError($redirectUri, 'access_denied', $state,
