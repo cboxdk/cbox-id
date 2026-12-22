@@ -59,7 +59,7 @@ final readonly class SitesAssetsMigration
             || $manifest['consumer_client_id'] !== config('service-connections.sites_consumer_client_id')
             || ! in_array($manifest['consumer_client_id'], config()->array('service-connections.consumers'), true)
             || ! is_array($definition) || ($definition['audience'] ?? null) !== self::AUDIENCE
-            || ($definition['scopes'] ?? null) !== self::SCOPES || ! is_string($definition['client_id'] ?? null)) {
+            || ServiceConnection::offered($definition) !== self::SCOPES || ! is_string($definition['client_id'] ?? null)) {
             throw new ActionRefused('migration_unavailable', 'The Sites migration registration does not match the fixed grant.', 503);
         }
 

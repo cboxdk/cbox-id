@@ -40,9 +40,11 @@ return [
         ],
         // Minder med liv keeps each family's photos and videos in that family's own Assets
         // organization: one connection per family, provisioned when Billing admits it to both.
+        // assets:location lets it suggest where a photo was taken (Sylvester, 2026-12-22); a family
+        // connected before gets it when Minder med liv provisions again.
         [
             'consumer_client_id' => env('CBOX_MINDER_SERVICE_CLIENT_ID'), 'service' => 'cbox_assets',
-            'audience' => 'https://api.cboxassets.com', 'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
+            'audience' => 'https://api.cboxassets.com', 'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write', 'assets:location'],
             'products' => ['cbox-minder', 'cbox-assets'],
         ],
         // Commerce issues Minder med liv plates for a merchant's paid orders (the plates arrive linked to
@@ -83,7 +85,9 @@ return [
         'cbox_assets' => [
             'client_id' => env('CBOX_ASSETS_SERVICE_CLIENT_ID'),
             'audience' => env('CBOX_ASSETS_CONNECTION_RESOURCE', 'https://api.cboxassets.com'),
-            'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'],
+            'scopes' => ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write', 'assets:location'],
+            // Where a photo was taken is held only by an automatic pair that names it; connect never offers it.
+            'pair_only' => ['assets:location'],
         ],
         // Cbox Commerce as a provider, like Assets (cbox-commerce ADR-0030). Never organization:admin.
         // events:subscribe registers the caller's own webhook endpoints, for kinds its read scopes

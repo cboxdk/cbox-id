@@ -45,8 +45,10 @@ class OrganizationConnections implements Connections
         $this->consumer($caller);
         $definition = config('service-connections.services.'.$service);
         $scopes = $pair['scopes'];
-        abort_unless(is_array($definition) && ($definition['audience'] ?? null) === $pair['audience']
-            && ($definition['scopes'] ?? null) === $scopes && is_string($definition['client_id'] ?? null), 503);
+        // A pair grants a subset of the service's catalog, so one consumer can hold a scope
+        // another consumer of the same service must not (Minder med liv reads where photos were taken).
+        abort_unless(is_array($definition) && ($definition['audience'] ?? null) === $pair['audience'] && is_array($definition['scopes'] ?? null)
+            && array_diff($scopes, array_filter($definition['scopes'], is_string(...))) === [] && is_string($definition['client_id'] ?? null), 503);
         foreach ([$caller->clientId, $definition['client_id']] as $clientId) {
             $client = Client::query()->where('client_id', $clientId)->first();
             abort_unless($client !== null && $client->type === ClientType::Confidential && $client->organization_id === null
@@ -62,14 +64,24 @@ class OrganizationConnections implements Connections
                 ->where('consumer_client_id', $caller->clientId)->where('service', $service)->lockForUpdate()->first();
             if ($connection !== null) {
                 $backing = Client::query()->where('client_id', $connection->service_client_id)->first();
+                // A grant made before its pair gained a scope holds a subset; asked again by its own
+                // consumer, it is widened to the pair below. Consumers store the scopes provisioning
+                // answers, so only a consumer that asks gets the wider lease.
                 abort_unless($connection->revoked_at === null && $connection->audience === $definition['audience']
-                    && $connection->scopes === $scopes && $backing !== null && $backing->organization_id === $organization
-                    && $backing->type === ClientType::Confidential && $backing->scopes === $scopes
+                    && $connection->scopes !== [] && array_diff($connection->scopes, $scopes) === []
+                    && $backing !== null && $backing->organization_id === $organization
+                    && $backing->type === ClientType::Confidential && $backing->scopes === $connection->scopes
                     && in_array('client_credentials', $backing->grant_types, true), 409, 'The existing connection cannot be provisioned.');
             }
             // Billing owns admission. No person membership, enrollment or purchase is inferred.
             abort_unless(app(ChecksConnectionEligibility::class)->allows($organization, $caller->clientId, $pair['products']), 403, 'The organization is not admitted to both services.');
             if ($connection !== null) {
+                if ($connection->scopes !== $scopes) {
+                    $backing->forceFill(['scopes' => $scopes])->save();
+                    $connection->forceFill(['scopes' => $scopes])->save();
+                    $this->record('service_connection.widened', $caller, $connection);
+                }
+
                 return $connection;
             }
             $registered = PlatformRealmClients::forServiceConnection(
@@ -103,7 +115,7 @@ class OrganizationConnections implements Connections
             abort_unless(ServiceApp::active($app, $service) && Client::query()->where('client_id', $app)->exists(), 404);
             $consumer = $app;
         }
-        $offered = array_values(array_filter($definition['scopes'], is_string(...)));
+        $offered = ServiceConnection::offered($definition);
         abort_if($offered === [], 503);
         $requested = null;
         if ($scopes !== null) {

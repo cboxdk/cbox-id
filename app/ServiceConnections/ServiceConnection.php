@@ -49,6 +49,21 @@ class ServiceConnection extends Model implements EnvironmentOwned
             && array_diff($this->scopes, array_filter($definition['scopes'], is_string(...))) === [];
     }
 
+    /**
+     * The catalog scopes a connect may grant: every scope but those held only by an automatic pair
+     * that names them (`pair_only`).
+     *
+     * @param  array<mixed>  $definition
+     * @return list<string>
+     */
+    public static function offered(array $definition): array
+    {
+        $pairOnly = is_array($definition['pair_only'] ?? null) ? $definition['pair_only'] : [];
+
+        return array_values(array_filter(is_array($definition['scopes'] ?? null) ? $definition['scopes'] : [],
+            fn (mixed $scope): bool => is_string($scope) && ! in_array($scope, $pairOnly, true)));
+    }
+
     protected function casts(): array
     {
         return ['scopes' => 'array', 'revoked_at' => 'datetime'];
