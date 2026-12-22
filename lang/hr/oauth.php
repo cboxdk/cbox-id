@@ -80,6 +80,15 @@ return [
         'name_required' => 'Unesite ime svoje organizacije.',
         'not_offered' => 'Ovdje nije moguće izraditi organizaciju. Zatražite poziv od administratora.',
         'too_many' => 'Stvorili ste nekoliko organizacija u kratkom vremenu. Pokušajte ponovno za :count minutu.|Stvorili ste nekoliko organizacija u kratkom vremenu. Pokušajte ponovno za :count minute.|Stvorili ste nekoliko organizacija u kratkom vremenu. Pokušajte ponovno za :count minuta.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Kreirajte svoju štalu',
+                'lead' => 'Vaša štala u aplikaciji :client. Bit ćete njezin vlasnik i nakon prijave moći ćete pozivati članove.',
+                'name_label' => 'Naziv štale',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Povežite uređaj',

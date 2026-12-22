@@ -80,6 +80,15 @@ return [
         'name_required' => 'Give your organization a name.',
         'not_offered' => 'Creating an organization is not available here. Ask an administrator to invite you to one.',
         'too_many' => 'You have created several organizations in a short time. Try again in :count minute.|You have created several organizations in a short time. Try again in :count minutes.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Create your stable',
+                'lead' => 'Your stable in :client. You will be its owner, and can invite people once you are in.',
+                'name_label' => 'Stable name',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Connect a device',

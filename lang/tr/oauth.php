@@ -80,6 +80,15 @@ return [
         'name_required' => 'Kuruluşunuzun adını girin.',
         'not_offered' => 'Burada kuruluş oluşturamazsınız. Bir yöneticiden sizi bir kuruluşa davet etmesini isteyin.',
         'too_many' => 'Kısa sürede birkaç kuruluş oluşturdunuz. :count dakika sonra tekrar deneyin.|Kısa sürede birkaç kuruluş oluşturdunuz. :count dakika sonra tekrar deneyin.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Ahırınızı oluşturun',
+                'lead' => ':client içindeki ahırınız. Ahırın sahibi siz olacaksınız; giriş yaptıktan sonra başkalarını davet edebilirsiniz.',
+                'name_label' => 'Ahır adı',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Bir cihazı bağla',

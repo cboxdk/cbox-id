@@ -80,6 +80,15 @@ return [
         'name_required' => 'Dê um nome à sua organização.',
         'not_offered' => 'Não é possível criar uma organização aqui. Peça a um administrador que o convide para uma organização.',
         'too_many' => 'Criou várias organizações num curto espaço de tempo. Tente novamente em :count minuto.|Criou várias organizações num curto espaço de tempo. Tente novamente em :count minutos.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Criar o seu estábulo',
+                'lead' => 'O seu estábulo em :client. Será o proprietário e poderá convidar outras pessoas depois de entrar.',
+                'name_label' => 'Nome do estábulo',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Conectar um dispositivo',

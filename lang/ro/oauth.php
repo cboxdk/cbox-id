@@ -80,6 +80,15 @@ return [
         'name_required' => 'Dați un nume organizației dumneavoastră.',
         'not_offered' => 'Crearea unei organizații nu este disponibilă aici. Solicitați unui administrator să vă invite într-una.',
         'too_many' => 'Ați creat mai multe organizații într-un timp scurt. Încercați din nou peste :count minut.|Ați creat mai multe organizații într-un timp scurt. Încercați din nou peste :count minute.|Ați creat mai multe organizații într-un timp scurt. Încercați din nou peste :count de minute.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Creați grajdul dumneavoastră',
+                'lead' => 'Grajdul dumneavoastră în :client. Veți fi proprietarul și veți putea invita persoane odată ce sunteți înregistrat.',
+                'name_label' => 'Numele grajdului',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Conectați un dispozitiv',

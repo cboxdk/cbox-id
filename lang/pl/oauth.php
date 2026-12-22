@@ -80,6 +80,15 @@ return [
         'name_required' => 'Podaj nazwę swojej organizacji.',
         'not_offered' => 'Tworzenie organizacji nie jest dostępne tutaj. Poproś administratora, aby zaprosił Cię do jednej.',
         'too_many' => 'Utworzono kilka organizacji w krótkim czasie. Spróbuj ponownie za :count minutę.|Utworzono kilka organizacji w krótkim czasie. Spróbuj ponownie za :count minuty.|Utworzono kilka organizacji w krótkim czasie. Spróbuj ponownie za :count minut.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Utwórz swoją stajnię',
+                'lead' => 'Twoja stajnia w :client. Będziesz jej właścicielem i będziesz mógł zapraszać ludzi, gdy już zostaniesz członkiem.',
+                'name_label' => 'Nazwa stajni',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Połącz urządzenie',

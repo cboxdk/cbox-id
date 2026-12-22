@@ -48,6 +48,9 @@ final readonly class AppPersonalOrganizations
 
     public const int WINDOW_SECONDS = 86400;
 
+    /** The kinds of organization the hosted "create" step has wording for (lang oauth.create_organization.kinds). */
+    public const array KINDS = ['stable'];
+
     /** The audit action for an organization founded this way. */
     public const string AUDIT_ACTION = 'organization.personal_founded_for_app';
 
@@ -169,7 +172,19 @@ final readonly class AppPersonalOrganizations
         return $name === '' ? $template['fallback'] : mb_substr($name, 0, 120);
     }
 
-    /** @return array{name: string, fallback: string|null}|null */
+    /**
+     * The kind of organization this app's people found, when the app names one the hosted
+     * pages have wording for (`kind` in its entry): its "create" step then says "Create your
+     * stable", not "Create an organization". Null for anything else.
+     */
+    public function kindFor(string $clientId): ?string
+    {
+        $kind = $this->template($clientId)['kind'] ?? null;
+
+        return in_array($kind, self::KINDS, true) ? $kind : null;
+    }
+
+    /** @return array{name: string, fallback: string|null, kind: string|null}|null */
     private function template(string $clientId): ?array
     {
         $apps = config('cbox-id.signup.personal_organization_apps');
@@ -187,7 +202,7 @@ final readonly class AppPersonalOrganizations
             ? mb_substr(trim($entry['fallback']), 0, 120)
             : null;
 
-        return ['name' => $entry['name'], 'fallback' => $fallback];
+        return ['name' => $entry['name'], 'fallback' => $fallback, 'kind' => is_string($entry['kind'] ?? null) ? $entry['kind'] : null];
     }
 
     /** A confirmed address with an invitation waiting: that is for the person to choose. */

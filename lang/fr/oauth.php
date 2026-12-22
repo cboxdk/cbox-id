@@ -80,6 +80,15 @@ return [
         'name_required' => 'Donnez un nom à votre organisation.',
         'not_offered' => 'La création d’organisation n’est pas disponible ici. Demandez à un administrateur de vous inviter dans une organisation.',
         'too_many' => 'Vous avez créé plusieurs organisations en peu de temps. Réessayez dans :count minute.|Vous avez créé plusieurs organisations en peu de temps. Réessayez dans :count minutes.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Créer votre écurie',
+                'lead' => 'Votre écurie dans :client. Vous en serez le propriétaire et pourrez inviter des personnes une fois l’écurie créée.',
+                'name_label' => 'Nom de l’écurie',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Connecter un appareil',

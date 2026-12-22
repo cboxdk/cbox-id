@@ -80,6 +80,15 @@ return [
         'name_required' => 'Zadejte název pro vaši organizaci.',
         'not_offered' => 'Vytvoření organizace není zde dostupné. Požádejte administrátora, aby vás pozval do jedné.',
         'too_many' => 'V krátké době jste vytvořili několik organizací. Zkuste to znovu za :count minutu.|V krátké době jste vytvořili několik organizací. Zkuste to znovu za :count minuty.|V krátké době jste vytvořili několik organizací. Zkuste to znovu za :count minut.',
+        // The wording an app whose organizations are stables chooses (`kind: stable` in its
+        // cbox-id.signup.personal_organization_apps entry).
+        'kinds' => [
+            'stable' => [
+                'heading' => 'Vytvořte svou stáj',
+                'lead' => 'Vaše stáj v aplikaci :client. Budete jejím vlastníkem a po vstupu do ní budete moci pozvat další lidi.',
+                'name_label' => 'Název stáje',
+            ],
+        ],
     ],
     'device' => [
         'title' => 'Propojte zařízení',

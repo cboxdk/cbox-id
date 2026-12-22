@@ -784,6 +784,7 @@ final readonly class OAuthConsentController extends PageController
         string $authorization,
         PendingAuthorizations $pending,
         AuthorizationOrganizations $organizations,
+        ClientRegistry $clients,
     ): Response {
         $found = $pending->find($request, $authorization);
         $me = app(CurrentUser::class);
@@ -796,8 +797,18 @@ final readonly class OAuthConsentController extends PageController
             return $this->failure(OrganizationCreationRefused::notOffered()->getMessage());
         }
 
-        return $this->page('oauth/create-organization', __('oauth.create_organization.title'), [
+        // An app granted a personal organization (docs/decisions/0002) names its kind and its
+        // name here too: "Create your stable", prefilled "Sofies heste".
+        $apps = app(AppPersonalOrganizations::class);
+        $client = $clients->byClientId($found->clientId);
+        $granted = $client !== null && $apps->grantedTo($client);
+        $kind = $granted ? $apps->kindFor($found->clientId) : null;
+        $subject = $me->subject();
+
+        return $this->page('oauth/create-organization', $kind !== null ? __('oauth.create_organization.kinds.'.$kind.'.heading') : __('oauth.create_organization.title'), [
             'client' => ['name' => $found->clientName, 'owner' => $found->clientOwner],
+            'kind' => $kind,
+            'suggestedName' => $granted && $subject !== null ? $apps->nameFor($found->clientId, $subject) : null,
             'me' => $this->meProps($me),
             'storeHref' => route('oauth.authorize.organization.store', $authorization),
             // Back to the picker when the app asked for one, so "create" is a detour from
