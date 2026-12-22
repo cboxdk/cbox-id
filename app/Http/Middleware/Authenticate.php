@@ -9,6 +9,7 @@ use App\Platform\CurrentUser;
 use App\Platform\IntendedUrl;
 use App\Platform\OperatorMfa;
 use App\Platform\OrganizationAccess;
+use App\Platform\Organizations\PersonalOrganizations;
 use App\Platform\PlatformAuth;
 use App\Platform\SessionMetadata;
 use App\Platform\SignedInPage;
@@ -27,6 +28,7 @@ use Cbox\Id\Identity\ValueObjects\Subject;
 use Cbox\Id\Organization\Contracts\Memberships;
 use Cbox\Id\Organization\Contracts\Organizations;
 use Cbox\Id\Organization\Enums\MembershipStatus;
+use Cbox\Id\Organization\Enums\OrganizationStatus;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -158,15 +160,46 @@ final class Authenticate
             }
         }
 
-        if ($requestedOrgId === null) {
-            $fallbackOrgId = $this->memberships->forUser($subject->id)
-                ->first(fn ($candidate): bool => $candidate->status === MembershipStatus::Active
-                    && $mandates->admits($session, $candidate->organization_id))?->organization_id;
+        /*
+         * A CLOSED ORGANIZATION IS NOBODY'S PLACE TO STAND. Its memberships outlive the
+         * closing, so a session still pointing at it would be refused on every page, the
+         * authorize endpoint included, and the person could never get past it to another
+         * organization or a new one. In the Cbox realm, on a request that only reads, it
+         * is dropped and the session falls back as if nothing had been chosen: to another
+         * live organization, else to none, where the realm asks for one (or founds a
+         * personal one for an app granted that, docs/decisions/0002).
+         *
+         * Kept as a refusal everywhere else: a write, so nothing in flight for the closed
+         * organization lands in another; a SUSPENDED organization, which may come back and
+         * whose suspension must stay visible; and a customer environment, which has no
+         * screen to send a person with no organization to.
+         */
+        if ($organization?->status === OrganizationStatus::Deleted
+            && $request->isMethodSafe()
+            && app(PersonalOrganizations::class)->inRealm()) {
+            $request->session()->forget(PlatformAuth::ORG_KEY);
+            $organization = null;
+            $role = null;
+            $requestedOrgId = null;
+        }
 
-            if (is_string($fallbackOrgId)) {
-                $organization = $this->organizations->find($fallbackOrgId);
-                $role = $this->memberships->of($fallbackOrgId, $subject->id)?->role;
-                $request->session()->put(PlatformAuth::ORG_KEY, $fallbackOrgId);
+        if ($requestedOrgId === null) {
+            // Only a live organization: "nobody chose it" must not choose a closed one.
+            foreach ($this->memberships->forUser($subject->id) as $candidate) {
+                if ($candidate->status !== MembershipStatus::Active
+                    || ! $mandates->admits($session, $candidate->organization_id)) {
+                    continue;
+                }
+
+                $fallback = $this->organizations->find($candidate->organization_id);
+
+                if ($fallback !== null && ! OrganizationAccess::isRevoked($fallback->status)) {
+                    $organization = $fallback;
+                    $role = $candidate->role;
+                    $request->session()->put(PlatformAuth::ORG_KEY, $fallback->id);
+
+                    break;
+                }
             }
         }
 

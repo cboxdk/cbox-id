@@ -332,3 +332,25 @@ it('names the personal organization a granted app\'s email sign-up founds the ap
 
     expect(Organization::query()->sole()->name)->toBe('Danas stald');
 });
+
+it('lets a session standing in a closed organization fall back to a new one, and keeps refusing writes through it', function (): void {
+    noOrgRealm();
+    $person = noOrgPerson();
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+
+    $closed = app(PersonalOrganizations::class)->ensureFor($person);
+    session()->put(PlatformAuth::ORG_KEY, $closed->id);
+    app(Organizations::class)->archiveAsOwner($closed->id, $person->id);
+
+    // A write aimed at the closed organization is still refused, not retargeted.
+    $this->post(route('organization.required.personal'))->assertForbidden();
+
+    $location = leftFor(authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb']));
+    $fresh = Organization::query()->whereKeyNot($closed->id)->sole();
+
+    expect($location)->toStartWith('https://app.test/cb?code=')
+        ->and($fresh->name)->toBe('Pats stald')
+        ->and(AuthorizationCode::query()->sole()->organization_id)->toBe($fresh->id)
+        ->and(session(PlatformAuth::ORG_KEY))->toBe($fresh->id);
+});
