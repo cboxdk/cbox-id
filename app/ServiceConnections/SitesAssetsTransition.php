@@ -106,7 +106,7 @@ final readonly class SitesAssetsTransition
             || ! in_array($plan->consumerClientId, config()->array('service-connections.consumers'), true)
             || ! is_array($definition) || ($definition['client_id'] ?? null) !== $plan->providerClientId
             || ($definition['audience'] ?? null) !== SitesAssetsTransitionPlan::AUDIENCE
-            || ($definition['scopes'] ?? null) !== SitesAssetsTransitionPlan::NEW_SCOPES) {
+            || ServiceConnection::offered($definition) !== SitesAssetsTransitionPlan::NEW_SCOPES) {
             throw new ActionRefused('transition_unavailable', 'The active platform realm and registered grant must match the manifest.', 503);
         }
         // Same stable parent as provision/connect, then the row lease/revoke lock, then its client.

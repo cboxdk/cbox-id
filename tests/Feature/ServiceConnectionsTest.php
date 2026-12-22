@@ -258,10 +258,30 @@ describe('automatic Sites connections', function (): void {
         Http::assertSent(fn ($request) => str_ends_with($request->url(), '/cbox-assets/check') && $request->hasHeader('Authorization', 'Bearer assets-check'));
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '/cbox-sites/') || str_contains($request->url(), '/cbox-commerce/'));
 
-        $lease = $this->withToken($issue(['service_connections.lease']))->postJson('http://'.ApiHost::name().'/v1/service-connections/'.$id.'/lease')->assertOk();
-        $claims = app(PlatformRoot::class)->run(fn () => $this->realIntrospector->introspect($lease->json('access_token')));
-        expect($claims->claims['org'])->toBe($this->autoOrg->id)->and($claims->claims['aud'])->toBe('https://api.cboxassets.com')
-            ->and($claims->scopes)->toBe(['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write']);
+        $location = ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write', 'assets:location'];
+        $lease = fn (): array => app(PlatformRoot::class)->run(fn () => $this->realIntrospector->introspect(
+            $this->withToken($issue(['service_connections.lease']))->postJson('http://'.ApiHost::name().'/v1/service-connections/'.$id.'/lease')->assertOk()->json('access_token')))->scopes;
+        expect($lease())->toBe($location);
+
+        // A family connected before the pair held assets:location keeps leasing what it holds, and
+        // is widened when Minder med liv provisions it again.
+        $earlier = ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write'];
+        app(PlatformRoot::class)->run(function () use ($earlier): void {
+            $connection = ServiceConnection::query()->sole();
+            Client::query()->where('client_id', $connection->service_client_id)->sole()->forceFill(['scopes' => $earlier])->save();
+            $connection->forceFill(['scopes' => $earlier])->save();
+        });
+        expect($lease())->toBe($earlier);
+        $this->withToken($issue(['id:service-connection-provisions:write']))->postJson($this->autoUrl, ['organization_id' => $this->autoOrg->id])
+            ->assertOk()->assertJsonPath('id', $id)->assertJsonPath('scopes', $location);
+        expect($lease())->toBe($location)
+            ->and(app(PlatformRoot::class)->run(fn () => AuditEntry::query()->where('action', 'service_connection.widened')->count()))->toBe(1);
+    });
+
+    it('never gives Sites the place a photo was taken, which only the Minder med liv pair names', function (): void {
+        $this->withToken($this->autoToken)->postJson($this->autoUrl, ['organization_id' => $this->autoOrg->id])->assertOk()
+            ->assertJsonPath('scopes', ['organization:read', 'assets:read', 'assets:write', 'assets:webhooks:write']);
+        expect(app(PlatformRoot::class)->run(fn () => ServiceConnection::query()->sole()->scopes))->not->toContain('assets:location');
     });
 
     it('provisions Minder med liv for Commerce on Commerce and Minder med liv admission, so paid orders issue plates', function (): void {
