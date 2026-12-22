@@ -12,7 +12,6 @@ use Cbox\Id\Kernel\Tenancy\GenericEnvironment;
 use Cbox\Id\OAuthServer\Contracts\ClientRegistry;
 use Cbox\Id\OAuthServer\Contracts\DeviceAuthorization;
 use Cbox\Id\OAuthServer\Enums\ClientType;
-use Cbox\Id\OAuthServer\Enums\GrantPollStatus;
 use Cbox\Id\OAuthServer\Models\AuthorizationCode;
 use Cbox\Id\OAuthServer\Models\DeviceCode;
 use Cbox\Id\OAuthServer\ValueObjects\NewClient;
@@ -35,9 +34,10 @@ uses(RefreshDatabase::class);
  * filtering, badge colours). A deleted tenant's members kept signing in, kept
  * consenting, and kept minting tokens.
  *
- * These tests pin `Deleted` to exactly the enforcement the UI has always implied, at
- * each of the three gates, plus the audit entry the write path now emits. Every one of
- * them fails if a gate drifts back to a bare `=== Suspended`.
+ * These tests pin what a deleted organization still means at each gate: nothing is ever
+ * done through it (no write, no code, no device approval for it), while a read moves the
+ * session off it so the person can go on elsewhere (docs/decisions/0002). A suspended
+ * organization keeps refusing outright.
  */
 if (! function_exists('deletedOrgMember')) {
     /** @return array{0: User, 1: Organization} */
@@ -53,29 +53,27 @@ if (! function_exists('deletedOrgMember')) {
     }
 }
 
-it('refuses a member of a deleted organization at the request pipeline', function (): void {
+it('moves a session off a deleted organization on a read, and refuses a write through it', function (): void {
     [$subject, $org] = deletedOrgMember('deleted-member@acme.test', 'acme-deleted-mw');
     $sessionId = app(SessionManager::class)->start($subject->id, $org->id, ['pwd'])->id;
 
-    $this->withSession([PlatformAuth::SESSION_KEY => $sessionId, PlatformAuth::ORG_KEY => $org->id])
-        ->get('/dashboard')
-        ->assertForbidden();
+    $this->withSession([PlatformAuth::SESSION_KEY => $sessionId, PlatformAuth::ORG_KEY => $org->id]);
+
+    // A write still aimed at it is refused, never retargeted.
+    $this->post(route('device.approve'))->assertForbidden();
+
+    // A read drops it: the person goes on without it instead of meeting a 403 everywhere.
+    $this->get('/dashboard')->assertSuccessful();
+
+    expect(session(PlatformAuth::ORG_KEY))->toBeNull();
 });
 
 /**
- * THE DEVICE APPROVAL, REFUSED AT THE DOOR.
- *
- * This used to drive the Volt component and assert that its own `OrganizationAccess` check
- * answered — which it had to, because a component action arrived at the shared
- * `/livewire/update` endpoint that route middleware never saw. Every one of those pages is
- * a route now, so the request pipeline refuses a member of a dead organization before any
- * of them runs, and the page's copy of the check would be a branch nothing can reach.
- *
- * So this asks the door that answers, on the device endpoints by name: put one of them
- * outside the authenticated group and this fails, which is the only way the property can
- * actually be lost.
+ * THE DEVICE APPROVAL. Never for a deleted organization: the write is refused while the
+ * session still stands in it, and once a read has moved the session off it, nothing that
+ * follows can name it again.
  */
-it('refuses a deleted organization the device-authorization approval', function (): void {
+it('never approves a device for a deleted organization', function (): void {
     [$subject, $org] = deletedOrgMember('deleted-device@acme.test', 'acme-deleted-dev');
     $session = app(SessionManager::class)->start($subject->id, $org->id, ['pwd']);
 
@@ -90,27 +88,23 @@ it('refuses a deleted organization the device-authorization approval', function 
 
     $this->withSession([PlatformAuth::SESSION_KEY => $session->id, PlatformAuth::ORG_KEY => $org->id]);
 
-    // The consent screen, the lookup and the approval alike — including the link the
-    // device itself printed, which is the one somebody in this state is most likely to
-    // follow.
-    $this->get(route('device'))->assertForbidden();
-    $this->get(route('device', ['user_code' => $result->userCode]))->assertForbidden();
     $this->post(route('device.lookup'), ['userCode' => $result->userCode])->assertForbidden();
     $this->post(route('device.approve'))->assertForbidden();
 
-    expect(DeviceCode::query()->value('status'))->not->toBe(GrantPollStatus::Approved);
+    // The read is answered as for anybody (the page keeps the code and drops it from the
+    // address), not refused.
+    $this->get(route('device', ['user_code' => $result->userCode]))->assertRedirect(route('device'));
+
+    expect(session(PlatformAuth::ORG_KEY))->not->toBe($org->id)
+        ->and(DeviceCode::query()->value('organization_id'))->not->toBe($org->id);
 });
 
 /**
- * THE AUTHORIZE ENDPOINT, REFUSED AT THE DOOR.
- *
- * This drove the component and asserted its own `OrganizationAccess` check answered — which
- * it had to under Volt, where approving was an action on the shared update endpoint that
- * route middleware never saw. Over a real request it never got that far even then:
- * `Authenticate` asks {@see OrganizationAccess} of every authenticated request, /authorize
- * included. So this asks the door that answers, on the read and on the writes.
+ * THE AUTHORIZE ENDPOINT. No code is ever bound to a deleted organization: the approval
+ * is refused while the session stands in it, and the authorize read moves the session
+ * off it rather than answering 403.
  */
-it('refuses a deleted organization the consent screen’s code issuance', function (): void {
+it('never issues a code for a deleted organization', function (): void {
     [$subject, $org] = deletedOrgMember('deleted-consent@acme.test', 'acme-deleted-consent');
     $session = app(SessionManager::class)->start($subject->id, $org->id, ['pwd']);
 
@@ -120,12 +114,14 @@ it('refuses a deleted organization the consent screen’s code issuance', functi
         redirectUris: ['https://app.test/cb'],
         grantTypes: ['authorization_code'],
         scopes: ['openid', 'email'],
-        organizationId: $org->id,
+        firstParty: true,
     ))->client->client_id;
 
     $this->withSession([PlatformAuth::SESSION_KEY => $session->id, PlatformAuth::ORG_KEY => $org->id]);
 
-    $this->get(route('oauth.authorize', [
+    $this->post(route('oauth.authorize.approve', '01ffffffffffffffffffffffff'))->assertForbidden();
+
+    $response = $this->get(route('oauth.authorize', [
         'client_id' => $clientId,
         'redirect_uri' => 'https://app.test/cb',
         'response_type' => 'code',
@@ -133,11 +129,21 @@ it('refuses a deleted organization the consent screen’s code issuance', functi
         'state' => 'xyz',
         'code_challenge' => pkceChallenge(),
         'code_challenge_method' => 'S256',
-    ]))->assertForbidden();
+    ]));
 
-    $this->post(route('oauth.authorize.approve', '01ffffffffffffffffffffffff'))->assertForbidden();
+    expect($response->getStatusCode())->not->toBe(403)
+        ->and(session(PlatformAuth::ORG_KEY))->not->toBe($org->id)
+        ->and(AuthorizationCode::query()->where('organization_id', $org->id)->count())->toBe(0);
+});
 
-    expect(AuthorizationCode::query()->count())->toBe(0);
+it('keeps refusing a member of a suspended organization', function (): void {
+    [$subject, $org] = deletedOrgMember('suspended-member@acme.test', 'acme-suspended-mw');
+    $org->update(['status' => OrganizationStatus::Suspended]);
+    $sessionId = app(SessionManager::class)->start($subject->id, $org->id, ['pwd'])->id;
+
+    $this->withSession([PlatformAuth::SESSION_KEY => $sessionId, PlatformAuth::ORG_KEY => $org->id])
+        ->get('/dashboard')
+        ->assertForbidden();
 });
 
 it('records deleting an organization on that tenant’s audit trail', function (): void {
