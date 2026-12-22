@@ -1,0 +1,162 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Platform\Organizations;
+
+use App\Platform\Invitations\Contracts\OrganizationInvitations;
+use Cbox\Id\Identity\ValueObjects\Subject;
+use Cbox\Id\Kernel\Audit\Contracts\AuditLog;
+use Cbox\Id\Kernel\Audit\Enums\ActorType;
+use Cbox\Id\Kernel\Audit\ValueObjects\AuditEvent;
+use Cbox\Id\OAuthServer\Models\Client;
+use Cbox\Id\Organization\Models\Organization;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+
+/**
+ * A PERSONAL ORGANIZATION FOUNDED WITHOUT A SCREEN, for the few of the realm's own apps
+ * granted it (docs/decisions/0002).
+ *
+ * Without the grant, a person with no organization who signs in to one of the realm's
+ * apps meets the "no organization" screen ({@see OrganizationRequired}) and founds their
+ * personal organization with one click. An app with a very low entry barrier (Foderplan)
+ * is granted the click: Cbox ID founds the same organization at `/oauth/authorize`, in the
+ * person's own signed-in session, named the way the app names a customer's space
+ * ("Sylvesters stald"). Nothing about it is new authority:
+ *
+ *  - it is the same {@see PersonalOrganizations::ensureFor()} the screen calls, owned by
+ *    the person, ordinary, renamable, idempotent per person;
+ *  - no key or token creates anything: the app only sends the person to sign in, and
+ *    key-based organization creation stays held for a person's approval;
+ *  - the grant is an operator's, per client id, in the deployment's configuration
+ *    (`cbox-id.signup.personal_organization_apps`), and it holds only for a platform-owned,
+ *    operator-registered first-party client in the realm.
+ *
+ * The screen still answers whenever it has something to ask: a confirmed address with an
+ * invitation waiting, or a person who has founded {@see LIMIT} organizations this way
+ * within a day.
+ */
+final readonly class AppPersonalOrganizations
+{
+    /** Organizations one person may be given this way per {@see WINDOW_SECONDS}; then the screen. */
+    public const int LIMIT = 3;
+
+    public const int WINDOW_SECONDS = 86400;
+
+    /** The audit action for an organization founded this way. */
+    public const string AUDIT_ACTION = 'organization.personal_founded_for_app';
+
+    public function __construct(
+        private PersonalOrganizations $personal,
+        private OrganizationInvitations $invitations,
+        private AuditLog $audit,
+    ) {}
+
+    /**
+     * Whether this client holds the grant here: configured for it, and a platform-owned,
+     * operator-registered first-party client of the realm. A client an organization owns,
+     * or one that registered itself, never does, whatever the configuration names.
+     */
+    public function grantedTo(Client $client): bool
+    {
+        return $client->first_party === true
+            && $client->organization_id === null
+            && ! $client->isDynamicallyRegistered()
+            && $this->personal->inRealm()
+            && $this->template($client->client_id) !== null;
+    }
+
+    /**
+     * Found the person's personal organization for this app, or null when the screen must
+     * ask instead (no grant, an invitation waiting, over the limit). The caller has
+     * established that the person has no organization.
+     */
+    public function foundFor(Client $client, Subject $subject, ?string $ip = null): ?Organization
+    {
+        if (! $this->grantedTo($client) || $this->invitationWaiting($subject)) {
+            return null;
+        }
+
+        $key = 'app-personal-organization|'.$subject->id;
+
+        if (RateLimiter::tooManyAttempts($key, self::LIMIT)) {
+            return null;
+        }
+
+        RateLimiter::hit($key, self::WINDOW_SECONDS);
+
+        $organization = $this->personal->ensureFor($subject, $this->nameFor($client->client_id, $subject));
+
+        $this->audit->record(new AuditEvent(
+            action: self::AUDIT_ACTION,
+            actorType: ActorType::User,
+            actorId: $subject->id,
+            organizationId: $organization->id,
+            targetType: 'organization',
+            targetId: $organization->id,
+            context: ['client_id' => $client->client_id, 'client_name' => $client->name, 'name' => $organization->name],
+            ip: $ip,
+        ));
+
+        return $organization;
+    }
+
+    /**
+     * The name this app gives a person's personal organization, or null when the app has
+     * no grant (the caller then names it after the person, as always).
+     *
+     * Placeholders: `{first_name}` and `{first_name_possessive}`, the Danish genitive
+     * ("Sylvesters", "Klaus'"). A person without a first name gets the template's
+     * `fallback`, else null.
+     */
+    public function nameFor(string $clientId, Subject $subject): ?string
+    {
+        $template = $this->template($clientId);
+
+        if ($template === null) {
+            return null;
+        }
+
+        $first = Str::of((string) $subject->name)->trim()->explode(' ')->first();
+        $first = is_string($first) ? trim($first) : '';
+
+        if ($first === '') {
+            return $template['fallback'];
+        }
+
+        $possessive = preg_match('/[sxz]$/iu', $first) === 1 ? $first."'" : $first.'s';
+        $name = trim(strtr($template['name'], ['{first_name_possessive}' => $possessive, '{first_name}' => $first]));
+
+        return $name === '' ? $template['fallback'] : mb_substr($name, 0, 120);
+    }
+
+    /** @return array{name: string, fallback: string|null}|null */
+    private function template(string $clientId): ?array
+    {
+        $apps = config('cbox-id.signup.personal_organization_apps');
+        $entry = is_array($apps) ? ($apps[$clientId] ?? null) : null;
+
+        if (is_string($entry)) {
+            $entry = ['name' => $entry];
+        }
+
+        if (! is_array($entry) || ! is_string($entry['name'] ?? null) || trim($entry['name']) === '') {
+            return null;
+        }
+
+        $fallback = is_string($entry['fallback'] ?? null) && trim($entry['fallback']) !== ''
+            ? mb_substr(trim($entry['fallback']), 0, 120)
+            : null;
+
+        return ['name' => $entry['name'], 'fallback' => $fallback];
+    }
+
+    /** A confirmed address with an invitation waiting: that is for the person to choose. */
+    private function invitationWaiting(Subject $subject): bool
+    {
+        return $subject->emailVerified
+            && $subject->email !== null
+            && $this->invitations->openFor($subject->email) !== [];
+    }
+}

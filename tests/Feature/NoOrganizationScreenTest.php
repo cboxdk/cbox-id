@@ -7,14 +7,17 @@ use App\Platform\IntendedUrl;
 use App\Platform\Invitations\Contracts\OrganizationInvitations;
 use App\Platform\Invitations\ValueObjects\Inviter;
 use App\Platform\Invitations\ValueObjects\NewInvitation;
+use App\Platform\Organizations\AppPersonalOrganizations;
 use App\Platform\Organizations\OrganizationRequired;
 use App\Platform\Organizations\PersonalOrganizations;
 use App\Platform\PlatformAuth;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Identity\ValueObjects\Subject;
+use Cbox\Id\Kernel\Audit\Models\AuditEntry;
 use Cbox\Id\Kernel\Tenancy\Contracts\EnvironmentContext;
 use Cbox\Id\OAuthServer\Contracts\ClientRegistry;
 use Cbox\Id\OAuthServer\Enums\ClientType;
+use Cbox\Id\OAuthServer\Models\AuthorizationCode;
 use Cbox\Id\OAuthServer\ValueObjects\NewClient;
 use Cbox\Id\Organization\Contracts\Memberships;
 use Cbox\Id\Organization\Contracts\Organizations;
@@ -22,7 +25,9 @@ use Cbox\Id\Organization\Enums\MembershipRole;
 use Cbox\Id\Organization\Models\Environment;
 use Cbox\Id\Organization\Models\Organization;
 use Cbox\Id\Organization\ValueObjects\NewOrganization;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Testing\AssertableInertia;
 
 /**
@@ -209,4 +214,121 @@ it('sends the console landing of a person with no organization to the screen', f
     noOrgPerson();
 
     $this->get(route('dashboard'))->assertRedirect(route('organization.required'));
+});
+
+/*
+ * ---------------------------------------------------------------------------------------
+ * An app granted the click (docs/decisions/0002): the personal organization is founded at
+ * /oauth/authorize, named the app's way, with no screen.
+ * ---------------------------------------------------------------------------------------
+ */
+
+function noOrgGrant(string $clientId): void
+{
+    config(['cbox-id.signup.personal_organization_apps' => [
+        $clientId => ['name' => '{first_name_possessive} stald', 'fallback' => 'Min stald'],
+    ]]);
+}
+
+it('founds a granted app\'s personal organization at authorize, named its way, and goes straight to the app', function (): void {
+    noOrgRealm();
+    $person = noOrgPerson();
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+
+    $location = leftFor(authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb']));
+
+    $organization = Organization::query()->sole();
+    $audit = AuditEntry::query()->where('action', AppPersonalOrganizations::AUDIT_ACTION)->sole();
+
+    expect($location)->toStartWith('https://app.test/cb?code=')
+        ->and($organization->name)->toBe('Pats stald')
+        ->and(PersonalOrganizations::isPersonal($organization))->toBeTrue()
+        ->and(app(Memberships::class)->activeRole($organization->id, $person->id))->toBe(MembershipRole::Owner)
+        ->and(AuthorizationCode::query()->sole()->organization_id)->toBe($organization->id)
+        ->and(session(PlatformAuth::ORG_KEY))->toBe($organization->id)
+        ->and($audit->actor_id)->toBe($person->id)
+        ->and($audit->target_id)->toBe($organization->id)
+        ->and($audit->context['client_id'])->toBe($clientId);
+});
+
+it('still shows the screen for an app without the grant, one an organization owns, and a silent request', function (): void {
+    noOrgRealm();
+    noOrgPerson();
+    $clientId = noOrgClient();
+
+    // Somebody else's grant.
+    config(['cbox-id.signup.personal_organization_apps' => ['another-client' => ['name' => '{first_name} stald']]]);
+    authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb'])
+        ->assertRedirect(route('organization.required'));
+
+    // A first-party client an organization owns cannot hold the grant, whatever it names.
+    $acme = app(Organizations::class)->create(new NewOrganization('Acme', 'acme'));
+    $owned = app(ClientRegistry::class)->register(new NewClient('Acme App', ClientType::Public,
+        redirectUris: ['https://app.test/cb'], grantTypes: ['authorization_code'], scopes: ['openid'],
+        firstParty: true, organizationId: $acme->id))->client;
+    noOrgGrant($owned->client_id);
+    expect(app(AppPersonalOrganizations::class)->grantedTo($owned))->toBeFalse();
+
+    // prompt=none founds nothing.
+    noOrgGrant($clientId);
+    expect(leftFor(authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb', 'prompt' => 'none'])))
+        ->toContain('error=interaction_required')
+        ->and(Organization::query()->where('slug', '!=', 'acme')->count())->toBe(0);
+});
+
+it('lets the screen ask a granted app\'s person who has an invitation waiting', function (): void {
+    noOrgRealm();
+    noOrgPerson();
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+    noOrgInvitation('pat@acme.test');
+
+    authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb'])
+        ->assertRedirect(route('organization.required'));
+
+    expect(Organization::query()->where('slug', '!=', 'acme')->count())->toBe(0);
+});
+
+it('lets the screen ask a granted app\'s person past the day\'s limit', function (): void {
+    noOrgRealm();
+    $person = noOrgPerson();
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+
+    foreach (range(1, AppPersonalOrganizations::LIMIT) as $ignored) {
+        RateLimiter::hit('app-personal-organization|'.$person->id, AppPersonalOrganizations::WINDOW_SECONDS);
+    }
+
+    authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb'])
+        ->assertRedirect(route('organization.required'));
+
+    expect(Organization::query()->count())->toBe(0);
+});
+
+it('names the organization with the Danish genitive, and the fallback for a person without a name', function (): void {
+    noOrgRealm();
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+    $names = app(AppPersonalOrganizations::class);
+
+    expect($names->nameFor($clientId, new Subject('a', name: 'Sylvester Damgaard')))->toBe('Sylvesters stald')
+        ->and($names->nameFor($clientId, new Subject('b', name: 'Klaus Hansen')))->toBe("Klaus' stald")
+        ->and($names->nameFor($clientId, new Subject('c', email: 'x@privaterelay.appleid.com')))->toBe('Min stald')
+        ->and($names->nameFor('another-client', new Subject('d', name: 'Sylvester')))->toBeNull();
+});
+
+it('names the personal organization a granted app\'s email sign-up founds the app\'s way', function (): void {
+    Http::fake(['api.pwnedpasswords.com/*' => Http::response('', 200)]);
+    noOrgRealm();
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+
+    authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb', 'prompt' => 'create'])
+        ->assertRedirect(route('signup'));
+
+    $this->post(route('signup.register'), ['name' => 'Dana Reeves', 'email' => 'dana@acme.example', 'password' => 'a-strong-unbreached-passphrase'])
+        ->assertSessionHasNoErrors();
+
+    expect(Organization::query()->sole()->name)->toBe('Danas stald');
 });

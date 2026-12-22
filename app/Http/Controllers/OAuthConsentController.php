@@ -20,6 +20,7 @@ use App\Platform\OAuth\PendingAuthorization;
 use App\Platform\OAuth\PendingAuthorizations;
 use App\Platform\OAuth\RootMcpOAuth;
 use App\Platform\OAuth\ValueObjects\OrganizationChoice;
+use App\Platform\Organizations\AppPersonalOrganizations;
 use App\Platform\Organizations\OrganizationRequired;
 use App\Platform\PlatformAuth;
 use App\Platform\SignInHolds;
@@ -563,6 +564,26 @@ final readonly class OAuthConsentController extends PageController
             if ($silent) {
                 return $this->redirectError($redirectUri, 'interaction_required', $state,
                     'The user must pick an organization before continuing.');
+            }
+
+            /*
+             * AN APP GRANTED THE CLICK (docs/decisions/0002): the same personal organization
+             * the screen would found, founded here in the person's own session, named the
+             * app's way, and this grant bound to it. Only when the app named no organization
+             * and asked for no organization step; otherwise, or when the grant declines (an
+             * invitation waiting, over its limit), the screen asks as always.
+             */
+            $subject = $me->subject();
+            $founded = $subject !== null && $authorization->organizationId === null
+                && ! $authorization->asks(AuthorizationPrompt::CreateOrganization)
+                && ! $authorization->asks(AuthorizationPrompt::SelectOrganization)
+                ? app(AppPersonalOrganizations::class)->foundFor($client, $subject, $request->ip())
+                : null;
+
+            if ($founded !== null) {
+                app(PlatformAuth::class)->switchOrganization($request, $founded->id);
+
+                return $this->proceed($request, $authorization->boundTo($founded->id), $client, $clients, $codes, $pending, $silent, redirectToScreen: false);
             }
 
             // So the screen answers for this browser whatever the switch says.

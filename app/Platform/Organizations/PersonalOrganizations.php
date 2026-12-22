@@ -68,16 +68,19 @@ final readonly class PersonalOrganizations
      * screen, end up in the same organization instead of two. The organization and its
      * owner membership commit together, so there is never one nobody owns.
      *
+     * Named after the person, unless the caller names it (an app granted its own name,
+     * {@see AppPersonalOrganizations}). An existing one keeps the name it has.
+     *
      * Runs in the ambient environment; callers stand in the realm ({@see enabled()}).
      */
-    public function ensureFor(Subject $subject): Organization
+    public function ensureFor(Subject $subject, ?string $name = null): Organization
     {
         $lock = Cache::lock('personal-organization|'.$subject->id, 10);
         $lock->block(5);
 
         try {
-            return $this->existingFor($subject->id) ?? DB::transaction(function () use ($subject): Organization {
-                $organization = $this->createWithFreeSlug($subject);
+            return $this->existingFor($subject->id) ?? DB::transaction(function () use ($subject, $name): Organization {
+                $organization = $this->createWithFreeSlug($subject, $name);
                 $this->memberships->add($organization->id, $subject->id, MembershipRole::Owner);
 
                 return $organization;
@@ -108,9 +111,9 @@ final readonly class PersonalOrganizations
         return null;
     }
 
-    private function createWithFreeSlug(Subject $subject): Organization
+    private function createWithFreeSlug(Subject $subject, ?string $name): Organization
     {
-        $name = $this->nameFor($subject);
+        $name = $name !== null && trim($name) !== '' ? mb_substr(trim($name), 0, 120) : $this->nameFor($subject);
         $base = mb_substr(Str::slug($name) ?: 'personal', 0, 60);
         $slug = $base;
         $n = 1;
