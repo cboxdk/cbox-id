@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Platform\Organizations;
 
 use App\Platform\Invitations\Contracts\OrganizationInvitations;
+use App\Platform\OAuth\Contracts\AuthorizationOrganizations;
+use Cbox\Id\AccessControl\Contracts\AccessChecker;
 use Cbox\Id\Identity\ValueObjects\Subject;
 use Cbox\Id\Kernel\Audit\Contracts\AuditLog;
 use Cbox\Id\Kernel\Audit\Enums\ActorType;
 use Cbox\Id\Kernel\Audit\ValueObjects\AuditEvent;
 use Cbox\Id\OAuthServer\Models\Client;
+use Cbox\Id\Organization\Enums\MembershipRole;
 use Cbox\Id\Organization\Models\Organization;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -51,6 +55,8 @@ final readonly class AppPersonalOrganizations
         private PersonalOrganizations $personal,
         private OrganizationInvitations $invitations,
         private AuditLog $audit,
+        private AuthorizationOrganizations $organizations,
+        private AccessChecker $access,
     ) {}
 
     /**
@@ -70,7 +76,8 @@ final readonly class AppPersonalOrganizations
     /**
      * Found the person's personal organization for this app, or null when the screen must
      * ask instead (no grant, an invitation waiting, over the limit). The caller has
-     * established that the person has no organization.
+     * established that the person has no organization, or none this app lets them into
+     * ({@see usableSomewhere()}).
      */
     public function foundFor(Client $client, Subject $subject, ?string $ip = null): ?Organization
     {
@@ -100,6 +107,37 @@ final readonly class AppPersonalOrganizations
         ));
 
         return $organization;
+    }
+
+    /**
+     * Whether the person can use this app in any of their live organizations: one they own,
+     * or one where they hold a role this app declares, as the token's `roles` claim would
+     * carry it. A plain member of another product's organization cannot, and an app granted
+     * the click founds them their own instead of binding them to one that lets them in nowhere.
+     */
+    public function usableSomewhere(Client $client, string $userId): bool
+    {
+        $declared = [];
+
+        foreach (DB::table('roles')->where('client_id', $client->client_id)->whereNotNull('key')->pluck('key') as $key) {
+            if (is_string($key)) {
+                $declared[] = mb_strtolower($key);
+            }
+        }
+
+        foreach ($this->organizations->choicesFor($userId) as $choice) {
+            if ($choice->role === MembershipRole::Owner) {
+                return true;
+            }
+
+            $held = array_map(mb_strtolower(...), $this->access->forToken($userId, $choice->id, $client->client_id)->roles);
+
+            if (array_intersect($held, $declared) !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

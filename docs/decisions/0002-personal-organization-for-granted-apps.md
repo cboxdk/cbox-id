@@ -51,7 +51,16 @@ their own. Two things stood in the way:
    `select_organization`), when a confirmed address has an invitation waiting, and when the person has been given
    3 organizations this way within 24 hours (rate limit per person). A silent request (`prompt=none`) never founds
    anything; it gets `interaction_required` as before.
-6. **It is audited.** Besides the framework's `organization.created` and membership events, each founding records
+6. **A person whose organizations the app lets them into nowhere counts as having none.** Added 2026-12-22 after a
+   TestFlight tester who was only a plain member of the Cbox organization signed in to Foderplan and landed where
+   Foderplan gave her no access (Sylvester: "en edge case som selvfølgelig skal fikses"). For a granted client,
+   when the person owns none of their live organizations and holds none of the client's own declared app roles in
+   any of them (as the token's `roles` claim would carry them; another app's roles and org-wide roles do not
+   count), Cbox ID founds their organization the same way and binds the grant to it. The exceptions in 5 hold, but
+   when the grant declines (invitation waiting, over the limit) or the request is silent, the grant carries the
+   session's organization as before instead of showing the screen, since the person is in one. Somebody who owns
+   an organization or holds one of the app's roles anywhere lands as before.
+7. **It is audited.** Besides the framework's `organization.created` and membership events, each founding records
    `organization.personal_founded_for_app` with the person as actor, the organization as target, and the client id,
    client name and organization name in its context.
 

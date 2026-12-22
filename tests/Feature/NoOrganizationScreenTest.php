@@ -11,6 +11,10 @@ use App\Platform\Organizations\AppPersonalOrganizations;
 use App\Platform\Organizations\OrganizationRequired;
 use App\Platform\Organizations\PersonalOrganizations;
 use App\Platform\PlatformAuth;
+use Cbox\Id\AccessControl\Enums\GrantSource;
+use Cbox\Id\AccessControl\Enums\RoleSource;
+use Cbox\Id\AccessControl\Models\Role;
+use Cbox\Id\AccessControl\Models\RoleAssignment;
 use Cbox\Id\Identity\Contracts\Subjects;
 use Cbox\Id\Identity\ValueObjects\Subject;
 use Cbox\Id\Kernel\Audit\Models\AuditEntry;
@@ -304,6 +308,81 @@ it('lets the screen ask a granted app\'s person past the day\'s limit', function
         ->assertRedirect(route('organization.required'));
 
     expect(Organization::query()->count())->toBe(0);
+});
+
+/** Acme, run by somebody else, with `$person` in it as `$tier`; returns Acme. */
+function noOrgForeignMember(Subject $person, MembershipRole $tier = MembershipRole::Member): Organization
+{
+    $owner = app(Subjects::class)->create('owner@acme.test', 'Olga Owner', 'supersecret123');
+    $acme = app(Organizations::class)->create(new NewOrganization('Acme', 'acme'));
+    app(Memberships::class)->add($acme->id, $owner->id, MembershipRole::Owner);
+    app(Memberships::class)->add($acme->id, $person->id, $tier);
+
+    return $acme;
+}
+
+/** A role `$clientId`'s app declares, held by `$person` in `$organization`. */
+function noOrgAppRole(string $clientId, Subject $person, Organization $organization, string $key = 'viewer'): void
+{
+    $environment = (string) app(EnvironmentContext::class)->current()?->environmentKey();
+    $role = Role::query()->forceCreate(['environment_id' => $environment, 'client_id' => $clientId, 'key' => $key,
+        'name' => ucfirst($key), 'tenant_assignable' => true, 'source' => RoleSource::Manifest]);
+    RoleAssignment::query()->forceCreate(['environment_id' => $environment, 'organization_id' => $organization->id,
+        'user_id' => $person->id, 'role_id' => $role->id, 'source' => GrantSource::Manual]);
+}
+
+it('founds a granted app\'s organization for a plain member of an organization the app does not let them into', function (): void {
+    noOrgRealm();
+    $person = noOrgPerson();
+    $acme = noOrgForeignMember($person);
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+
+    $location = leftFor(authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb']));
+
+    $stable = Organization::query()->where('name', 'Pats stald')->sole();
+    expect($location)->toStartWith('https://app.test/cb?code=')
+        ->and(AuthorizationCode::query()->sole()->organization_id)->toBe($stable->id)
+        ->and(app(Memberships::class)->activeRole($stable->id, $person->id))->toBe(MembershipRole::Owner)
+        ->and(app(Memberships::class)->activeRole($acme->id, $person->id))->toBe(MembershipRole::Member)
+        ->and(AuditEntry::query()->where('action', AppPersonalOrganizations::AUDIT_ACTION)->sole()->target_id)->toBe($stable->id);
+
+    // Next time the stable is theirs: no second one.
+    leftFor(authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb']));
+    expect(Organization::query()->where('name', 'Pats stald')->count())->toBe(1);
+});
+
+it('founds nothing for a member who owns an organization, holds the app\'s role, names one, or asks silently', function (string $case): void {
+    noOrgRealm();
+    $person = noOrgPerson();
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+    $acme = noOrgForeignMember($person, $case === 'owner' ? MembershipRole::Admin : MembershipRole::Member);
+
+    $params = ['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb'];
+    match ($case) {
+        'owner' => app(Memberships::class)->add(app(Organizations::class)->create(new NewOrganization('Own', 'own'))->id, $person->id, MembershipRole::Owner),
+        'app role' => noOrgAppRole($clientId, $person, $acme),
+        'organization=' => $params['organization'] = $acme->id,
+        'prompt=none' => $params['prompt'] = 'none',
+    };
+
+    expect(leftFor(authorizeRequest($params)))->toStartWith('https://app.test/cb?code=')
+        ->and(Organization::query()->where('name', 'Pats stald')->exists())->toBeFalse()
+        ->and(AuditEntry::query()->where('action', AppPersonalOrganizations::AUDIT_ACTION)->exists())->toBeFalse();
+})->with(['owner', 'app role', 'organization=', 'prompt=none']);
+
+it('still founds one for a plain member whose only role is another app\'s', function (): void {
+    noOrgRealm();
+    $person = noOrgPerson();
+    $clientId = noOrgClient();
+    noOrgGrant($clientId);
+    $acme = noOrgForeignMember($person);
+    noOrgAppRole('another-client', $person, $acme, 'admin');
+
+    leftFor(authorizeRequest(['client_id' => $clientId, 'redirect_uri' => 'https://app.test/cb']));
+
+    expect(Organization::query()->where('name', 'Pats stald')->exists())->toBeTrue();
 });
 
 it('names the organization with the Danish genitive, and the fallback for a person without a name', function (): void {
