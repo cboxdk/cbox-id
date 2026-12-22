@@ -31,7 +31,9 @@ use Illuminate\Support\Facades\DB;
  * WHAT HAPPENS TO AN ORGANIZATION, decided per organization by {@see organizations()}:
  *
  *  - `close`: the person is its only owner and nobody else is in it — the personal
- *    organization every app sign-up gets. Archived as its owner, like Close organization.
+ *    organization every app sign-up gets. Closed like Close organization
+ *    ({@see OrganizationClosing}): access ends now, and it is archived once Billing has
+ *    collected what it owes, so the account can go while a bill is still being paid.
  *  - `leave`: somebody else owns it too, or the person is not its owner. Their membership
  *    goes; the organization stays.
  *  - `close_shared`: they are its only owner and other people are in it. Closed too, for
@@ -58,6 +60,7 @@ final readonly class AccountDeletion
         private Memberships $memberships,
         private Organizations $organizations,
         private SubjectEraser $eraser,
+        private OrganizationClosing $closing,
     ) {}
 
     /**
@@ -114,7 +117,7 @@ final readonly class AccountDeletion
 
             foreach ($organizations as $organization) {
                 if ($organization['outcome'] === self::CLOSE || $organization['outcome'] === self::CLOSE_SHARED) {
-                    $this->organizations->archiveAsOwner($organization['id'], $subjectId);
+                    $this->closing->begin($organization['id'], $subjectId, actorLeaves: true);
                 }
             }
 

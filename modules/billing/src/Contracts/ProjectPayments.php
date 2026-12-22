@@ -15,4 +15,12 @@ interface ProjectPayments
      * @return array<string, mixed>
      */
     public function perform(string $operation, string $organization, string $project, array $input, string $idempotencyKey): array;
+
+    /**
+     * Close the organization's billing: every plan ends now and what it owes is invoiced
+     * now. Repeating it is harmless. Null when Billing does not know the organization.
+     *
+     * @return array<string, mixed>|null the closing state, with `settled`
+     */
+    public function closeOrganization(string $organization): ?array;
 }

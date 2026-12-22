@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Platform\Lifecycle\OrganizationClosing;
 use Cbox\Id\Kernel\Events\EventDelivered;
 use Cbox\Id\OAuthServer\Contracts\RefreshTokens;
 use Cbox\Id\Organization\Contracts\Memberships;
@@ -33,6 +34,9 @@ final readonly class WithdrawAccessOnOrganizationClosed
     /** Emitted once per archive; the legacy `organization.archived` beside it is the same fact. */
     public const string EVENT = 'organization.deleted';
 
+    /** The suspension that starts a closing ({@see OrganizationClosing}). */
+    public const string CLOSING = 'organization.suspended';
+
     public function __construct(
         private Memberships $memberships,
         private RefreshTokens $refreshTokens,
@@ -42,15 +46,19 @@ final readonly class WithdrawAccessOnOrganizationClosed
     {
         $event = $delivered->event;
 
-        if ($event->type !== self::EVENT) {
-            return;
-        }
-
         $organizationId = $event->organization_id;
 
         // Never widened to the whole subject: that would sign people out of every other
         // organization they still belong to.
         if (! is_string($organizationId) || $organizationId === '') {
+            return;
+        }
+
+        // A closing organization is suspended until Billing is settled, then archived: its
+        // members lose access at the suspension. Any other suspension is the operator's, and
+        // keeps the grants for the reactivation.
+        if ($event->type !== self::EVENT
+            && ! ($event->type === self::CLOSING && OrganizationClosing::closing($organizationId))) {
             return;
         }
 

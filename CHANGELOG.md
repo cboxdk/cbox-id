@@ -10,6 +10,8 @@ Confirmed security issues and their fixes are cross-referenced under **Security*
 
 ### Changed
 
+- **Closing an organization now waits until Cbox Billing has collected what it owes.** Close organization, an environment admin's delete (`organizations.delete`) and account deletion suspend the organization at once and withdraw its members' grants, then ask Billing to end every plan now and invoice and charge what is owed, accumulated usage included (`POST /api/v1/organizations/{org}/close` in Billing). The organization is archived (`organization.deleted`) only once Billing says it is settled; `organizations:finish-closing` asks again every fifteen minutes. One Billing never billed is archived right after the request. `DELETE /api/v1/organizations/{id}` answers `suspended` until then. Needs Cbox Billing with that endpoint, and its token allowed to call it. Migration: `organization_closures`. `OrganizationClosingTest`, `Surfaces/AccountDeletionTest`.
+
 - **Deleting your account now also closes organizations you are the only owner of when other people are in them**, for everybody in them; the delete-account page says so on each such organization. Only an organization that owns products still blocks the delete. No migration. `Surfaces/AccountDeletionTest`.
 
 ### Added

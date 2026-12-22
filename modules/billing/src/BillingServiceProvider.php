@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cbox\Id\Billing;
 
 use App\Platform\Billing\CaptureProductUsage;
+use App\Platform\Billing\OrganizationSettlement;
 use App\Platform\Billing\PlanOffers;
 use App\Platform\Billing\ProjectSubscriptions;
 use App\Platform\Console\ConsoleRoutes;
@@ -61,6 +62,8 @@ class BillingServiceProvider extends ServiceProvider
         $this->app->bind(ProjectPayments::class, HttpProjectPayments::class);
         // What a project's deletion asks before it goes: is a plan still renewing on it?
         $this->app->bind(ProjectSubscriptions::class, BilledProjectSubscriptions::class);
+        // What a closing organization asks before it closes for good: is anything still owed?
+        $this->app->bind(OrganizationSettlement::class, BilledOrganizationSettlement::class);
         // The plans the create form offers for a new identity platform.
         $this->app->bind(PlanOffers::class, BilledPlanOffers::class);
     }

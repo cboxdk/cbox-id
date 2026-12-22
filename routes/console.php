@@ -59,6 +59,13 @@ Schedule::command('audit-logs:prune')
     ->daily()
     ->onOneServer();
 
+// Closing organizations wait suspended until Cbox Billing has collected what they owe; this
+// asks again and archives each one that is settled. ({@see \App\Platform\Lifecycle\OrganizationClosing})
+Schedule::command('organizations:finish-closing')
+    ->everyFifteenMinutes()
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // The queue monitor's retention — without these the package's retention settings are
 // only settings. `prune` keeps a week (and at most `retention.max_rows`) of job history
 // AND the autoscaler's scaling and cluster events, which the manager writes every cycle;

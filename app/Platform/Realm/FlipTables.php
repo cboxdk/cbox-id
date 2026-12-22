@@ -124,6 +124,7 @@ final class FlipTables
             // ── The realm itself ────────────────────────────────────────────────────
             'organizations' => self::move('A linked organization is already in the realm: its root row is dropped and everything that named it is re-keyed. An unlinked one moves in with its id under --create-missing.', ['organization' => ['parent_id']]),
             'organization_closure' => self::move('The organization tree. A moved organization takes its rows; a linked one has its own in the realm.', ['organization' => ['ancestor_id', 'descendant_id']]),
+            'organization_closures' => self::move('An organization closing while Billing collects what it owes: follows the organization, re-keyed, with who closed it.', [...$o, 'user' => ['requested_by']]),
             'users' => self::move('A person with a realm account (linked sub, else same address) keeps that account and its `sub`; the root row is dropped. A person without one moves in with their id under --create-missing.'),
             'memberships' => self::move('Root team roles become realm memberships: the root row moves where the person is not a member yet, and merges into the realm row (role by --role-conflict, environment grants from the root) where they are.', [...$ou, 'user' => ['user_id', 'invited_by']]),
             'membership_environments' => self::repoint('Which tenant environments a restricted member may reach: follows the membership to its realm row. Grants to the realm itself are removed, it is no longer a tenant.', ['membership' => ['membership_id']]),
