@@ -88,6 +88,11 @@ return [
                 'lead' => 'Ihr Stall in :client. Sie werden Inhaber des Stalls und können anschließend weitere Personen einladen.',
                 'name_label' => 'Name des Stalls',
             ],
+            'family' => [
+                'heading' => 'Deine Familie anlegen',
+                'lead' => 'Deine Familie in :client. Du wirst Eigentümer und kannst den Rest der Familie einladen, sobald du drin bist.',
+                'name_label' => 'Name der Familie',
+            ],
         ],
     ],
     'device' => [

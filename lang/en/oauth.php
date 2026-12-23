@@ -88,6 +88,11 @@ return [
                 'lead' => 'Your stable in :client. You will be its owner, and can invite people once you are in.',
                 'name_label' => 'Stable name',
             ],
+            'family' => [
+                'heading' => 'Create your family',
+                'lead' => 'Your family in :client. You will be its owner, and can invite the rest of the family once you are in.',
+                'name_label' => 'Family name',
+            ],
         ],
     ],
     'device' => [

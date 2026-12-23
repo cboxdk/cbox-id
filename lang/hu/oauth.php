@@ -88,6 +88,11 @@ return [
                 'lead' => 'Az Ön istállója a(z) :client alkalmazásban. Ön lesz az istálló tulajdonosa, és a belépés után másokat is meghívhat.',
                 'name_label' => 'Istálló neve',
             ],
+            'family' => [
+                'heading' => 'Hozd létre a családodat',
+                'lead' => 'A családod itt: :client. Te leszel a tulajdonosa, és belépés után meghívhatod a család többi tagját.',
+                'name_label' => 'A család neve',
+            ],
         ],
     ],
     'device' => [

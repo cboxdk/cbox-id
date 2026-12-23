@@ -88,6 +88,11 @@ return [
                 'lead' => ':client içindeki ahırınız. Ahırın sahibi siz olacaksınız; giriş yaptıktan sonra başkalarını davet edebilirsiniz.',
                 'name_label' => 'Ahır adı',
             ],
+            'family' => [
+                'heading' => 'Aileni oluştur',
+                'lead' => ':client içindeki ailen. Sahibi sen olacaksın ve girdikten sonra ailenin geri kalanını davet edebilirsin.',
+                'name_label' => 'Ailenin adı',
+            ],
         ],
     ],
     'device' => [

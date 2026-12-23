@@ -88,6 +88,11 @@ return [
                 'lead' => 'Grajdul dumneavoastră în :client. Veți fi proprietarul și veți putea invita persoane odată ce sunteți înregistrat.',
                 'name_label' => 'Numele grajdului',
             ],
+            'family' => [
+                'heading' => 'Creează-ți familia',
+                'lead' => 'Familia ta în :client. Vei fi proprietarul ei și poți invita restul familiei după ce intri.',
+                'name_label' => 'Numele familiei',
+            ],
         ],
     ],
     'device' => [
