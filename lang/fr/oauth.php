@@ -88,6 +88,11 @@ return [
                 'lead' => 'Votre écurie dans :client. Vous en serez le propriétaire et pourrez inviter des personnes une fois l’écurie créée.',
                 'name_label' => 'Nom de l’écurie',
             ],
+            'family' => [
+                'heading' => 'Créez votre famille',
+                'lead' => 'Votre famille dans :client. Vous en serez propriétaire et pourrez inviter le reste de la famille une fois connecté.',
+                'name_label' => 'Nom de la famille',
+            ],
         ],
     ],
     'device' => [

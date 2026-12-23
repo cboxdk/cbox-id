@@ -88,6 +88,11 @@ return [
                 'lead' => 'Je stal in :client. Je wordt de eigenaar en kunt anderen uitnodigen zodra je toegang hebt.',
                 'name_label' => 'Naam van de stal',
             ],
+            'family' => [
+                'heading' => 'Maak je gezin aan',
+                'lead' => 'Je gezin in :client. Je wordt eigenaar en kunt de rest van het gezin uitnodigen zodra je binnen bent.',
+                'name_label' => 'Naam van het gezin',
+            ],
         ],
     ],
     'device' => [

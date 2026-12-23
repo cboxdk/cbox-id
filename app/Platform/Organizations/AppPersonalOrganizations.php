@@ -49,7 +49,7 @@ final readonly class AppPersonalOrganizations
     public const int WINDOW_SECONDS = 86400;
 
     /** The kinds of organization the hosted "create" step has wording for (lang oauth.create_organization.kinds). */
-    public const array KINDS = ['stable'];
+    public const array KINDS = ['stable', 'family'];
 
     /** The audit action for an organization founded this way. */
     public const string AUDIT_ACTION = 'organization.personal_founded_for_app';

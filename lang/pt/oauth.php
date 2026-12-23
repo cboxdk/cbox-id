@@ -88,6 +88,11 @@ return [
                 'lead' => 'O seu estábulo em :client. Será o proprietário e poderá convidar outras pessoas depois de entrar.',
                 'name_label' => 'Nome do estábulo',
             ],
+            'family' => [
+                'heading' => 'Crie a sua família',
+                'lead' => 'A sua família em :client. Será o proprietário e poderá convidar o resto da família assim que entrar.',
+                'name_label' => 'Nome da família',
+            ],
         ],
     ],
     'device' => [

@@ -88,6 +88,11 @@ return [
                 'lead' => 'Vaša štala u aplikaciji :client. Bit ćete njezin vlasnik i nakon prijave moći ćete pozivati članove.',
                 'name_label' => 'Naziv štale',
             ],
+            'family' => [
+                'heading' => 'Stvorite svoju obitelj',
+                'lead' => 'Vaša obitelj u :client. Postat ćete vlasnik i moći ćete pozvati ostatak obitelji kad uđete.',
+                'name_label' => 'Naziv obitelji',
+            ],
         ],
     ],
     'device' => [

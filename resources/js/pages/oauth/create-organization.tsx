@@ -7,8 +7,8 @@ import { Button, Field, Input } from '@/ui';
 
 type Props = PageProps<{
     client: { name: string; owner: string };
-    /** The kind an app granted a personal organization names ("stable"), for its wording; else null. */
-    kind: 'stable' | null;
+    /** The kind an app granted a personal organization names ("stable", "family"), for its wording; else null. */
+    kind: 'stable' | 'family' | null;
     /** That app's name for the person's organization ("Sofies heste"), prefilled; else null. */
     suggestedName: string | null;
     me: { name: string; email: string | null; initial: string };
@@ -42,15 +42,15 @@ export default function CreateOrganization({
         <div>
             <h1 className="auth-title">
                 {t(
-                    kind === 'stable'
-                        ? 'oauth.create_organization.kinds.stable.heading'
+                    kind !== null
+                        ? (`oauth.create_organization.kinds.${kind}.heading` as const)
                         : 'oauth.create_organization.heading',
                 )}
             </h1>
             <p className="mt-1.5 text-sm" style={{ color: 'var(--muted)' }}>
                 {rich(
-                    kind === 'stable'
-                        ? 'oauth.create_organization.kinds.stable.lead'
+                    kind !== null
+                        ? (`oauth.create_organization.kinds.${kind}.lead` as const)
                         : 'oauth.create_organization.lead',
                     {
                         client: <b>{client.name}</b>,
@@ -70,8 +70,8 @@ export default function CreateOrganization({
             >
                 <Field
                     label={t(
-                        kind === 'stable'
-                            ? 'oauth.create_organization.kinds.stable.name_label'
+                        kind !== null
+                            ? (`oauth.create_organization.kinds.${kind}.name_label` as const)
                             : 'oauth.create_organization.name_label',
                     )}
                     error={form.errors.name}

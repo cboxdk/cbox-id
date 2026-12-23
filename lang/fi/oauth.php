@@ -88,6 +88,11 @@ return [
                 'lead' => 'Tallisi sovelluksessa :client. Sinusta tulee tallin omistaja, ja pääset kutsumaan muita mukaan tallin luomisen jälkeen.',
                 'name_label' => 'Tallin nimi',
             ],
+            'family' => [
+                'heading' => 'Luo perheesi',
+                'lead' => 'Perheesi palvelussa :client. Sinusta tulee sen omistaja, ja voit kutsua muun perheen, kun olet sisällä.',
+                'name_label' => 'Perheen nimi',
+            ],
         ],
     ],
     'device' => [

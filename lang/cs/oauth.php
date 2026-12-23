@@ -88,6 +88,11 @@ return [
                 'lead' => 'Vaše stáj v aplikaci :client. Budete jejím vlastníkem a po vstupu do ní budete moci pozvat další lidi.',
                 'name_label' => 'Název stáje',
             ],
+            'family' => [
+                'heading' => 'Vytvořte svou rodinu',
+                'lead' => 'Vaše rodina v :client. Stanete se jejím vlastníkem a po přihlášení můžete pozvat zbytek rodiny.',
+                'name_label' => 'Název rodiny',
+            ],
         ],
     ],
     'device' => [

@@ -88,6 +88,11 @@ return [
                 'lead' => 'Tu cuadra en :client. Serás su propietario y podrás invitar a otras personas una vez dentro.',
                 'name_label' => 'Nombre de la cuadra',
             ],
+            'family' => [
+                'heading' => 'Crea tu familia',
+                'lead' => 'Tu familia en :client. Serás su propietario y podrás invitar al resto de la familia cuando hayas entrado.',
+                'name_label' => 'Nombre de la familia',
+            ],
         ],
     ],
     'device' => [

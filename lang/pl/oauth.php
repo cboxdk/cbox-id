@@ -88,6 +88,11 @@ return [
                 'lead' => 'Twoja stajnia w :client. Będziesz jej właścicielem i będziesz mógł zapraszać ludzi, gdy już zostaniesz członkiem.',
                 'name_label' => 'Nazwa stajni',
             ],
+            'family' => [
+                'heading' => 'Utwórz swoją rodzinę',
+                'lead' => 'Twoja rodzina w :client. Zostaniesz jej właścicielem i po wejściu możesz zaprosić resztę rodziny.',
+                'name_label' => 'Nazwa rodziny',
+            ],
         ],
     ],
     'device' => [

@@ -88,6 +88,11 @@ return [
                 'lead' => 'Stallen din i :client. Du blir eier og kan invitere andre når du er inne.',
                 'name_label' => 'Stallens navn',
             ],
+            'family' => [
+                'heading' => 'Opprett familien din',
+                'lead' => 'Familien din i :client. Du blir eier og kan invitere resten av familien når du er inne.',
+                'name_label' => 'Familiens navn',
+            ],
         ],
     ],
     'device' => [

@@ -401,15 +401,19 @@ it('words the create step as the granted app\'s kind and prefills its name, and 
     // fills on a console request; this realm's test host never runs it.
     URL::defaults(['org' => $acme->slug]);
     $clientId = noOrgClient();
+    $family = noOrgClient();
     $other = noOrgClient();
     config(['cbox-id.signup.personal_organization_apps' => [
         $clientId => ['name' => '{first_name_possessive} heste', 'kind' => 'stable'],
+        $family => ['name' => '{first_name_possessive} familie', 'kind' => 'family'],
     ]]);
 
     $step = fn (string $id) => test()->get(authorizeRequest(['client_id' => $id, 'redirect_uri' => 'https://app.test/cb', 'prompt' => 'create_organization'])->headers->get('Location'));
 
     $step($clientId)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
         ->component('oauth/create-organization')->where('kind', 'stable')->where('suggestedName', 'Pats heste'));
+    $step($family)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('kind', 'family')->where('suggestedName', 'Pats familie'));
     $step($other)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
         ->where('kind', null)->where('suggestedName', null));
 

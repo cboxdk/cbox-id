@@ -88,6 +88,11 @@ return [
                 'lead' => 'La tua scuderia in :client. Ne diventerai proprietario e potrai invitare altre persone dopo la creazione.',
                 'name_label' => 'Nome della scuderia',
             ],
+            'family' => [
+                'heading' => 'Crea la tua famiglia',
+                'lead' => 'La tua famiglia in :client. Ne sarai il proprietario e potrai invitare il resto della famiglia una volta entrato.',
+                'name_label' => 'Nome della famiglia',
+            ],
         ],
     ],
     'device' => [
