@@ -141,6 +141,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "GHSA-c6f7-963g-57x7": "robrichards/xmlseclibs RSAKeyValue CPU exhaustion, fixed only in 5.0.3. Accepted by Sylvester on 2026-12-28 because cboxdk/laravel-id and onelogin/php-saml (4.6.0) both cap xmlseclibs at ^4. Remove this entry and require xmlseclibs ^5.0.3 once both allow 5.x."
+            }
         }
     },
     "minimum-stability": "dev",

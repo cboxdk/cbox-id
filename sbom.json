@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:fcd2da9e-a04c-4230-bc8e-f2a11d2f9019",
+    "serialNumber": "urn:uuid:7672d1dd-c165-4059-be3a-b2deed342e59",
     "version": 1,
     "metadata": {
         "tools": [
@@ -565,11 +565,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/egulias/email-validator@4.0.5",
+            "bom-ref": "pkg:composer/egulias/email-validator@4.0.7",
             "group": "egulias",
             "name": "email-validator",
-            "version": "4.0.5",
-            "purl": "pkg:composer/egulias/email-validator@4.0.5",
+            "version": "4.0.7",
+            "purl": "pkg:composer/egulias/email-validator@4.0.7",
             "description": "A library for validating emails against several RFCs",
             "licenses": [
                 {
@@ -837,11 +837,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/league/commonmark@2.11.1",
+            "bom-ref": "pkg:composer/league/commonmark@2.12.0",
             "group": "league",
             "name": "commonmark",
-            "version": "2.11.1",
-            "purl": "pkg:composer/league/commonmark@2.11.1",
+            "version": "2.12.0",
+            "purl": "pkg:composer/league/commonmark@2.12.0",
             "description": "Highly-extensible PHP Markdown parser which fully supports the CommonMark spec and GitHub-Flavored Markdown (GFM)",
             "licenses": [
                 {
@@ -1013,11 +1013,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/nesbot/carbon@3.15.2",
+            "bom-ref": "pkg:composer/nesbot/carbon@3.17.0",
             "group": "nesbot",
             "name": "carbon",
-            "version": "3.15.2",
-            "purl": "pkg:composer/nesbot/carbon@3.15.2",
+            "version": "3.17.0",
+            "purl": "pkg:composer/nesbot/carbon@3.17.0",
             "description": "An API extension for DateTime that supports 281 different languages.",
             "licenses": [
                 {
@@ -1043,12 +1043,12 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/nette/utils@v4.1.6",
+            "bom-ref": "pkg:composer/nette/utils@v4.1.7",
             "group": "nette",
             "name": "utils",
-            "version": "v4.1.6",
-            "purl": "pkg:composer/nette/utils@v4.1.6",
-            "description": "\ud83d\udee0  Nette Utils: lightweight utilities for string & array manipulation, image handling, safe JSON encoding/decoding, validation, slug or strong password generating etc.",
+            "version": "v4.1.7",
+            "purl": "pkg:composer/nette/utils@v4.1.7",
+            "description": "\ud83d\udee0 Nette Utils: small, well-tested helpers you would otherwise write yourself. Strings and arrays with UTF-8 in mind, safe JSON, images, validators, the file system and more.",
             "licenses": [
                 {
                     "expression": "(BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only)"
