@@ -2576,6 +2576,8 @@ return [
     'projection_a0d1246b29ea' => 'Esta aplicação não pode ter estes âmbitos. :reasons Remova-os ou peça aos administradores do ambiente que permitam que as aplicações das organizações os solicitem.',
     'projection_fa2d23938835' => 'Esta aplicação não pode ter este âmbito. :reasons Remova-o ou peça aos administradores do ambiente que permitam que as aplicações das organizações o solicitem.',
     'projection_bb4afb17f223' => '":scope" pertence à API :name (:identifier), que o reserva para as aplicações do próprio ambiente.',
+    'scope_not_on_resource' => '":scope" está no espaço de nomes :namespace de :owners, que não o lista, por isso o Cbox ID omiti-lo-ia de todos os tokens.',
+    'scope_not_on_resource_fix' => 'Esta aplicação não pode ter esse âmbito. :reasons Adicione-o primeiro aos âmbitos do recurso ou remova-o da aplicação.',
     'projection_bf00193d22ca' => '":scope" pertence a uma API de outra organização e só as aplicações dessa organização o podem ter.',
     'projection_dce3f8eae16c' => 'Essa organização está suspensa, pelo que não é possível criar novas chaves nela.',
     'projection_f4c1563cb200' => ':app não disponibiliza chaves de API a esta organização.',

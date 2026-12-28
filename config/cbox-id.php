@@ -103,6 +103,15 @@ return [
             (array) json_decode((string) env('CBOX_ID_PROTECTED_RESOURCES', '[]'), true),
             'is_array',
         )),
+
+        /*
+         * Clients that may hold a scope in a resource's namespace that the resource does not
+         * list (App\Platform\OAuth\ResourceScopeNamespaces refuses everyone else). Name why.
+         */
+        'unlisted_scope_exempt_clients' => [
+            // pentest-fullscope: the security test client registers every scope it can.
+            'cid_01mac0s2r1cx7920gcgbgk1jf9',
+        ],
     ],
 
     /*

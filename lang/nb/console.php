@@ -3192,6 +3192,8 @@ return [
     'projection_13814f592d62' => 'Du har ikke :permissions i :app, så en nøkkel kan ikke få denne tillatelsen. En nøkkel kan bare gjøre det du selv kan gjøre.',
     'projection_a0d1246b29ea' => 'Denne appen kan ikke ha disse tilgangsomfangene. :reasons Fjern dem, eller be miljøets administratorer tillate at organisasjonenes apper ber om dem.',
     'projection_bb4afb17f223' => '«:scope» tilhører API-et :name (:identifier), som reserverer det for miljøets egne apper.',
+    'scope_not_on_resource' => '":scope" ligger i navnerommet :namespace til :owners, som ikke har det på listen, så Cbox ID ville utelatt det fra alle tokener.',
+    'scope_not_on_resource_fix' => 'Denne appen kan ikke ha det omfanget. :reasons Legg det til ressursens omfang først, eller fjern det fra appen.',
     'projection_bf00193d22ca' => '«:scope» tilhører et API som eies av en annen organisasjon, og bare appene til den organisasjonen kan ha det.',
     'projection_f6177d13293c' => 'Du har ikke :permissions i :app, så en nøkkel kan ikke få disse tillatelsene. En nøkkel kan bare gjøre det du selv kan gjøre.',
     'projection_fa2d23938835' => 'Denne appen kan ikke ha dette tilgangsomfanget. :reasons Fjern det, eller be miljøets administratorer tillate at organisasjonenes apper ber om det.',

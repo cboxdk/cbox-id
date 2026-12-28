@@ -3192,6 +3192,8 @@ return [
     'projection_13814f592d62' => 'Sinulla ei ole oikeutta :permissions sovelluksessa :app, joten avainkaan ei voi saada sitä. Avain voi tehdä vain sen, mihin sinulla itselläsi on oikeus.',
     'projection_a0d1246b29ea' => 'Tällä sovelluksella ei saa olla näitä käyttöoikeusalueita. :reasons Poista ne tai pyydä ympäristön ylläpitäjiä sallimaan niiden pyytäminen organisaatioiden sovelluksille.',
     'projection_bb4afb17f223' => '”:scope” kuuluu APIin :name (:identifier), joka varaa sen tämän ympäristön omille sovelluksille.',
+    'scope_not_on_resource' => '":scope" kuuluu nimiavaruuteen :namespace, jonka omistaa :owners, mutta se ei luettele sitä, joten Cbox ID jättäisi sen pois jokaisesta tunnuksesta.',
+    'scope_not_on_resource_fix' => 'Tällä sovelluksella ei voi olla tätä käyttöoikeutta. :reasons Lisää se ensin resurssin käyttöoikeuksiin tai poista se sovelluksesta.',
     'projection_bf00193d22ca' => '”:scope” kuuluu toisen organisaation omistamaan APIin, ja vain kyseisen organisaation sovelluksilla saa olla se.',
     'projection_f6177d13293c' => 'Sinulla ei ole oikeuksia :permissions sovelluksessa :app, joten avainkaan ei voi saada niitä. Avain voi tehdä vain sen, mihin sinulla itselläsi on oikeus.',
     'projection_fa2d23938835' => 'Tällä sovelluksella ei saa olla tätä käyttöoikeusaluetta. :reasons Poista se tai pyydä ympäristön ylläpitäjiä sallimaan sen pyytäminen organisaatioiden sovelluksille.',

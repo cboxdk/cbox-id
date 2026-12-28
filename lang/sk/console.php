@@ -2574,6 +2574,8 @@ return [
     'projection_a0d1246b29ea' => 'Táto aplikácia nesmie mať tieto rozsahy prístupu. :reasons Odoberte ich alebo požiadajte správcov prostredia, aby aplikáciám organizácií umožnili o ne žiadať.',
     'projection_fa2d23938835' => 'Táto aplikácia nesmie mať tento rozsah prístupu. :reasons Odoberte ho alebo požiadajte správcov prostredia, aby aplikáciám organizácií umožnili oň žiadať.',
     'projection_bb4afb17f223' => 'Rozsah ":scope" patrí k API :name (:identifier), ktoré ho vyhradzuje vlastným aplikáciám tohto prostredia.',
+    'scope_not_on_resource' => '„:scope“ patrí do menného priestoru :namespace zdroja :owners, ktorý ho neuvádza, takže by ho Cbox ID vynechal z každého tokenu.',
+    'scope_not_on_resource_fix' => 'Táto aplikácia nemôže mať tento rozsah. :reasons Najprv ho pridajte do rozsahov zdroja, alebo ho z aplikácie odstráňte.',
     'projection_bf00193d22ca' => 'Rozsah ":scope" patrí k API inej organizácie a smú ho mať iba aplikácie tejto organizácie.',
     'projection_dce3f8eae16c' => 'Táto organizácia je pozastavená, takže v nej nemožno vytvárať nové kľúče.',
     'projection_f4c1563cb200' => 'Aplikácia :app tejto organizácii neponúka kľúče API.',

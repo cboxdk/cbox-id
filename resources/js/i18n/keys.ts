@@ -4179,6 +4179,8 @@ export type MessageKey =
     | 'console.scim_write_117daa0d'
     | 'console.scope_5f161c91'
     | 'console.scope_b073f6c6'
+    | 'console.scope_not_on_resource'
+    | 'console.scope_not_on_resource_fix'
     | 'console.scope_part1_removed_apps_that_held_it_keep_it_as_a_type_7572a80d'
     | 'console.scopes_0d5644ff'
     | 'console.scopes_56b3669c'

@@ -3190,6 +3190,8 @@ return [
     'projection_13814f592d62' => 'Sie besitzen :permissions in :app nicht, daher kann ein Schlüssel diese Berechtigung nicht erhalten. Ein Schlüssel kann nur tun, was Sie selbst tun dürfen.',
     'projection_a0d1246b29ea' => 'Diese App darf diese Scopes nicht besitzen. :reasons Entfernen Sie sie oder bitten Sie die Umgebungsadministratoren, Anfragen dafür durch Apps von Organisationen zu erlauben.',
     'projection_bb4afb17f223' => '„:scope“ gehört zur API :name (:identifier), die diesen Scope den eigenen Apps dieser Umgebung vorbehält.',
+    'scope_not_on_resource' => '„:scope“ liegt im Namensraum :namespace von :owners, der es nicht aufführt, daher würde Cbox ID es aus jedem Token weglassen.',
+    'scope_not_on_resource_fix' => 'Diese App darf diesen Scope nicht haben. :reasons Fügen Sie ihn zuerst den Scopes der Ressource hinzu oder entfernen Sie ihn aus der App.',
     'projection_bf00193d22ca' => '„:scope“ gehört zu einer API einer anderen Organisation. Nur Apps dieser Organisation dürfen ihn besitzen.',
     'projection_f6177d13293c' => 'Sie besitzen :permissions in :app nicht, daher kann ein Schlüssel diese Berechtigungen nicht erhalten. Ein Schlüssel kann nur tun, was Sie selbst tun dürfen.',
     'projection_fa2d23938835' => 'Diese App darf diesen Scope nicht besitzen. :reasons Entfernen Sie ihn oder bitten Sie die Umgebungsadministratoren, Anfragen dafür durch Apps von Organisationen zu erlauben.',

@@ -2572,6 +2572,8 @@ return [
     'projection_a0d1246b29ea' => 'Această aplicație nu poate avea aceste domenii de acces. :reasons Eliminați-le sau cereți administratorilor mediului să permită aplicațiilor organizațiilor să le solicite.',
     'projection_fa2d23938835' => 'Această aplicație nu poate avea acest domeniu de acces. :reasons Eliminați-l sau cereți administratorilor mediului să permită aplicațiilor organizațiilor să îl solicite.',
     'projection_bb4afb17f223' => '":scope" aparține API-ului :name (:identifier), care îl rezervă aplicațiilor proprii ale acestui mediu.',
+    'scope_not_on_resource' => '„:scope” se află în spațiul de nume :namespace al :owners, care nu îl listează, așa că Cbox ID l-ar omite din fiecare token.',
+    'scope_not_on_resource_fix' => 'Această aplicație nu poate avea acest domeniu. :reasons Adăugați-l mai întâi la domeniile resursei sau eliminați-l din aplicație.',
     'projection_bf00193d22ca' => '":scope" aparține unui API deținut de altă organizație și numai aplicațiile acelei organizații îl pot avea.',
     'projection_dce3f8eae16c' => 'Acea organizație este suspendată, deci nu se pot crea chei noi în ea.',
     'projection_f4c1563cb200' => ':app nu oferă chei API acestei organizații.',

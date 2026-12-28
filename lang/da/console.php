@@ -2622,6 +2622,8 @@ return [
     'projection_a463253e1e77' => 'Du er ikke aktivt medlem af den organisation.',
     'projection_aada5bb0564f' => 'Din konto er ikke aktiv og kan derfor ikke have en nøgle.',
     'projection_bb4afb17f223' => '»:scope« tilhører API\'et :name (:identifier), som forbeholder rettigheden til dette miljøs egne apps.',
+    'scope_not_on_resource' => '":scope" ligger i navnerummet :namespace hos :owners, som ikke har det på listen, så Cbox ID ville udelade det fra alle tokens.',
+    'scope_not_on_resource_fix' => 'Denne app kan ikke have det scope. :reasons Tilføj det til ressourcens scopes først, eller fjern det fra appen.',
     'projection_bf00193d22ca' => '»:scope« tilhører et API, som en anden organisation ejer. Kun den organisations apps må have rettigheden.',
     'projection_c0b95f451e84' => 'Vælg en dato efter i dag.',
     'projection_c46fba8e0bb7' => 'En organisation',

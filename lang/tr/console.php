@@ -2574,6 +2574,8 @@ return [
     'projection_a0d1246b29ea' => 'Bu uygulama bu erişim kapsamlarına sahip olamaz. :reasons Bunları kaldırın veya ortam yöneticilerinden kuruluş uygulamalarının bu kapsamları istemesine izin vermelerini isteyin.',
     'projection_fa2d23938835' => 'Bu uygulama bu erişim kapsamına sahip olamaz. :reasons Kapsamı kaldırın veya ortam yöneticilerinden kuruluş uygulamalarının bu kapsamı istemesine izin vermelerini isteyin.',
     'projection_bb4afb17f223' => '":scope", :name API’sine (:identifier) aittir ve bu API kapsamı yalnızca bu ortamın kendi uygulamalarına ayırır.',
+    'scope_not_on_resource' => '":scope", :owners kaynağının :namespace ad alanındadır ve kaynak bunu listelemediği için Cbox ID onu her token’dan çıkarır.',
+    'scope_not_on_resource_fix' => 'Bu uygulama bu erişim kapsamına sahip olamaz. :reasons Önce kaynağın kapsamlarına ekleyin veya uygulamadan kaldırın.',
     'projection_bf00193d22ca' => '":scope", başka bir kuruluşun API’sine aittir ve yalnızca o kuruluşun uygulamaları bu kapsama sahip olabilir.',
     'projection_dce3f8eae16c' => 'Bu kuruluş askıya alınmış; bu nedenle kuruluşta yeni anahtar oluşturulamaz.',
     'projection_f4c1563cb200' => ':app bu kuruluşa API anahtarları sunmuyor.',

@@ -3192,6 +3192,8 @@ return [
     'projection_13814f592d62' => 'Je hebt :permissions niet in :app, dus een sleutel kan die machtiging ook niet krijgen. Een sleutel kan alleen doen wat je zelf mag doen.',
     'projection_a0d1246b29ea' => 'Deze app mag die scopes niet hebben. :reasons Verwijder ze of vraag de omgevingsbeheerders om apps van organisaties toe te staan ze aan te vragen.',
     'projection_bb4afb17f223' => '‘:scope’ hoort bij API :name (:identifier), die deze scope voorbehoudt aan de eigen apps van deze omgeving.',
+    'scope_not_on_resource' => '":scope" valt in de naamruimte :namespace van :owners, die het niet vermeldt, dus Cbox ID zou het uit elk token weglaten.',
+    'scope_not_on_resource_fix' => 'Deze app mag die scope niet hebben. :reasons Voeg hem eerst toe aan de scopes van de resource, of verwijder hem uit de app.',
     'projection_bf00193d22ca' => '‘:scope’ hoort bij een API van een andere organisatie en alleen apps van die organisatie mogen deze hebben.',
     'projection_f6177d13293c' => 'Je hebt :permissions niet in :app, dus een sleutel kan die machtigingen ook niet krijgen. Een sleutel kan alleen doen wat je zelf mag doen.',
     'projection_fa2d23938835' => 'Deze app mag die scope niet hebben. :reasons Verwijder deze of vraag de omgevingsbeheerders om apps van organisaties toe te staan deze aan te vragen.',

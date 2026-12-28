@@ -44,6 +44,7 @@ use App\Platform\Integrations\SsrfToggles;
 use App\Platform\Keys\TransitionalOrganizationApiKeys;
 use App\Platform\Mfa\PhoneApprovalOrigin;
 use App\Platform\OAuth\PlatformRealmClients;
+use App\Platform\OAuth\ResourceScopeNamespaces;
 use App\Platform\OAuth\RootMcpAudiences;
 use App\Platform\OAuth\RootMcpSelfRegisteredScopes;
 use App\Platform\OrganizationApiContext;
@@ -80,6 +81,7 @@ use Cbox\Id\OAuthServer\Contracts\BackchannelAuthentication;
 use Cbox\Id\OAuthServer\Contracts\ProtectedResources;
 use Cbox\Id\OAuthServer\Contracts\TokenExchange;
 use Cbox\Id\OAuthServer\Contracts\TokenIntrospector;
+use Cbox\Id\OAuthServer\Models\Client;
 use Cbox\Id\OAuthServer\Support\SelfRegisteredScopes;
 use Cbox\Id\Organization\Enums\MembershipRole;
 use Cbox\Id\Organization\Models\Membership;
@@ -307,6 +309,9 @@ class AppServiceProvider extends ServiceProvider
         // No environment takes a slug the platform's own hosts use (`api`, `app`, …).
         ReservedEnvironmentSlugs::guard();
         PlatformRealmClients::guard();
+
+        // No client is stored holding a scope its resource would silently drop from every token.
+        Client::saving(static fn (Client $client) => app(ResourceScopeNamespaces::class)->assertListed($client));
 
         // Contributed to `cbox-id:doctor` rather than shipped as a second health command.
         // A deployment claiming a shape it cannot serve fails silently, so the only thing
