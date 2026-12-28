@@ -31,8 +31,8 @@ use Cbox\Id\OAuthServer\RegisteredApiAudienceResolver;
  * scripts that write the model directly. Like the framework's own rule on that hook, an
  * update judges only the scopes it ADDS, so a client that already holds one stays editable.
  *
- * Cbox ID's own scopes are never judged: they are the issuer's, served whatever a resource
- * happens to list in the same namespace (`users:`, `roles:` on this app's `/mcp`).
+ * Cbox ID's own scopes are never judged and claim no namespace: they are the issuer's, and
+ * their names are generic (`users:`, `roles:`, `events:` on this app's `/mcp`).
  */
 final readonly class ResourceScopeNamespaces
 {
@@ -73,11 +73,9 @@ final readonly class ResourceScopeNamespaces
      */
     private function unlisted(Client $client, array $scopes): array
     {
-        $own = $this->catalog->keys();
-        $scopes = array_values(array_filter($scopes, static fn (string $scope): bool => self::namespaceOf($scope) !== null
-            && ! ProtocolScope::isProtocol($scope)
-            && ! ScopeRegistry::knows($scope)
-            && ! in_array($scope, $own, true)));
+        $catalog = $this->catalog->keys();
+        $own = static fn (string $scope): bool => ProtocolScope::isProtocol($scope) || ScopeRegistry::knows($scope) || in_array($scope, $catalog, true);
+        $scopes = array_values(array_filter($scopes, static fn (string $scope): bool => self::namespaceOf($scope) !== null && ! $own($scope)));
 
         if ($scopes === []) {
             return [];
@@ -97,10 +95,12 @@ final readonly class ResourceScopeNamespaces
             $listed[$scope] = $owner;
         }
 
+        // Cbox ID's own scopes claim no namespace: `events:read` on this app's `/mcp` does not
+        // make `events:subscribe`, Commerce's, a scope of Cbox ID's.
         foreach ($listed as $scope => $owner) {
             $namespace = self::namespaceOf((string) $scope);
 
-            if ($namespace !== null) {
+            if ($namespace !== null && ! $own((string) $scope)) {
                 $owners[$namespace][$owner] = $owner;
             }
         }

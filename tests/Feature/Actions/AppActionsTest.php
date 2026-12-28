@@ -310,13 +310,14 @@ it('refuses a scope its protected resource or registered API does not list, nami
     $held = appActionsWebApp($key, ['scopes' => ['openid', 'minder:plates:produce']]);
     config(['cbox-id.oauth.protected_resources' => [['identifier' => 'https://api.minder.example', 'scopes' => ['minder:plates:read']]]]);
 
-    $app = appActionsWebApp($key, ['scopes' => ['openid', 'minder:plates:read', 'reports:read']]);
+    // Cbox ID's own scopes claim no namespace: its `/mcp` lists `events:read`, Commerce owns `events:subscribe`.
+    $app = appActionsWebApp($key, ['scopes' => ['openid', 'minder:plates:read', 'reports:read', 'events:subscribe']]);
 
     $refused = $this->withToken($key)->putJson("/api/v1/apps/{$app['id']}/scopes", ['scopes' => ['openid', 'minder:plates:read', 'minder:plates:produce']])
         ->assertUnprocessable()->assertJsonPath('error', 'scope_not_grantable');
 
     expect($refused->json('message'))->toContain('minder:plates:produce')->toContain('https://api.minder.example')
-        ->and(Client::query()->findOrFail($app['id'])->scopes)->toEqualCanonicalizing(['openid', 'minder:plates:read', 'reports:read']);
+        ->and(Client::query()->findOrFail($app['id'])->scopes)->toEqualCanonicalizing(['openid', 'minder:plates:read', 'reports:read', 'events:subscribe']);
 
     // A registered API owns its namespace the same way, at creation as at an edit.
     $this->withToken($key)->postJson('/api/v1/apis', [
