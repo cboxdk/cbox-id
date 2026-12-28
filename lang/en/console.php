@@ -2622,6 +2622,8 @@ return [
     'projection_a463253e1e77' => 'You are not an active member of that organization.',
     'projection_aada5bb0564f' => 'Your account is not active, so it cannot hold a key.',
     'projection_bb4afb17f223' => '":scope" belongs to the :name API (:identifier), which keeps it for this environment\'s own apps.',
+    'scope_not_on_resource' => '":scope" is in the :namespace namespace of :owners, which does not list it, so Cbox ID would leave it out of every token.',
+    'scope_not_on_resource_fix' => 'This app may not hold that scope. :reasons Add it to the resource\'s scopes first, or remove it from the app.',
     'projection_bf00193d22ca' => '":scope" belongs to an API another organization owns, and only that organization\'s apps may hold it.',
     'projection_c0b95f451e84' => 'Choose a date after today.',
     'projection_c46fba8e0bb7' => 'An organization',

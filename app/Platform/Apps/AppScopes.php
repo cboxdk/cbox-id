@@ -9,6 +9,7 @@ use App\Http\Props\Console\ApiScopeOptionProps;
 use App\Http\Props\Console\AppAudienceProps;
 use App\Platform\Actions\ActionMessage;
 use App\Platform\Actions\FrameworkMessage;
+use App\Platform\OAuth\Exceptions\ScopeNotOnResource;
 use App\Platform\ScopeCatalog;
 use Cbox\Id\Kernel\Tenancy\Contracts\IssuerResolver;
 use Cbox\Id\OAuthServer\Contracts\Apis;
@@ -191,6 +192,10 @@ final readonly class AppScopes
      */
     public function explain(ScopeNotGrantable $refused, ScopeHolder $holder): string|ActionMessage
     {
+        if ($refused instanceof ScopeNotOnResource) {
+            return $refused->explained();
+        }
+
         $registered = $this->registeredAmong($holder, $refused->scopes);
         $sentences = [];
 

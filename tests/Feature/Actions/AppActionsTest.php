@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Platform\Actions\Idempotency\IdempotencyRecord;
+use App\Platform\OAuth\Exceptions\ScopeNotOnResource;
 use Cbox\Id\AccessControl\Contracts\ManifestFetcher;
 use Cbox\Id\AccessControl\Manifest\DeclaredRole;
 use Cbox\Id\AccessControl\Manifest\Manifest;
@@ -295,6 +296,50 @@ it('replaces the scope set, and refuses a registered API\'s scope the app\'s own
     // An empty set is a set: the one that removes every scope.
     $this->withToken($key)->putJson("/api/v1/apps/{$app['id']}/scopes", ['scopes' => []])
         ->assertOk()->assertJsonPath('data.scopes', []);
+});
+
+/*
+ * A scope in a namespace a protected resource or registered API owns, which none of them
+ * lists, is dropped from every token without an error — so it is refused when stored, on
+ * every door, naming the scope and the resource. The Minder app lost minder:plates:produce
+ * for a week this way. A client already holding one stays editable, and an exempt client
+ * (the pentest client) may still be given one.
+ */
+it('refuses a scope its protected resource or registered API does not list, naming both', function (): void {
+    [$key] = appActionsKey([EnvironmentApiScope::AppsRead, EnvironmentApiScope::AppsWrite, EnvironmentApiScope::ApisWrite]);
+    $held = appActionsWebApp($key, ['scopes' => ['openid', 'minder:plates:produce']]);
+    config(['cbox-id.oauth.protected_resources' => [['identifier' => 'https://api.minder.example', 'scopes' => ['minder:plates:read']]]]);
+
+    $app = appActionsWebApp($key, ['scopes' => ['openid', 'minder:plates:read', 'reports:read']]);
+
+    $refused = $this->withToken($key)->putJson("/api/v1/apps/{$app['id']}/scopes", ['scopes' => ['openid', 'minder:plates:read', 'minder:plates:produce']])
+        ->assertUnprocessable()->assertJsonPath('error', 'scope_not_grantable');
+
+    expect($refused->json('message'))->toContain('minder:plates:produce')->toContain('https://api.minder.example')
+        ->and(Client::query()->findOrFail($app['id'])->scopes)->toEqualCanonicalizing(['openid', 'minder:plates:read', 'reports:read']);
+
+    // A registered API owns its namespace the same way, at creation as at an edit.
+    $this->withToken($key)->postJson('/api/v1/apis', [
+        'identifier' => 'https://api.ledger.example',
+        'name' => 'Ledger',
+        'scopes' => [['key' => 'ledger:close', 'tenant_requestable' => true]],
+    ])->assertCreated();
+
+    expect($this->withToken($key)->postJson('/api/v1/apps', ['name' => 'Books', 'type' => 'web', 'redirect_uris' => ['https://books.example/cb'], 'scopes' => ['ledger:open']])
+        ->assertUnprocessable()->assertJsonPath('error', 'scope_not_grantable')->json('message'))
+        ->toContain('ledger:open')->toContain('https://api.ledger.example');
+
+    // Every writer converges on the model: a provisioning script's registry call is refused too.
+    expect(fn () => app(ClientRegistry::class)->register(new NewClient(name: 'Provisioned', type: ClientType::Public, redirectUris: ['https://p.example/cb'], scopes: ['minder:plates:produce'])))
+        ->toThrow(ScopeNotOnResource::class, 'https://api.minder.example');
+
+    // Held before the rule: the app still saves an edit that keeps it.
+    $this->withToken($key)->putJson("/api/v1/apps/{$held['id']}/scopes", ['scopes' => ['openid', 'email', 'minder:plates:produce']])->assertOk();
+
+    // Exempt by name: the pentest client keeps registering every scope it can.
+    config(['cbox-id.oauth.unlisted_scope_exempt_clients' => [Client::query()->findOrFail($app['id'])->client_id]]);
+
+    $this->withToken($key)->putJson("/api/v1/apps/{$app['id']}/scopes", ['scopes' => ['openid', 'minder:plates:produce']])->assertOk();
 });
 
 /*

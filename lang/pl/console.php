@@ -2576,6 +2576,8 @@ return [
     'projection_a0d1246b29ea' => 'Ta aplikacja nie może mieć tych zakresów. :reasons Usuń je lub poproś administratorów środowiska, aby pozwolili aplikacjom organizacji o nie prosić.',
     'projection_fa2d23938835' => 'Ta aplikacja nie może mieć tego zakresu. :reasons Usuń go lub poproś administratorów środowiska, aby pozwolili aplikacjom organizacji o niego prosić.',
     'projection_bb4afb17f223' => '":scope" należy do API :name (:identifier), które udostępnia go tylko własnym aplikacjom tego środowiska.',
+    'scope_not_on_resource' => '„:scope” należy do przestrzeni nazw :namespace zasobu :owners, który go nie wymienia, więc Cbox ID pominąłby go w każdym tokenie.',
+    'scope_not_on_resource_fix' => 'Ta aplikacja nie może mieć tego zakresu. :reasons Najpierw dodaj go do zakresów zasobu albo usuń go z aplikacji.',
     'projection_bf00193d22ca' => '":scope" należy do API innej organizacji i tylko aplikacje tej organizacji mogą go mieć.',
     'projection_dce3f8eae16c' => 'Ta organizacja jest zawieszona, więc nie można w niej tworzyć nowych kluczy.',
     'projection_f4c1563cb200' => ':app nie udostępnia kluczy API tej organizacji.',

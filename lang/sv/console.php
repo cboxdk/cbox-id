@@ -3190,6 +3190,8 @@ return [
     'projection_13814f592d62' => 'Du har inte :permissions i :app, så en nyckel kan inte få den behörigheten. En nyckel får bara göra det du själv får göra.',
     'projection_a0d1246b29ea' => 'Den här appen får inte ha dessa behörighetsomfång. :reasons Ta bort dem eller be miljöns administratörer tillåta att organisationers appar begär dem.',
     'projection_bb4afb17f223' => '”:scope” tillhör API:et :name (:identifier), som reserverar det för miljöns egna appar.',
+    'scope_not_on_resource' => '":scope" ligger i namnrymden :namespace hos :owners, som inte listar det, så Cbox ID skulle utelämna det från varje token.',
+    'scope_not_on_resource_fix' => 'Den här appen kan inte ha det omfånget. :reasons Lägg först till det i resursens omfång, eller ta bort det från appen.',
     'projection_bf00193d22ca' => '”:scope” tillhör ett API som ägs av en annan organisation, och bara den organisationens appar får ha det.',
     'projection_f6177d13293c' => 'Du har inte :permissions i :app, så en nyckel kan inte få de behörigheterna. En nyckel får bara göra det du själv får göra.',
     'projection_fa2d23938835' => 'Den här appen får inte ha det behörighetsomfånget. :reasons Ta bort det eller be miljöns administratörer tillåta att organisationers appar begär det.',

@@ -2573,6 +2573,8 @@ return [
     'projection_a0d1246b29ea' => 'Ez az alkalmazás nem rendelkezhet ezekkel a hozzáférési körökkel. :reasons Távolítsa el őket, vagy kérje meg a környezet rendszergazdáit, hogy a szervezetek alkalmazásai kérhessék őket.',
     'projection_fa2d23938835' => 'Ez az alkalmazás nem rendelkezhet ezzel a hozzáférési körrel. :reasons Távolítsa el, vagy kérje meg a környezet rendszergazdáit, hogy a szervezetek alkalmazásai kérhessék.',
     'projection_bb4afb17f223' => 'A(z) ":scope" a(z) :name API-hoz (:identifier) tartozik, amely kizárólag a környezet saját alkalmazásainak tartja fenn.',
+    'scope_not_on_resource' => 'A(z) „:scope” a(z) :owners :namespace névterébe tartozik, amely nem sorolja fel, ezért a Cbox ID minden tokenből kihagyná.',
+    'scope_not_on_resource_fix' => 'Ez az alkalmazás nem kaphatja meg ezt a hatókört. :reasons Először vegye fel az erőforrás hatókörei közé, vagy távolítsa el az alkalmazásból.',
     'projection_bf00193d22ca' => 'A(z) ":scope" egy másik szervezet API-jához tartozik, és csak annak a szervezetnek az alkalmazásai rendelkezhetnek vele.',
     'projection_dce3f8eae16c' => 'Az adott szervezet fel van függesztve, ezért nem hozhatók létre benne új kulcsok.',
     'projection_f4c1563cb200' => 'A(z) :app nem biztosít API-kulcsokat ennek a szervezetnek.',

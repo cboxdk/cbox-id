@@ -2573,6 +2573,8 @@ return [
     'projection_a0d1246b29ea' => 'Ova aplikacija ne smije imati te opsege pristupa. :reasons Uklonite ih ili zamolite administratore okruženja da aplikacijama organizacija dopuste njihovo traženje.',
     'projection_fa2d23938835' => 'Ova aplikacija ne smije imati taj opseg pristupa. :reasons Uklonite ga ili zamolite administratore okruženja da aplikacijama organizacija dopuste njegovo traženje.',
     'projection_bb4afb17f223' => '":scope" pripada API-ju :name (:identifier), koji ga rezervira za vlastite aplikacije ovog okruženja.',
+    'scope_not_on_resource' => '„:scope” je u imenskom prostoru :namespace resursa :owners, koji ga ne navodi, pa bi ga Cbox ID izostavio iz svakog tokena.',
+    'scope_not_on_resource_fix' => 'Ova aplikacija ne može imati taj opseg. :reasons Najprije ga dodajte u opsege resursa ili ga uklonite iz aplikacije.',
     'projection_bf00193d22ca' => '":scope" pripada API-ju druge organizacije i smiju ga imati samo aplikacije te organizacije.',
     'projection_dce3f8eae16c' => 'Ta je organizacija suspendirana, pa u njoj nije moguće izrađivati nove ključeve.',
     'projection_f4c1563cb200' => ':app ne nudi API ključeve ovoj organizaciji.',

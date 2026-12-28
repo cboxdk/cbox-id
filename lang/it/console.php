@@ -3192,6 +3192,8 @@ return [
     'projection_13814f592d62' => 'Non hai :permissions in :app, quindi una chiave non può ricevere questa autorizzazione. Una chiave può fare solo ciò che puoi fare tu.',
     'projection_a0d1246b29ea' => 'Questa app non può avere questi ambiti. :reasons Rimuovili o chiedi agli amministratori dell’ambiente di consentirne la richiesta alle app delle organizzazioni.',
     'projection_bb4afb17f223' => '«:scope» appartiene all’API :name (:identifier), che lo riserva alle app proprie di questo ambiente.',
+    'scope_not_on_resource' => '":scope" è nello spazio dei nomi :namespace di :owners, che non lo elenca, quindi Cbox ID lo ometterebbe da ogni token.',
+    'scope_not_on_resource_fix' => 'Questa app non può avere quell’ambito. :reasons Aggiungilo prima agli ambiti della risorsa oppure rimuovilo dall’app.',
     'projection_bf00193d22ca' => '«:scope» appartiene a un’API di un’altra organizzazione e solo le app di quell’organizzazione possono averlo.',
     'projection_f6177d13293c' => 'Non hai :permissions in :app, quindi una chiave non può ricevere queste autorizzazioni. Una chiave può fare solo ciò che puoi fare tu.',
     'projection_fa2d23938835' => 'Questa app non può avere questo ambito. :reasons Rimuovilo o chiedi agli amministratori dell’ambiente di consentirne la richiesta alle app delle organizzazioni.',

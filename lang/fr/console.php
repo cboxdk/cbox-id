@@ -3192,6 +3192,8 @@ return [
     'projection_13814f592d62' => 'Vous ne détenez pas :permissions dans :app, donc une clé ne peut pas recevoir cette permission. Une clé ne peut faire que ce que vous pouvez faire vous-même.',
     'projection_a0d1246b29ea' => 'Cette application ne peut pas détenir ces portées. :reasons Retirez-les ou demandez aux administrateurs de l’environnement d’autoriser les applications des organisations à les demander.',
     'projection_bb4afb17f223' => '« :scope » appartient à l’API :name (:identifier), qui la réserve aux applications propres à cet environnement.',
+    'scope_not_on_resource' => '« :scope » appartient à l’espace de noms :namespace de :owners, qui ne le liste pas : Cbox ID l’omettrait donc de chaque jeton.',
+    'scope_not_on_resource_fix' => 'Cette application ne peut pas avoir cette portée. :reasons Ajoutez-la d’abord aux portées de la ressource, ou retirez-la de l’application.',
     'projection_bf00193d22ca' => '« :scope » appartient à une API détenue par une autre organisation ; seules les applications de cette organisation peuvent la détenir.',
     'projection_f6177d13293c' => 'Vous ne détenez pas :permissions dans :app, donc une clé ne peut pas recevoir ces permissions. Une clé ne peut faire que ce que vous pouvez faire vous-même.',
     'projection_fa2d23938835' => 'Cette application ne peut pas détenir cette portée. :reasons Retirez-la ou demandez aux administrateurs de l’environnement d’autoriser les applications des organisations à la demander.',
