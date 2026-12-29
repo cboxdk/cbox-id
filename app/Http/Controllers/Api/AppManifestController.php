@@ -50,7 +50,13 @@ final class AppManifestController
             return new JsonResponse(['error' => 'invalid_manifest', 'message' => $e->getMessage()], 422);
         }
 
-        $result = $manifests->sync($token->clientId, $manifest);
+        try {
+            $result = $manifests->sync($token->clientId, $manifest);
+        } catch (InvalidManifest $e) {
+            // A declared API this app may not serve (another app's, a registered API, a
+            // domain it does not sign in on: ADR 0004). Refused whole, like a malformed one.
+            return new JsonResponse(['error' => 'invalid_manifest', 'message' => $e->getMessage()], 422);
+        }
 
         return new JsonResponse([
             'client_id' => $token->clientId,
@@ -61,6 +67,9 @@ final class AppManifestController
             'permissions_declared' => $result->permissionsDeclared,
             'orphaned_roles' => $result->orphanedRoleKeys,
             'orphaned_permissions' => $result->orphanedPermissionKeys,
+            // The API Cbox ID now serves for this app (ADR 0004), so the SDK can tell a
+            // declaration that was taken from one an older Cbox ID ignored.
+            'resource' => $manifests->current($token->clientId)?->resource_identifier,
         ]);
     }
 }
