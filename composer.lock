@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d331d58842355b8abd0db8ac9d9b5929",
+    "content-hash": "cd59985bac9ad664345cb537a3086e92",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -915,16 +915,16 @@
         },
         {
             "name": "cboxdk/laravel-id",
-            "version": "v2.13.0",
+            "version": "v2.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cboxdk/laravel-id.git",
-                "reference": "649291696e22d1f35fa1f764a5ba55ae08315a21"
+                "reference": "649dd63f364b6b0179002684423b5c5415f5d6dc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cboxdk/laravel-id/zipball/649291696e22d1f35fa1f764a5ba55ae08315a21",
-                "reference": "649291696e22d1f35fa1f764a5ba55ae08315a21",
+                "url": "https://api.github.com/repos/cboxdk/laravel-id/zipball/649dd63f364b6b0179002684423b5c5415f5d6dc",
+                "reference": "649dd63f364b6b0179002684423b5c5415f5d6dc",
                 "shasum": ""
             },
             "require": {
@@ -987,9 +987,9 @@
             ],
             "support": {
                 "issues": "https://github.com/cboxdk/laravel-id/issues",
-                "source": "https://github.com/cboxdk/laravel-id/tree/v2.13.0"
+                "source": "https://github.com/cboxdk/laravel-id/tree/v2.14.0"
             },
-            "time": "2026-12-29T12:31:17+00:00"
+            "time": "2026-12-29T21:18:51+00:00"
         },
         {
             "name": "cboxdk/laravel-postal",

@@ -6,9 +6,10 @@ weight: 4
 
 # ADR-0004: A product's API scopes come from one file in its own repository
 
-- Status: proposed 2026-12-29 (agent). Step 6 of the plan Sylvester approved
-  ([Brain mem_RZ3RxHZvs6958obNI1Qo03](https://app.cboxbrain.com/orgs/cbox/memories/mem_RZ3RxHZvs6958obNI1Qo03)); the
-  coordinator left the format to the agent. Requested from thread T-01a29a2b-553e-705e-8e1b-180b203143f2.
+- Status: accepted 2026-12-29 by Sylvester (»Godkend ADR-0004«,
+  [Brain mem_M5qSVmSE2j3s9hiKrTQQS4](https://app.cboxbrain.com/orgs/cbox/memories/mem_M5qSVmSE2j3s9hiKrTQQS4)).
+  Proposed the same day as step 6 of the plan he approved
+  ([Brain mem_RZ3RxHZvs6958obNI1Qo03](https://app.cboxbrain.com/orgs/cbox/memories/mem_RZ3RxHZvs6958obNI1Qo03)).
 
 ## Context
 
@@ -36,18 +37,25 @@ Værksted for a week (Brain mem_RJFg3DiZaeHNYjyH2X1GHc). Infra now checks (2) ag
    scope (Minder's `minder:plates:admin`, held through `minder:plates:produce`) are not in it.
 2. **The product's CI guards it.** A test fails when the file differs from the scopes the code knows, and when an
    operation needs a scope that is not in the file and not derived from one that is.
-3. **Cbox ID derives from it (later step).** `cbox-id:publish-manifest` sends the file with the roles manifest. Cbox ID
-   then lists exactly those scopes on the resource and keeps the product's first-party clients registered for them, so
-   `CBOX_ID_PROTECTED_RESOURCES` and the one-off scope scripts go for products. Until then, infra's resource list is
-   checked against the file by hand when a scope changes.
+3. **Cbox ID derives the resource from it.** `cbox-id:publish-manifest` (laravel-id-client 0.20.1) sends the file as
+   the manifest's `resource`, and Cbox ID (laravel-id 2.14) serves exactly those scopes for the API, so the product's
+   entry in `CBOX_ID_PROTECTED_RESOURCES` goes. Only the product's own client may declare it: the identifier must be on
+   the domain of one of its redirect URIs, the first client to declare it holds it, and a configured entry with the
+   same identifier wins while it exists. A manifest without `resource` leaves a declared one in place.
+4. **Clients keep their own scopes.** A product's app client deliberately holds fewer scopes than its API takes (no
+   `organization:admin`, no `webhooks:write`), so the file cannot say which client gets which. Client scopes stay
+   registered in Cbox ID, and infra's scope check (`scripts/cbox_id_scope_check.py`) compares them with the
+   configured and the declared resources on every push and every `drift`: a client asking for a scope its product's
+   file dropped fails there.
 
 ## Rollout
 
 1. Foderplan, Minder and Hverdag commit the file and the test (done with this ADR).
 2. laravel-id-client sends `cbox-id-scopes.json` with the manifest; laravel-id stores it per client and serves it as the
-   protected resource. Needs releases of both.
-3. infra drops the product resources from `CBOX_ID_PROTECTED_RESOURCES` and the product clients from
-   `infra/cbox-id-client-scopes.json` once Cbox ID serves them from the manifest.
+   protected resource (laravel-id 2.14, laravel-id-client 0.20.1).
+3. infra drops the product resources from `CBOX_ID_PROTECTED_RESOURCES` once Cbox ID serves them from the manifest,
+   after checking that the declared scopes equal the configured ones. The scope check reads the declared resources
+   from Cbox ID and from `infra/cbox-id-declared-resources.json` in CI.
 
 ## Consequences
 
@@ -55,4 +63,5 @@ Værksted for a week (Brain mem_RJFg3DiZaeHNYjyH2X1GHc). Infra now checks (2) ag
 - A new scope reaches Cbox ID with the product's release, not with a separate infra change, and with ADR-0003 it
   reaches signed-in people on their next refresh.
 - The file is a contract: removing a scope from it removes it from every token, so a review sees it.
-- Today Foderplan's resource still lists `foderplan:sessions:write`, which no operation uses; step 3 removes it.
+- Foderplan's configured resource listed `foderplan:sessions:write`, which no operation uses; the manifest does not,
+  so step 3 removes it from tokens. No client holds it.

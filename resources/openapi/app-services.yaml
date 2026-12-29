@@ -665,6 +665,21 @@ components:
                 type: array
                 items: *id001
               tenant_assignable: *id002
+        resource:
+          description: The API this app serves and every scope a token for it may carry (ADR 0004). On the domain of one of the app's redirect URIs; held by the first app to declare it. Omitted leaves a declared API in place.
+          type: object
+          required:
+          - identifier
+          - scopes
+          properties:
+            identifier:
+              type: string
+              format: uri
+            name: *id001
+            scopes:
+              type: array
+              minItems: 1
+              items: *id001
     ManifestReceipt:
       type: object
       required:
@@ -691,6 +706,11 @@ components:
         orphaned_permissions:
           type: array
           items: *id001
+        resource:
+          description: The API Cbox ID serves for this app, or null.
+          type:
+          - string
+          - 'null'
     PropertyPatch:
       type: object
       required:
