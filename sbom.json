@@ -1,7 +1,7 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:ee21dfd1-f863-4094-b155-384edc3c0aa6",
+    "serialNumber": "urn:uuid:6d0c87bf-3f74-4d09-969f-7922875e7fd3",
     "version": 1,
     "metadata": {
         "tools": [
@@ -229,11 +229,11 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/cboxdk/laravel-id@v2.12.0",
+            "bom-ref": "pkg:composer/cboxdk/laravel-id@v2.13.0",
             "group": "cboxdk",
             "name": "laravel-id",
-            "version": "v2.12.0",
-            "purl": "pkg:composer/cboxdk/laravel-id@v2.12.0",
+            "version": "v2.13.0",
+            "purl": "pkg:composer/cboxdk/laravel-id@v2.13.0",
             "description": "cboxdk/laravel-id: a Laravel-native auth and identity framework. AuthN, SSO/SAML, SCIM, OAuth/OIDC provider, RBAC, billing-fed entitlements, tamper-evident audit.",
             "licenses": [
                 {
