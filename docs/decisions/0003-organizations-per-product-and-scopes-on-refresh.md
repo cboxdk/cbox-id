@@ -67,6 +67,25 @@ enrolled by a person's action in the product, and Billing reports it with the we
 - The apps can drop their "re-login when scopes grow" code once they send their scopes on refresh
   (laravel-id-client).
 
+## Amendment 2026-12-29: an existing organization can join a product, by its owner
+
+Sylvester tested Minder build 40: switching families works, but »Opret ny« could only make a new organization.
+His words: »Opret ny, men vælg at oprette en ny eller oprette familie på en eksisterende org?«, then »Kun ejere må
+tilmelde, ikke admins« (Brain mem_ALxjGaKN9hfnL5GEyxDtsN).
+
+1. **The app is told which organizations the person could bring in.** Beside `organizations`, under the same scope,
+   the claim `addable_organizations` lists the organizations the person **owns** that the client is not shown
+   (laravel-id 2.13). It comes from Cbox ID, which alone knows every membership and role, not from the
+   product-filtered list. It is `[]` for a client that is shown everything.
+2. **The person enters it as any other organization.** The switch on refresh is not narrowed (decision 2), so the
+   app moves the sign-in into the chosen organization without the browser, and the product's server enrolls the
+   token's organization in Billing (cbox-billing ADR 0006).
+3. **Billing checks the owner itself.** An app's own client-credentials token may now carry `members:read` on the
+   environment plane (`AppManagementScopes::MACHINE_SCOPES`), so Billing reads who owns the organization at the
+   moment a person enrolls it. It is a read, weaker than the `invitations:write` such a token already carries, and
+   only a client an operator registered with it can ask for it (Cbox Billing's own client has it since
+   2026-12-29).
+
 ## Alternatives considered
 
 - **Cbox ID asks Billing at token time.** Every token and UserInfo call would wait on Billing, and an outage of

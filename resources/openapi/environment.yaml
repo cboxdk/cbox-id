@@ -10478,6 +10478,8 @@ paths:
           EnvironmentApiKey: []
         -
           WorkspaceAccessToken: []
+        -
+          AppAccessToken: []
       responses:
         200:
           description: OK
@@ -12229,6 +12231,8 @@ paths:
           EnvironmentApiKey: []
         -
           WorkspaceAccessToken: []
+        -
+          AppAccessToken: []
       responses:
         200:
           description: OK
