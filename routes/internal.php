@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\OnboardingEligibilityController;
+use App\Http\Controllers\Webhooks\CboxBillingWebhookController;
 use App\Http\Middleware\InClusterOnly;
 use App\Platform\Api\RouteMirror;
 use Illuminate\Routing\Router;
@@ -35,6 +36,11 @@ RouteMirror::mirror($router, 'health.status', 'internal/v1/health/status', 'inte
 RouteMirror::mirror($router, 'health.metrics', 'internal/v1/health/metrics', 'internal.health.metrics', ['internal']);
 RouteMirror::mirror($router, 'telemetry.prometheus.default', 'internal/v1/metrics', 'internal.metrics', ['internal']);
 RouteMirror::mirrorAll($router, 'queue-metrics.', 'queue-metrics', 'internal/v1/queue-metrics', 'internal.queue-metrics.', ['internal']);
+
+// Cbox Billing's product enrollments (docs/decisions/0003). Signed, so no session and no CSRF.
+Route::middleware(['api', 'throttle:600,1'])
+    ->post('webhooks/cbox-billing', CboxBillingWebhookController::class)
+    ->name('webhooks.cbox-billing');
 
 // Inbound first, so `/webhooks/postal/inbound` is never read as a server named "inbound".
 RouteMirror::mirror($router, 'postal.inbound', 'webhooks/postal/inbound/{server?}', 'webhooks.postal.inbound');

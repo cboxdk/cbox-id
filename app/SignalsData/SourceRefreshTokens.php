@@ -6,6 +6,7 @@ namespace App\SignalsData;
 
 use Cbox\Id\OAuthServer\Contracts\OrganizationSwitchingRefreshTokens;
 use Cbox\Id\OAuthServer\Contracts\RefreshTokens;
+use Cbox\Id\OAuthServer\Contracts\ScopeUpgradingRefreshTokens;
 use Cbox\Id\OAuthServer\Exceptions\InvalidGrant;
 use Cbox\Id\OAuthServer\Models\Client;
 use Cbox\Id\OAuthServer\Models\RefreshToken;
@@ -16,7 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /** Observe the issuer's committed transition; never infer reuse from IP or a failed request. */
-final readonly class SourceRefreshTokens implements OrganizationSwitchingRefreshTokens
+final readonly class SourceRefreshTokens implements OrganizationSwitchingRefreshTokens, ScopeUpgradingRefreshTokens
 {
     /** @param Closure(): Request $request */
     public function __construct(private RefreshTokens $inner, private SourceLedger $ledger, private IdentityCapture $capture, private Closure $request) {}
@@ -46,6 +47,13 @@ final readonly class SourceRefreshTokens implements OrganizationSwitchingRefresh
         assert($this->inner instanceof OrganizationSwitchingRefreshTokens);
 
         return $this->observeRotation($rawToken, fn (): RefreshGrant => $this->inner->rotateIntoOrganization($clientId, $rawToken, $organizationId, $presentedJkt, $resource));
+    }
+
+    public function rotateWithScopes(string $clientId, string $rawToken, array $scopes, ?string $organizationId = null, ?string $presentedJkt = null, ?string $resource = null): RefreshGrant
+    {
+        assert($this->inner instanceof ScopeUpgradingRefreshTokens);
+
+        return $this->observeRotation($rawToken, fn (): RefreshGrant => $this->inner->rotateWithScopes($clientId, $rawToken, $scopes, $organizationId, $presentedJkt, $resource));
     }
 
     /** @param Closure(): RefreshGrant $rotate */

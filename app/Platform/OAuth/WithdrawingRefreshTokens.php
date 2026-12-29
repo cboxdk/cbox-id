@@ -6,6 +6,7 @@ namespace App\Platform\OAuth;
 
 use Cbox\Id\OAuthServer\Contracts\OrganizationSwitchingRefreshTokens;
 use Cbox\Id\OAuthServer\Contracts\RefreshTokens;
+use Cbox\Id\OAuthServer\Contracts\ScopeUpgradingRefreshTokens;
 use Cbox\Id\OAuthServer\Exceptions\InvalidGrant;
 use Cbox\Id\OAuthServer\Models\AccessToken;
 use Cbox\Id\OAuthServer\Models\Client;
@@ -34,10 +35,10 @@ use Illuminate\Database\Eloquent\Builder;
  *    client lost the refresh token it would need once the organization is reactivated.
  *    Asked here, before the inner store consumes anything.
  *
- * It forwards the framework's organization switch too: a decorator that did not would turn
- * the switch off without a word, and discovery would stop advertising it.
+ * It forwards the framework's organization switch and scope upgrade too: a decorator that
+ * did not would turn them off without a word, and discovery would stop advertising them.
  */
-final readonly class WithdrawingRefreshTokens implements OrganizationSwitchingRefreshTokens
+final readonly class WithdrawingRefreshTokens implements OrganizationSwitchingRefreshTokens, ScopeUpgradingRefreshTokens
 {
     public function __construct(private RefreshTokens $inner) {}
 
@@ -61,6 +62,14 @@ final readonly class WithdrawingRefreshTokens implements OrganizationSwitchingRe
         assert($this->inner instanceof OrganizationSwitchingRefreshTokens);
 
         return $this->inner->rotateIntoOrganization($clientId, $rawToken, $organizationId, $presentedJkt, $resource);
+    }
+
+    public function rotateWithScopes(string $clientId, string $rawToken, array $scopes, ?string $organizationId = null, ?string $presentedJkt = null, ?string $resource = null): RefreshGrant
+    {
+        $this->refuseClosed($rawToken);
+        assert($this->inner instanceof ScopeUpgradingRefreshTokens);
+
+        return $this->inner->rotateWithScopes($clientId, $rawToken, $scopes, $organizationId, $presentedJkt, $resource);
     }
 
     private function refuseClosed(string $rawToken): void
