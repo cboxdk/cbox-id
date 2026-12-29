@@ -325,11 +325,13 @@ class AppManagementScopes extends EnumManagementScopes
      * it registers itself. Under the write scopes the token reaches only
      * {@see self::MACHINE_WRITES}; every other write under them (delete, suspend, domains,
      * ownership, standing approvals) stays a key's or a person's. Its webhooks are only those on
-     * its own origins ({@see IntegrationReach::appOrigins()}).
+     * its own origins ({@see IntegrationReach::appOrigins()}). `members:read` lets Cbox Billing check
+     * that the person enrolling an organization in a product is its owner (cbox-billing ADR 0006):
+     * a read, weaker than the invitations it may already send.
      *
      * @var list<string>
      */
-    public const array MACHINE_SCOPES = ['organizations:read', 'organizations:write', 'invitations:write', 'webhooks:read', 'webhooks:write'];
+    public const array MACHINE_SCOPES = ['organizations:read', 'organizations:write', 'invitations:write', 'members:read', 'webhooks:read', 'webhooks:write'];
 
     /**
      * The only writes an app's own token may run ({@see AppTokenPrincipal::authorize()}): it

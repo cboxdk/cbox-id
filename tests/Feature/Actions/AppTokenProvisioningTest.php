@@ -43,6 +43,22 @@ it('lets an app\'s own token create an organization with an owner, invite to it 
     $this->withToken($token)->getJson('/api/v1/organizations')->assertOk()->assertJsonFragment(['name' => 'Hubhus']);
 });
 
+it('lets an app\'s own token read who owns an organization, and nothing more of its people', function (): void {
+    $token = provisioningToken(['members:read']);
+    $owner = app(Subjects::class)->create('owner@family.example', 'Owner')->id;
+    $admin = app(Subjects::class)->create('admin@family.example', 'Admin')->id;
+    $org = app(Organizations::class)->create(new NewOrganization('Familien', 'familien'))->id;
+    app(Memberships::class)->add($org, $owner, MembershipRole::Owner);
+    app(Memberships::class)->add($org, $admin, MembershipRole::Admin);
+
+    $roles = collect($this->withToken($token)->getJson("/api/v1/organizations/{$org}/members")->assertOk()->json('data'))->pluck('role', 'user_id');
+    expect($roles->all())->toMatchArray([$owner => 'owner', $admin => 'admin']);
+
+    // A read: it cannot change a role or remove anyone.
+    $this->withToken($token)->patchJson("/api/v1/organizations/{$org}/members/{$admin}", ['role' => 'member'])->assertForbidden();
+    $this->withToken($token)->deleteJson("/api/v1/organizations/{$org}/members/{$admin}")->assertForbidden();
+});
+
 it('refuses an app\'s token every other write under the same scopes', function (): void {
     $token = provisioningToken();
     $org = app(Organizations::class)->create(new NewOrganization('Acme', 'acme'))->id;
