@@ -43,6 +43,19 @@ return [
     ],
 
     /*
+     * Cbox Billing's product enrollments (docs/decisions/0003). `webhook_secret` signs the
+     * endpoint registered in Billing for `product.enrolled` and `product.left`, delivered to
+     * /webhooks/cbox-billing; empty, the endpoint does not exist. `client_products` maps a
+     * client id to its product key, as JSON: {"<client_id>": "cbox-minder"}. A mapped
+     * client's `organizations` claim lists the organizations enrolled in its product; any
+     * other client's lists them all.
+     */
+    'cbox_billing' => [
+        'webhook_secret' => env('CBOX_ID_BILLING_WEBHOOK_SECRET', ''),
+        'client_products' => json_decode((string) env('CBOX_ID_CLIENT_PRODUCTS', '{}'), true) ?: [],
+    ],
+
+    /*
      * Social login providers offered by the OPERATOR of this deployment.
      *
      * Only the credentials live here. Everything else about each provider — issuer,
