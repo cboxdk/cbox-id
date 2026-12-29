@@ -49,6 +49,7 @@ it('names only commands that exist', function (): void {
      */
     $notCommands = [
         'cbox-id:webhooks:retry' => 'a scheduled closure; the docs explain that it is not an artisan command',
+        'cbox-id:publish-manifest' => "laravel-id-client's command, run by the apps that sign in with Cbox ID (ADR 0004)",
     ];
 
     $missing = [];
